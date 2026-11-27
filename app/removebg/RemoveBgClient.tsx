@@ -1,0 +1,317 @@
+"use client";
+
+import React, { useState, useRef, useEffect } from "react";
+import { Eraser, AlertCircle, RefreshCw } from "lucide-react";
+import { Button } from "@/components/arc/button/button";
+import { Progress } from "@/components/arc/progress/progress";
+import { ImageCompare } from "@/components/arc/image-compare/image-compare";
+import { callAiApi } from "@/lib/ai-client";
+
+interface RemoveBgClientProps {
+  embedded?: boolean;
+}
+
+export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps) {
+  const [file, setFile] = useState<File | null>(null);
+  const [originalUrl, setOriginalUrl] = useState<string | null>(null);
+  const [resultUrl, setResultUrl] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [bgColor, setBgColor] = useState<string>("transparent");
+  const [dimensions, setDimensions] = useState<{ w: number; h: number } | null>(null);
+  const [refineEdges] = useState(true);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (originalUrl) URL.revokeObjectURL(originalUrl);
+      if (resultUrl && resultUrl.startsWith("blob:")) URL.revokeObjectURL(resultUrl);
+    };
+  }, [originalUrl, resultUrl]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      processSelectedFile(e.target.files[0]);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      processSelectedFile(e.dataTransfer.files[0]);
+    }
+  };
+
+  const processSelectedFile = (selectedFile: File) => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(selectedFile.type)) {
+      setErrorMessage("Please upload a JPG, PNG, or WebP image.");
+      return;
+    }
+    setFile(selectedFile);
+    setErrorMessage(null);
+    if (originalUrl) URL.revokeObjectURL(originalUrl);
+    const objUrl = URL.createObjectURL(selectedFile);
+    setOriginalUrl(objUrl);
+    setResultUrl(null);
+
+    const img = new window.Image();
+    img.onload = () => {
+      setDimensions({ w: img.width, h: img.height });
+    };
+    img.src = objUrl;
+
+    runBackgroundRemoval(selectedFile, bgColor);
+  };
+
+  const runBackgroundRemoval = async (targetFile: File, chosenBg: string) => {
+    setIsProcessing(true);
+    setErrorMessage(null);
+    setProgress(15);
+    setStatusMessage("Connecting to BiRefNet Neural Engine...");
+
+    // Smooth ticker so user sees live feedback during inference
+    const ticker = setInterval(() => {
+      setProgress((prev) => {
+        if (prev < 35) return prev + 10;
+        if (prev < 75) return prev + 6;
+        if (prev < 88) return prev + 2;
+        return prev;
+      });
+    }, 400);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", targetFile);
+      formData.append("bg_color", chosenBg);
+      formData.append("refine_edges", String(refineEdges));
+      formData.append("async_mode", "false");
+
+      setStatusMessage("Extracting foreground subject with bilateral reference network...");
+
+      const res = await callAiApi<{ url: string; width: number; height: number }>(
+        "/api/v1/remove-bg",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+      clearInterval(ticker);
+
+      if (!res.ok || !res.data) {
+        throw new Error(res.error || "Could not connect to SnapImg AI Engine on port 8000.");
+      }
+
+      setProgress(95);
+      setStatusMessage("Rendering alpha transparent PNG composite...");
+
+      const finalUrl = `${res.baseUrl}${res.data.url}`;
+      setResultUrl(finalUrl);
+      setProgress(100);
+      setStatusMessage("Background removed successfully!");
+    } catch (err: unknown) {
+      clearInterval(ticker);
+      console.error("AI Engine error:", err);
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Could not connect to SnapImg AI Engine on port 8000. Please ensure the backend service is running.";
+      setErrorMessage(msg);
+      setStatusMessage(`Error: ${msg}`);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleDownload = () => {
+    if (!resultUrl) return;
+    const a = document.createElement("a");
+    a.href = resultUrl;
+    a.download = `snapimg-nobg-${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  return (
+    <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
+      {!embedded && (
+        <div className="tool-header-area">
+          <h1 className="tool-header-title">Remove Background</h1>
+          <p className="tool-header-desc">
+            Instantly erase photo backgrounds with hair-level precision using the open-source BiRefNet neural engine.
+          </p>
+        </div>
+      )}
+
+      {!originalUrl ? (
+        <div
+          className={`dropzone-container ${isProcessing ? "is-dragover" : ""}`}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={handleDrop}
+          onClick={() => fileInputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+        >
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+          />
+          <div className="dropzone-icon-box">
+            <Eraser width={32} height={32} strokeWidth={1.75} />
+          </div>
+          <h3 className="dropzone-heading">Select an image or drag & drop</h3>
+          <p className="dropzone-hint">Supports JPG, PNG, and WebP (up to 30MB)</p>
+        </div>
+      ) : (
+        <div className="tool-layout-grid">
+          {/* Visual Preview */}
+          <div className="tool-main-panel">
+            {resultUrl ? (
+              <ImageCompare
+                before={
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img src={originalUrl} alt="Original Photo" />
+                }
+                after={
+                  <div
+                    className={bgColor === "transparent" ? "checkerboard-bg" : ""}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      backgroundColor: bgColor !== "transparent" ? bgColor : undefined,
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={resultUrl} alt="Cutout" />
+                  </div>
+                }
+                labels={["Original", "Cutout"]}
+                defaultPosition={50}
+                aspectRatio={dimensions ? `${dimensions.w} / ${dimensions.h}` : "4 / 3"}
+              />
+            ) : (
+              <div className="slider-comparison-container">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={originalUrl} alt="Original" className="slider-image" />
+                {isProcessing && (
+                  <div className="processing-overlay">
+                    <div style={{ width: "80%", maxWidth: 360 }}>
+                      <Progress value={progress} max={100} />
+                    </div>
+                    <p className="processing-text">{statusMessage}</p>
+                  </div>
+                )}
+                {!isProcessing && errorMessage && (
+                  <div className="ai-error-overlay">
+                    <AlertCircle width={36} height={36} color="var(--danger, #ef4444)" />
+                    <h4 className="ai-error-title">AI Processing Failed</h4>
+                    <p className="ai-error-desc">{errorMessage}</p>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => file && runBackgroundRemoval(file, bgColor)}
+                    >
+                      <RefreshCw width={14} height={14} style={{ marginRight: 6 }} />
+                      Retry Background Removal
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Right Sidebar: Controls & Actions */}
+          <div className="tool-sidebar-panel">
+            <div className="sidebar-card">
+              <h3 className="sidebar-card-title">Background Color</h3>
+              <div className="ai-color-palette">
+                <button
+                  type="button"
+                  title="Transparent Background"
+                  className={`ai-color-chip ai-color-chip-checkerboard ${bgColor === "transparent" ? "ai-color-chip-active" : ""}`}
+                  onClick={() => {
+                    setBgColor("transparent");
+                    if (file) runBackgroundRemoval(file, "transparent");
+                  }}
+                />
+                <button
+                  type="button"
+                  title="Pure White"
+                  className={`ai-color-chip ai-color-chip-white ${bgColor === "#ffffff" ? "ai-color-chip-active" : ""}`}
+                  onClick={() => {
+                    setBgColor("#ffffff");
+                    if (file) runBackgroundRemoval(file, "#ffffff");
+                  }}
+                />
+                <button
+                  type="button"
+                  title="Dark Charcoal"
+                  className={`ai-color-chip ai-color-chip-dark ${bgColor === "#19191e" ? "ai-color-chip-active" : ""}`}
+                  onClick={() => {
+                    setBgColor("#19191e");
+                    if (file) runBackgroundRemoval(file, "#19191e");
+                  }}
+                />
+                <button
+                  type="button"
+                  title="Brand Color"
+                  className={`ai-color-chip ai-color-chip-brand ${bgColor === "#544AFD" ? "ai-color-chip-active" : ""}`}
+                  onClick={() => {
+                    setBgColor("#544AFD");
+                    if (file) runBackgroundRemoval(file, "#544AFD");
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="sidebar-card">
+              <h3 className="sidebar-card-title">Actions</h3>
+              <div className="sidebar-actions-group">
+                {resultUrl ? (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    type="button"
+                    onClick={handleDownload}
+                  >
+                    Download Transparent PNG
+                  </Button>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    type="button"
+                    disabled={isProcessing}
+                    loading={isProcessing}
+                    onClick={() => file && runBackgroundRemoval(file, bgColor)}
+                  >
+                    {isProcessing ? "Processing..." : "Remove Background"}
+                  </Button>
+                )}
+                <Button
+                  variant="secondary"
+                  size="md"
+                  type="button"
+                  onClick={() => {
+                    setFile(null);
+                    setOriginalUrl(null);
+                    setResultUrl(null);
+                    setErrorMessage(null);
+                  }}
+                >
+                  Upload Another
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

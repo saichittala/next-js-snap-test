@@ -29,14 +29,16 @@
     }
   },
   "include": [
+    "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    ".next/types/**/*.ts",
-    "app/convertjpg/page.jsx",
-    "next-env.d.ts",
-    "dist/types/**/*.ts"
-, "app/compressimages/page.jsx"  ],
+    "**/*.js",
+    "**/*.jsx",
+    ".next/types/**/*.ts"
+  ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "out",
+    ".next"
   ]
 }

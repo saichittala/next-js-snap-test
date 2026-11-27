@@ -1,27 +1,23 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import Header from "./header";
 import Footer from "./footer";
 
-
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
-  const [currentPath, setCurrentPath] = useState<string | null>(null);
   const pathname = usePathname();
 
-  useEffect(() => {
-    setCurrentPath(pathname);
-  }, [pathname]);
+  const hiddenHeaderRoutes = ["/login", "/signup", "/dashboard", "/404", "/pdf-editor"];
+  const hiddenFooterRoutes = ["/convertpng", "/convertjpg", "/convertwebp", "/compressimages", "/convertpdf", "/pdf-editor"];
 
-  const hiddenheaderRoutes = ["/login", "/signup", "/dashboard", "/404"];
-  const hiddenfooterRoutes = ["/convertpng", "/convertjpg", "/convertwebp", "/compressimages", "/convertpdf"];
+  const showHeader = !pathname || !hiddenHeaderRoutes.includes(pathname);
+  const showFooter = !pathname || !hiddenFooterRoutes.includes(pathname);
 
   return (
     <>
-      {currentPath && !hiddenheaderRoutes.includes(currentPath) && <Header />}
-      <main>{children}</main>
-      {currentPath && !hiddenfooterRoutes.includes(currentPath) && <Footer />}
+      {showHeader && <Header />}
+      {children}
+      {showFooter && <Footer />}
     </>
   );
 }
