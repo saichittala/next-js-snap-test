@@ -135,17 +135,20 @@ function EditableTextItem({
 
   return (
     <div
-      className={`pdf-text-extract-box ${item.isEdited ? "is-edited" : ""} ${canEdit ? "is-hoverable" : ""
-        } ${isSelected ? "is-selected" : ""}`}
+      className={`pdf-text-extract-box ${item.isEdited ? "is-edited" : ""} ${
+        canEdit ? "is-hoverable" : ""
+      } ${isSelected ? "is-selected" : ""}`}
       style={{
-        left: x - 2,
+        left: x,
         top: inputTop,
         minWidth: Math.max(Math.round(item.ptWidth * zoom), 24),
         height: inputHeight,
         fontSize: `${fontSize}px`,
+        lineHeight: `${inputHeight}px`,
         fontFamily: item.fontInfo.cssFamily,
         fontWeight: item.fontInfo.isBold ? 700 : 400,
         fontStyle: item.fontInfo.isItalic ? "italic" : "normal",
+        color: item.color || "#19191e",
         pointerEvents: canEdit || item.isEdited ? "auto" : "none",
         outline: isSelected ? "1.5px solid var(--brand, #544AFD)" : undefined,
       }}
@@ -194,6 +197,26 @@ function EditableTextItem({
             zIndex: 30,
           }}
         />
+      ) : item.isEdited ? (
+        <span
+          className="pdf-text-display-span"
+          style={{
+            display: "inline-block",
+            width: "100%",
+            height: `${inputHeight}px`,
+            lineHeight: `${inputHeight}px`,
+            padding: "0 4px",
+            background: "#ffffff",
+            borderRadius: "2px",
+            userSelect: "none",
+            color: item.color || "#19191e",
+            fontFamily: item.fontInfo.cssFamily,
+            fontWeight: item.fontInfo.isBold ? 700 : 400,
+            fontStyle: item.fontInfo.isItalic ? "italic" : "normal",
+          }}
+        >
+          {item.text}
+        </span>
       ) : (
         <span
           className="pdf-text-span"
@@ -212,10 +235,10 @@ function EditableTextItem({
 }
 
 /**
- * Robust two-stage line and column clustering algorithm.
- * Gathers fragments residing on the same baseline into unified lines/phrases
+ * Robust line and phrase clustering algorithm.
+ * Groups fragments on the same baseline into unified lines/phrases
  * (e.g. "https://" + "saichittala" + ".space/" becomes "https://saichittala.space/"),
- * while maintaining clean separation between horizontal columns.
+ * with adaptive baseline matching and punctuation preservation.
  */
 function clusterAndMergeTextItems(
   rawItems: {
@@ -233,15 +256,24 @@ function clusterAndMergeTextItems(
 ): ExtractedTextItem[] {
   if (rawItems.length === 0) return [];
 
-  // Group raw items into lines by matching vertical baseline
-  const lines: { baseTy: number; items: typeof rawItems }[] = [];
-  const sortedByY = [...rawItems].sort((a, b) => b.ty - a.ty);
+  // Sort items top-to-bottom, then left-to-right
+  const sorted = [...rawItems].sort((a, b) => {
+    if (Math.abs(b.ty - a.ty) > 3) {
+      return b.ty - a.ty;
+    }
+    return a.tx - b.tx;
+  });
 
-  for (const it of sortedByY) {
-    const baselineTolerance = Math.max(4.0, it.ptFontSize * 0.42);
-    let matchedLine = lines.find(
-      (l) => Math.abs(l.baseTy - it.ty) <= baselineTolerance
-    );
+  // Group into lines using running baseline average
+  const lines: { baseTy: number; items: typeof rawItems }[] = [];
+
+  for (const it of sorted) {
+    const tolerance = Math.max(3.2, it.ptFontSize * 0.36);
+    let matchedLine = lines.find((l) => {
+      const lineAvgY = l.items.reduce((acc, cur) => acc + cur.ty, 0) / l.items.length;
+      return Math.abs(lineAvgY - it.ty) <= tolerance;
+    });
+
     if (!matchedLine) {
       matchedLine = { baseTy: it.ty, items: [] };
       lines.push(matchedLine);
@@ -266,10 +298,11 @@ function clusterAndMergeTextItems(
       const prevEndX = prev.tx + prev.ptWidth;
       const gap = curr.tx - prevEndX;
 
-      // Allow negative gaps (kerning overlap) or gaps up to column margin threshold
-      const maxColumnGap = Math.max(35, curr.ptFontSize * 3.5);
+      // Group fragments that are adjacent words or parts of the same phrase.
+      // Gap must not exceed inter-column / margin distance.
+      const maxInlineGap = Math.max(22, curr.ptFontSize * 2.2);
 
-      if (gap <= maxColumnGap) {
+      if (gap >= -15 && gap <= maxInlineGap) {
         currentCluster.push(curr);
       } else {
         finalClusters.push(currentCluster);
@@ -295,17 +328,23 @@ function clusterAndMergeTextItems(
         const prevItem = cluster[cIdx - 1];
         const gap = item.tx - (prevItem.tx + prevItem.ptWidth);
         const needsSpace =
-          gap > Math.max(2.0, item.ptFontSize * 0.22) &&
+          gap > Math.max(1.8, item.ptFontSize * 0.20) &&
           !prevItem.str.endsWith(" ") &&
           !item.str.startsWith(" ") &&
           !prevItem.str.endsWith("/") &&
           !item.str.startsWith("/") &&
           !prevItem.str.endsWith(":") &&
+          !item.str.startsWith(":") &&
           !prevItem.str.endsWith(".") &&
+          !item.str.startsWith(".") &&
           !prevItem.str.endsWith("-") &&
+          !item.str.startsWith("-") &&
           !prevItem.str.endsWith("@") &&
+          !item.str.startsWith("@") &&
           !prevItem.str.endsWith("|") &&
-          !item.str.startsWith("|");
+          !item.str.startsWith("|") &&
+          !prevItem.str.endsWith("_") &&
+          !item.str.startsWith("_");
         if (needsSpace) {
           mergedStr += " ";
         }
@@ -320,10 +359,10 @@ function clusterAndMergeTextItems(
     const ptFontSize = first.ptFontSize;
     const fontSize = Math.round(ptFontSize * zoom);
 
-    const x = tx * zoom;
+    const x = Math.round(tx * zoom);
     const baselineY = viewportHeight - ty * zoom;
-    const width = Math.max(ptWidth * zoom, 24);
-    const height = Math.max(ptHeight * zoom, 16);
+    const width = Math.max(Math.round(ptWidth * zoom), 24);
+    const height = Math.max(Math.round(ptHeight * zoom), 16);
     const y = baselineY - height * 0.82;
 
     return {
@@ -659,16 +698,6 @@ export default function PdfEditorClient() {
               // Whiteout original canvas text cleanly in CSS coordinates
               offCtx.fillStyle = "#ffffff";
               offCtx.fillRect(clearLeft, clearTop, clearWidth, clearHeight);
-
-              // Draw replacement text directly on the canvas baseline if committed and not currently in active input
-              if (item.isEdited && item.id !== activeEditingId && item.text.trim().length > 0) {
-                const fontStyle = item.fontInfo.isItalic ? "italic " : "";
-                const fontWeight = item.fontInfo.isBold ? "bold " : "normal ";
-                offCtx.font = `${fontStyle}${fontWeight}${itemFontSize}px ${item.fontInfo.cssFamily}`;
-                offCtx.fillStyle = item.color || "#19191e";
-                offCtx.textBaseline = "alphabetic";
-                offCtx.fillText(item.text, itemX, itemBaselineY);
-              }
             });
           }
           offCtx.restore();
@@ -1413,20 +1442,26 @@ export default function PdfEditorClient() {
       }
 
       const finalBytes = await doc.save({ useObjectStreams: false });
-      const blob = new Blob([finalBytes], { type: "application/pdf" });
+      const cleanBytes = new Uint8Array(finalBytes.length);
+      cleanBytes.set(finalBytes);
+      const blob = new Blob([cleanBytes], { type: "application/pdf" });
       const outputFilename = docName.replace(/\.pdf$/i, "") + "-edited.pdf";
 
       try {
-        saveAs(blob, outputFilename);
-      } catch {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
+        a.style.display = "none";
         a.href = url;
         a.download = outputFilename;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1500);
+      } catch (dlErr) {
+        console.warn("Direct download fallback:", dlErr);
+        saveAs(blob, outputFilename);
       }
     } catch (e) {
       console.error("Export error:", e);

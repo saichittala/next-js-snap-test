@@ -1863,25 +1863,37 @@ input[type="range"] {
   padding: 0;
   margin: 0;
   line-height: 1;
-  background: transparent;
-  color: transparent;
   transition: outline 0.1s ease, background-color 0.1s ease;
 }
 
+.pdf-text-extract-box:not(.is-edited) {
+  background: transparent;
+  color: transparent;
+}
+
 .pdf-text-extract-box.is-hoverable:hover {
-  background: rgba(84, 74, 253, 0.05) !important;
+  background: rgba(84, 74, 253, 0.06) !important;
   outline: 1.5px dashed var(--brand) !important;
 }
 
 .pdf-text-extract-box.is-edited {
-  background: transparent !important;
+  background: #ffffff !important;
+  color: #19191e;
+  z-index: 20;
 }
 
-.pdf-text-extract-box .pdf-text-span {
+.pdf-text-extract-box:not(.is-edited) .pdf-text-span {
   color: transparent !important;
   opacity: 0 !important;
   user-select: none !important;
   pointer-events: none !important;
+}
+
+.pdf-text-extract-box.is-edited .pdf-text-display-span {
+  display: inline-block;
+  white-space: pre;
+  user-select: none;
+  line-height: inherit;
 }
 
 .pdf-inline-text-input {
@@ -1905,13 +1917,6 @@ input[type="range"] {
   display: inline-block;
   white-space: pre;
   line-height: 1;
-}
-
-.pdf-text-extract-box:not(.is-edited) .pdf-text-span {
-  color: transparent !important;
-  opacity: 0 !important;
-  user-select: none !important;
-  pointer-events: none !important;
 }
 
 /* Annotations & Overlays */
