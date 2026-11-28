@@ -1,9 +1,12 @@
 import { StandardFonts, rgb, RGB } from "pdf-lib";
 
+export type FontSource = "google" | "system" | "standard";
+
 export interface DetectedFontInfo {
   rawName: string;
   family: string;
   displayName: string;
+  source: FontSource;
   cssFamily: string;
   isBold: boolean;
   isItalic: boolean;
@@ -13,43 +16,237 @@ export interface DetectedFontInfo {
 export interface FontOption {
   value: string;
   label: string;
+  group: "Google Fonts" | "System & Default Fonts";
+  source: FontSource;
   cssFamily: string;
   pdfLibFont: StandardFonts;
   pdfLibBoldFont: StandardFonts;
 }
 
+/**
+ * Top Google Fonts catalog for documents, resumes, and modern UI
+ */
+export const GOOGLE_FONTS_LIST = [
+  "Inter",
+  "Roboto",
+  "Poppins",
+  "Montserrat",
+  "Open Sans",
+  "Lato",
+  "Plus Jakarta Sans",
+  "DM Sans",
+  "Work Sans",
+  "Playfair Display",
+  "Merriweather",
+  "Lora",
+  "Raleway",
+  "Nunito",
+  "Oswald",
+  "Space Grotesk",
+  "Rubik",
+  "PT Serif",
+  "PT Sans",
+  "Fira Sans",
+  "Ubuntu",
+  "Source Sans 3",
+  "Source Serif 4",
+  "Bitter",
+  "Cinzel",
+  "Quicksand",
+  "Manrope",
+  "Caveat",
+  "Dancing Script",
+];
+
+/**
+ * Popular System & Desktop fonts
+ */
+export const SYSTEM_FONTS_LIST = [
+  "Helvetica",
+  "Arial",
+  "Calibri",
+  "Segoe UI",
+  "Times New Roman",
+  "Georgia",
+  "Cambria",
+  "Courier New",
+  "Verdana",
+  "Tahoma",
+  "Trebuchet MS",
+  "Garamond",
+];
+
 export const AVAILABLE_FONTS: FontOption[] = [
+  // Google Fonts
   {
-    value: "Helvetica",
-    label: "Helvetica (Clean Sans)",
-    cssFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+    value: "Inter",
+    label: "Inter (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
     pdfLibFont: StandardFonts.Helvetica,
     pdfLibBoldFont: StandardFonts.HelveticaBold,
   },
   {
-    value: "Inter",
-    label: "Inter (Modern Sans)",
-    cssFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+    value: "Roboto",
+    label: "Roboto (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Roboto', 'Helvetica Neue', Arial, sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Poppins",
+    label: "Poppins (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Poppins', -apple-system, sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Montserrat",
+    label: "Montserrat (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Montserrat', sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Open Sans",
+    label: "Open Sans (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Open Sans', -apple-system, sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Lato",
+    label: "Lato (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Lato', sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Plus Jakarta Sans",
+    label: "Plus Jakarta Sans (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Plus Jakarta Sans', sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "DM Sans",
+    label: "DM Sans (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'DM Sans', sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Playfair Display",
+    label: "Playfair Display (Google Serif)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Playfair Display', Georgia, serif",
+    pdfLibFont: StandardFonts.TimesRoman,
+    pdfLibBoldFont: StandardFonts.TimesRomanBold,
+  },
+  {
+    value: "Merriweather",
+    label: "Merriweather (Google Serif)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Merriweather', 'Times New Roman', serif",
+    pdfLibFont: StandardFonts.TimesRoman,
+    pdfLibBoldFont: StandardFonts.TimesRomanBold,
+  },
+  {
+    value: "Lora",
+    label: "Lora (Google Serif)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Lora', Georgia, serif",
+    pdfLibFont: StandardFonts.TimesRoman,
+    pdfLibBoldFont: StandardFonts.TimesRomanBold,
+  },
+  {
+    value: "Work Sans",
+    label: "Work Sans (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Work Sans', sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Raleway",
+    label: "Raleway (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Raleway', sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Space Grotesk",
+    label: "Space Grotesk (Google Font)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Space Grotesk', sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+
+  // System & Default Fonts
+  {
+    value: "Helvetica",
+    label: "Helvetica (Clean Sans)",
+    group: "System & Default Fonts",
+    source: "system",
+    cssFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
     pdfLibFont: StandardFonts.Helvetica,
     pdfLibBoldFont: StandardFonts.HelveticaBold,
   },
   {
     value: "Arial",
     label: "Arial (Standard Sans)",
+    group: "System & Default Fonts",
+    source: "system",
     cssFamily: "Arial, Helvetica, sans-serif",
     pdfLibFont: StandardFonts.Helvetica,
     pdfLibBoldFont: StandardFonts.HelveticaBold,
   },
   {
-    value: "Roboto",
-    label: "Roboto (Digital Sans)",
-    cssFamily: "'Roboto', 'Helvetica Neue', Arial, sans-serif",
+    value: "Calibri",
+    label: "Calibri (Office Sans)",
+    group: "System & Default Fonts",
+    source: "system",
+    cssFamily: "Calibri, Candara, Segoe, 'Segoe UI', Optima, Arial, sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Segoe UI",
+    label: "Segoe UI (Windows)",
+    group: "System & Default Fonts",
+    source: "system",
+    cssFamily: "'Segoe UI', -apple-system, sans-serif",
     pdfLibFont: StandardFonts.Helvetica,
     pdfLibBoldFont: StandardFonts.HelveticaBold,
   },
   {
     value: "Times New Roman",
-    label: "Times New Roman (Serif)",
+    label: "Times New Roman (Classic Serif)",
+    group: "System & Default Fonts",
+    source: "system",
     cssFamily: "'Times New Roman', Times, Georgia, serif",
     pdfLibFont: StandardFonts.TimesRoman,
     pdfLibBoldFont: StandardFonts.TimesRomanBold,
@@ -57,22 +254,79 @@ export const AVAILABLE_FONTS: FontOption[] = [
   {
     value: "Georgia",
     label: "Georgia (Editorial Serif)",
+    group: "System & Default Fonts",
+    source: "system",
     cssFamily: "Georgia, 'Times New Roman', serif",
+    pdfLibFont: StandardFonts.TimesRoman,
+    pdfLibBoldFont: StandardFonts.TimesRomanBold,
+  },
+  {
+    value: "Cambria",
+    label: "Cambria (Office Serif)",
+    group: "System & Default Fonts",
+    source: "system",
+    cssFamily: "Cambria, Georgia, serif",
     pdfLibFont: StandardFonts.TimesRoman,
     pdfLibBoldFont: StandardFonts.TimesRomanBold,
   },
   {
     value: "Courier New",
     label: "Courier New (Monospace)",
+    group: "System & Default Fonts",
+    source: "system",
     cssFamily: "'Courier New', Courier, monospace",
     pdfLibFont: StandardFonts.Courier,
     pdfLibBoldFont: StandardFonts.CourierBold,
   },
+  {
+    value: "Verdana",
+    label: "Verdana (Legible Sans)",
+    group: "System & Default Fonts",
+    source: "system",
+    cssFamily: "Verdana, Geneva, sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
 ];
 
 /**
+ * Dynamically loads a Google Font into document.head and returns a Promise when loaded
+ */
+export function loadGoogleFont(fontFamily: string): Promise<boolean> {
+  if (typeof document === "undefined") return Promise.resolve(false);
+  const cleanFamily = fontFamily.trim();
+  const fontId = `google-font-${cleanFamily.replace(/\s+/g, "-").toLowerCase()}`;
+
+  if (document.getElementById(fontId)) {
+    return Promise.resolve(true);
+  }
+
+  return new Promise((resolve) => {
+    const link = document.createElement("link");
+    link.id = fontId;
+    link.rel = "stylesheet";
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(
+      cleanFamily
+    )}:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap`;
+
+    link.onload = () => {
+      if (document.fonts) {
+        document.fonts.load(`16px "${cleanFamily}"`).then(() => resolve(true)).catch(() => resolve(true));
+      } else {
+        resolve(true);
+      }
+    };
+
+    link.onerror = () => {
+      resolve(false);
+    };
+
+    document.head.appendChild(link);
+  });
+}
+
+/**
  * Checks whether a font identifier is a synthetic internal ID generated by PDF.js or cairo
- * (e.g. "g_d0_f1", "g_d2_f1", "F1", "TT0", "CIDFontType2")
  */
 export function isSyntheticFontName(name: string): boolean {
   if (!name) return true;
@@ -84,12 +338,13 @@ export function isSyntheticFontName(name: string): boolean {
     /^c\d+_\d+$/i.test(n) ||
     /^cidfont/i.test(n) ||
     /^embedded/i.test(n) ||
-    /^[a-z]{6}\+g_d/i.test(n)
+    /^[a-z]{6}\+g_d/i.test(n) ||
+    /^subset/i.test(n)
   );
 }
 
 /**
- * Cleans PDF-internal font tags (e.g. "ABCDEF+Helvetica-Bold" -> "Helvetica-Bold")
+ * Cleans PDF-internal font tags (e.g. "ABCDEF+Poppins-SemiBold" -> "Poppins-SemiBold")
  */
 export function cleanFontName(rawName: string): string {
   if (!rawName) return "Helvetica";
@@ -99,7 +354,7 @@ export function cleanFontName(rawName: string): string {
 }
 
 /**
- * Maps a font family, bold, and italic state to the exact StandardFonts enum
+ * Maps font family to StandardFonts for PDF export
  */
 export function getPdfLibFont(
   family: string,
@@ -112,6 +367,13 @@ export function getPdfLibFont(
     lower.includes("roman") ||
     lower.includes("georgia") ||
     lower.includes("cambria") ||
+    lower.includes("playfair") ||
+    lower.includes("merriweather") ||
+    lower.includes("lora") ||
+    lower.includes("pt serif") ||
+    lower.includes("source serif") ||
+    lower.includes("bitter") ||
+    lower.includes("cinzel") ||
     lower.includes("serif")
   ) {
     if (isBold && isItalic) return StandardFonts.TimesRomanBoldItalic;
@@ -124,6 +386,7 @@ export function getPdfLibFont(
     lower.includes("courier") ||
     lower.includes("mono") ||
     lower.includes("consolas") ||
+    lower.includes("fira code") ||
     lower.includes("typewriter")
   ) {
     if (isBold && isItalic) return StandardFonts.CourierBoldOblique;
@@ -132,7 +395,7 @@ export function getPdfLibFont(
     return StandardFonts.Courier;
   }
 
-  // Sans-Serif defaults (Helvetica, Inter, Arial, Roboto)
+  // Sans-Serif defaults (Inter, Roboto, Poppins, Montserrat, Open Sans, Lato, Arial, Helvetica)
   if (isBold && isItalic) return StandardFonts.HelveticaBoldOblique;
   if (isBold) return StandardFonts.HelveticaBold;
   if (isItalic) return StandardFonts.HelveticaOblique;
@@ -161,9 +424,9 @@ export function hexToPdfRgb(hex: string): RGB {
 }
 
 /**
- * Intelligently analyzes any font name and font descriptor extracted from a PDF
- * and determines its exact typography properties, CSS font-family, and matching PDF font.
- * NEVER returns synthetic internal IDs like "g_d2_f1".
+ * Analyzes any font name and descriptor extracted from a PDF.
+ * Detects whether it is a Google Font, System Font, or Standard Font.
+ * Automatically initiates dynamic loading for Google Fonts.
  */
 export function detectFontProperties(
   rawFontName: string,
@@ -197,69 +460,80 @@ export function detectFontProperties(
       lower.includes("slant"));
 
   let family = "Inter";
-  let displayName = "Inter (Modern Sans)";
-  let cssFamily = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  let source: FontSource = "google";
+  let displayName = "Inter (Google Font)";
+  let cssFamily = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 
   if (isSynthetic) {
-    // Resolve synthetic IDs using structural font hints
     if (isSerif) {
       family = "Times New Roman";
+      source = "system";
       displayName = isBold ? "Times New Roman Bold" : "Times New Roman (Serif)";
       cssFamily = "'Times New Roman', Times, Georgia, serif";
     } else if (isMonospace) {
       family = "Courier New";
+      source = "system";
       displayName = isBold ? "Courier New Bold" : "Courier New (Monospace)";
       cssFamily = "'Courier New', Courier, monospace";
     } else {
       family = "Inter";
-      displayName = isBold ? "Inter Bold (Matched)" : "Inter (Clean Sans)";
-      cssFamily = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      source = "google";
+      displayName = isBold ? "Inter Bold (Google Font)" : "Inter (Google Font)";
+      cssFamily = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+      loadGoogleFont("Inter");
     }
-  } else if (
-    lower.includes("times") ||
-    lower.includes("roman") ||
-    lower.includes("georgia") ||
-    lower.includes("cambria") ||
-    lower.includes("garamond") ||
-    (lower.includes("serif") && !lower.includes("sans")) ||
-    isSerif
-  ) {
-    family = "Times New Roman";
-    displayName = isBold ? "Times New Roman Bold" : isItalic ? "Times New Roman Italic" : "Times New Roman (Serif)";
-    cssFamily = "'Times New Roman', Times, Georgia, serif";
-  } else if (
-    lower.includes("courier") ||
-    lower.includes("mono") ||
-    lower.includes("consolas") ||
-    lower.includes("menlo") ||
-    lower.includes("typewriter") ||
-    isMonospace
-  ) {
-    family = "Courier New";
-    displayName = isBold ? "Courier New Bold" : "Courier New (Monospace)";
-    cssFamily = "'Courier New', Courier, monospace";
-  } else if (lower.includes("arial")) {
-    family = "Arial";
-    displayName = isBold ? "Arial Bold" : isItalic ? "Arial Italic" : "Arial (Sans-Serif)";
-    cssFamily = "Arial, Helvetica, sans-serif";
-  } else if (lower.includes("roboto")) {
-    family = "Roboto";
-    displayName = isBold ? "Roboto Bold" : isItalic ? "Roboto Italic" : "Roboto (Digital Sans)";
-    cssFamily = "'Roboto', 'Helvetica Neue', Arial, sans-serif";
-  } else if (lower.includes("calibri") || lower.includes("inter") || lower.includes("segoe")) {
-    family = "Inter";
-    displayName = isBold ? "Inter Bold" : isItalic ? "Inter Italic" : "Inter (Modern Sans)";
-    cssFamily = "'Inter', Calibri, -apple-system, sans-serif";
-  } else if (lower.includes("helvetica")) {
-    family = "Helvetica";
-    displayName = isBold ? "Helvetica Bold" : isItalic ? "Helvetica Italic" : "Helvetica (Clean Sans)";
-    cssFamily = "'Helvetica Neue', Helvetica, Arial, sans-serif";
   } else {
-    // Clean family name without weight tags
-    const cleanedFamily = clean.replace(/-(Bold|Italic|Regular|Roman|BoldItalic|Oblique|Medium|Light|SemiBold).*$/i, "") || "Inter";
-    family = cleanedFamily;
-    displayName = `${cleanedFamily}${isBold ? " Bold" : ""}${isItalic ? " Italic" : ""}`;
-    cssFamily = `'${cleanedFamily}', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif`;
+    // Check against Google Fonts catalog
+    const matchedGoogleFont = GOOGLE_FONTS_LIST.find((gf) =>
+      lower.includes(gf.toLowerCase().replace(/\s+/g, "")) ||
+      lower.includes(gf.toLowerCase())
+    );
+
+    if (matchedGoogleFont) {
+      family = matchedGoogleFont;
+      source = "google";
+      displayName = `${matchedGoogleFont} (Google Font)`;
+      cssFamily = `'${matchedGoogleFont}', -apple-system, BlinkMacSystemFont, sans-serif`;
+      loadGoogleFont(matchedGoogleFont);
+    } else {
+      // Check against System & Default fonts
+      const matchedSystemFont = SYSTEM_FONTS_LIST.find((sf) =>
+        lower.includes(sf.toLowerCase().replace(/\s+/g, "")) ||
+        lower.includes(sf.toLowerCase())
+      );
+
+      if (matchedSystemFont) {
+        family = matchedSystemFont;
+        source = "system";
+        displayName = `${matchedSystemFont} (System Font)`;
+        if (matchedSystemFont === "Calibri") {
+          cssFamily = "Calibri, Candara, 'Segoe UI', Arial, sans-serif";
+        } else if (matchedSystemFont === "Segoe UI") {
+          cssFamily = "'Segoe UI', -apple-system, Arial, sans-serif";
+        } else if (matchedSystemFont === "Times New Roman") {
+          cssFamily = "'Times New Roman', Times, Georgia, serif";
+        } else if (matchedSystemFont === "Georgia") {
+          cssFamily = "Georgia, 'Times New Roman', serif";
+        } else if (matchedSystemFont === "Courier New") {
+          cssFamily = "'Courier New', Courier, monospace";
+        } else if (matchedSystemFont === "Arial") {
+          cssFamily = "Arial, Helvetica, sans-serif";
+        } else {
+          cssFamily = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+        }
+      } else {
+        // Clean fallback
+        const base = clean.replace(
+          /-(Bold|Italic|Regular|Roman|BoldItalic|Oblique|Medium|Light|SemiBold|Black|Thin|MT|PSMT).*$/i,
+          ""
+        ).replace(/MT$/i, "").replace(/PS$/i, "") || "Inter";
+
+        family = base;
+        source = "system";
+        displayName = `${base}${isBold ? " Bold" : ""}${isItalic ? " Italic" : ""}`;
+        cssFamily = `'${base}', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif`;
+      }
+    }
   }
 
   const pdfLibFont = getPdfLibFont(family, isBold, isItalic);
@@ -268,6 +542,7 @@ export function detectFontProperties(
     rawName: rawFontName,
     family,
     displayName,
+    source,
     cssFamily,
     isBold,
     isItalic,

@@ -34,6 +34,7 @@ import {
   getPdfLibFont,
   hexToPdfRgb,
   isSyntheticFontName,
+  loadGoogleFont,
 } from "./font-detector";
 import { PDFDocument, rgb, degrees, StandardFonts, PDFFont } from "pdf-lib";
 
@@ -695,6 +696,18 @@ export default function PdfEditorClient() {
           currentPage
         );
         setExtractedTexts((prev) => ({ ...prev, [currentPage]: mergedItems }));
+
+        // Dynamically load any detected Google Fonts and repaint canvas once rasterized
+        mergedItems.forEach((m) => {
+          if (m.fontInfo.source === "google") {
+            loadGoogleFont(m.fontInfo.family);
+          }
+        });
+        if (typeof document !== "undefined" && document.fonts) {
+          document.fonts.ready.then(() => {
+            renderCurrentPage();
+          });
+        }
       }
     } catch (err: unknown) {
       const errObj = err as { name?: string };
@@ -908,7 +921,13 @@ export default function PdfEditorClient() {
     setToolbarBold(item.fontInfo.isBold);
     setToolbarItalic(item.fontInfo.isItalic);
     setToolbarColor(item.color || "#19191e");
-    setDetectedBadgeText(item.fontInfo.displayName);
+    const sourceLabel =
+      item.fontInfo.source === "google"
+        ? "Google Font"
+        : item.fontInfo.source === "system"
+        ? "System Font"
+        : "Standard";
+    setDetectedBadgeText(`⚡ Auto-Detected: ${item.fontInfo.family} (${sourceLabel})`);
   };
 
   // Text In-Place Editing Commit
@@ -927,21 +946,35 @@ export default function PdfEditorClient() {
   };
 
   // Typography Toolbar Controls Handler
-  const handleToolbarFontFamilyChange = (newFamily: string) => {
+  const handleToolbarFontFamilyChange = async (newFamily: string) => {
     setToolbarFontFamily(newFamily);
+    const matchingOption = AVAILABLE_FONTS.find((f) => f.value === newFamily);
+    if (matchingOption?.source === "google") {
+      loadGoogleFont(newFamily);
+      if (typeof document !== "undefined" && document.fonts) {
+        await document.fonts.load(`16px "${newFamily}"`).catch(() => {});
+      }
+    }
+
     if (!selectedTextId) return;
     setExtractedTexts((prev) => {
       const pageTexts = prev[currentPage] || [];
       const updated = pageTexts.map((item) => {
         if (item.id === selectedTextId) {
-          const matchingOption = AVAILABLE_FONTS.find((f) => f.value === newFamily);
           const pdfLibFont = getPdfLibFont(newFamily, item.fontInfo.isBold, item.fontInfo.isItalic);
           return {
             ...item,
             fontInfo: {
               ...item.fontInfo,
               family: newFamily,
-              displayName: `${newFamily}${item.fontInfo.isBold ? " Bold" : ""}`,
+              source: matchingOption?.source || "google",
+              displayName: `${newFamily}${
+                matchingOption?.source === "google"
+                  ? " (Google Font)"
+                  : matchingOption?.source === "system"
+                  ? " (System Font)"
+                  : ""
+              }${item.fontInfo.isBold ? " Bold" : ""}`,
               cssFamily: matchingOption?.cssFamily || item.fontInfo.cssFamily,
               pdfLibFont,
             },
@@ -952,6 +985,12 @@ export default function PdfEditorClient() {
       });
       return { ...prev, [currentPage]: updated };
     });
+
+    if (typeof document !== "undefined" && document.fonts) {
+      document.fonts.ready.then(() => {
+        renderCurrentPage();
+      });
+    }
   };
 
   const handleToolbarFontSizeStep = (step: number) => {
@@ -1549,11 +1588,20 @@ export default function PdfEditorClient() {
                   onChange={(e) => handleToolbarFontFamilyChange(e.target.value)}
                   className="pdf-font-select"
                 >
-                  {AVAILABLE_FONTS.map((font) => (
-                    <option key={font.value} value={font.value}>
-                      {font.label}
-                    </option>
-                  ))}
+                  <optgroup label="Google Fonts">
+                    {AVAILABLE_FONTS.filter((f) => f.group === "Google Fonts").map((font) => (
+                      <option key={font.value} value={font.value}>
+                        {font.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="System & Default Fonts">
+                    {AVAILABLE_FONTS.filter((f) => f.group === "System & Default Fonts").map((font) => (
+                      <option key={font.value} value={font.value}>
+                        {font.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
               </div>
 
