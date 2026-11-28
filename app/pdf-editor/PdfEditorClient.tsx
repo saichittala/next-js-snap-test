@@ -92,6 +92,8 @@ export interface AnnotationItem {
 
 interface EditableTextItemProps {
   item: ExtractedTextItem;
+  zoom: number;
+  viewportHeight: number;
   isEditing: boolean;
   isSelected: boolean;
   canEdit: boolean;
@@ -103,6 +105,8 @@ interface EditableTextItemProps {
 
 function EditableTextItem({
   item,
+  zoom,
+  viewportHeight,
   isEditing,
   isSelected,
   canEdit,
@@ -117,8 +121,15 @@ function EditableTextItem({
     setLocalText(item.text);
   }, [item.text]);
 
-  const approxCharWidth = item.fontSize * 0.58;
-  const inputWidth = Math.max(item.width + 16, localText.length * approxCharWidth + 24);
+  const x = item.tx * zoom;
+  const baselineY = viewportHeight - item.ty * zoom;
+  const width = Math.max(item.ptWidth * zoom, 24);
+  const height = Math.max(item.ptHeight * zoom, 16);
+  const y = baselineY - height * 0.82;
+  const fontSize = Math.round(item.ptFontSize * zoom);
+
+  const approxCharWidth = fontSize * 0.58;
+  const inputWidth = Math.max(width + 16, localText.length * approxCharWidth + 24);
 
   return (
     <div
@@ -126,11 +137,11 @@ function EditableTextItem({
         canEdit ? "is-hoverable" : ""
       } ${isSelected ? "is-selected" : ""}`}
       style={{
-        left: item.x,
-        top: item.y,
-        minWidth: Math.max(item.width, 24),
-        height: Math.max(item.height, 16),
-        fontSize: `${item.fontSize}px`,
+        left: x,
+        top: y,
+        minWidth: Math.max(width, 24),
+        height: Math.max(height, 16),
+        fontSize: `${fontSize}px`,
         fontFamily: item.fontInfo.cssFamily,
         fontWeight: item.fontInfo.isBold ? 700 : 400,
         fontStyle: item.fontInfo.isItalic ? "italic" : "normal",
@@ -161,7 +172,7 @@ function EditableTextItem({
           className="pdf-inline-text-input"
           style={{
             width: `${inputWidth}px`,
-            fontSize: `${item.fontSize}px`,
+            fontSize: `${fontSize}px`,
             fontFamily: item.fontInfo.cssFamily,
             fontWeight: item.fontInfo.isBold ? 700 : 400,
             fontStyle: item.fontInfo.isItalic ? "italic" : "normal",
@@ -537,20 +548,18 @@ export default function PdfEditorClient() {
       const visibleCanvas = pdfCanvasRef.current;
       if (visibleCanvas) {
         const dpr = window.devicePixelRatio || 2;
-        visibleCanvas.width = viewport.width * dpr;
-        visibleCanvas.height = viewport.height * dpr;
+        visibleCanvas.width = Math.floor(viewport.width * dpr);
+        visibleCanvas.height = Math.floor(viewport.height * dpr);
         visibleCanvas.style.width = `${viewport.width}px`;
         visibleCanvas.style.height = `${viewport.height}px`;
 
         // Offscreen double-buffer canvas
         const offscreenCanvas = document.createElement("canvas");
-        offscreenCanvas.width = viewport.width * dpr;
-        offscreenCanvas.height = viewport.height * dpr;
+        offscreenCanvas.width = Math.floor(viewport.width * dpr);
+        offscreenCanvas.height = Math.floor(viewport.height * dpr);
         const offCtx = offscreenCanvas.getContext("2d");
 
         if (offCtx) {
-          offCtx.scale(dpr, dpr);
-
           if (renderTaskRef.current) {
             try {
               renderTaskRef.current.cancel();
@@ -559,8 +568,10 @@ export default function PdfEditorClient() {
             }
           }
 
+          // PDF.js high-DPI rendering using official transform parameter
+          const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
           // @ts-expect-error pdfjs typing
-          const renderTask = page.render({ canvasContext: offCtx, viewport });
+          const renderTask = page.render({ canvasContext: offCtx, viewport, transform });
           renderTaskRef.current = renderTask;
           try {
             await renderTask.promise;
@@ -570,35 +581,46 @@ export default function PdfEditorClient() {
             throw renderErr;
           }
 
-          // Paint all edited texts onto the offscreen canvas bitmap
+          // Apply DPR transform explicitly so all CSS pixel coordinates align 100% with the rendered PDF
+          offCtx.save();
+          if (dpr !== 1) {
+            offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+
           const currentTexts = extractedTexts[currentPage] || [];
           const editedItems = currentTexts.filter((t) => t.isEdited);
           if (editedItems.length > 0) {
-            offCtx.save();
             editedItems.forEach((item) => {
+              const itemX = item.tx * zoom;
+              const itemBaselineY = viewport.height - item.ty * zoom;
+              const itemWidth = Math.max(item.ptWidth * zoom, 24);
+              const itemHeight = Math.max(item.ptHeight * zoom, 16);
+              const itemY = itemBaselineY - itemHeight * 0.82;
+              const itemFontSize = Math.round(item.ptFontSize * zoom);
+
               const fontStyle = item.fontInfo.isItalic ? "italic " : "";
               const fontWeight = item.fontInfo.isBold ? "bold " : "normal ";
-              offCtx.font = `${fontStyle}${fontWeight}${item.fontSize}px ${item.fontInfo.cssFamily}`;
+              offCtx.font = `${fontStyle}${fontWeight}${itemFontSize}px ${item.fontInfo.cssFamily}`;
 
               const measured = offCtx.measureText(item.text);
-              const clearWidth = Math.max(item.width, measured.width) + 6;
-              const clearHeight = item.height + 4;
+              const clearWidth = Math.max(itemWidth, measured.width) + 6;
+              const clearHeight = itemHeight + 4;
 
-              // Whiteout original canvas text cleanly
+              // Whiteout original canvas text cleanly in CSS coordinates
               offCtx.fillStyle = "#ffffff";
-              offCtx.fillRect(item.x - 2, item.y - 1, clearWidth, clearHeight);
+              offCtx.fillRect(itemX - 2, itemY - 1, clearWidth, clearHeight);
 
               // Draw replacement text directly on the canvas baseline
               if (item.text.trim()) {
                 offCtx.fillStyle = item.color || "#19191e";
                 offCtx.textBaseline = "alphabetic";
-                offCtx.fillText(item.text, item.x, item.baselineY);
+                offCtx.fillText(item.text, itemX, itemBaselineY);
               }
             });
-            offCtx.restore();
           }
+          offCtx.restore();
 
-          // Single-frame blit onto the visible canvas
+          // Single-frame blit onto visible canvas
           const visibleCtx = visibleCanvas.getContext("2d");
           if (visibleCtx) {
             visibleCtx.clearRect(0, 0, visibleCanvas.width, visibleCanvas.height);
@@ -1610,6 +1632,7 @@ export default function PdfEditorClient() {
                 <button
                   type="button"
                   className="pdf-size-btn"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleToolbarFontSizeStep(-1)}
                   title="Decrease Font Size"
                 >
@@ -1619,6 +1642,7 @@ export default function PdfEditorClient() {
                 <button
                   type="button"
                   className="pdf-size-btn"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleToolbarFontSizeStep(1)}
                   title="Increase Font Size"
                 >
@@ -1630,6 +1654,7 @@ export default function PdfEditorClient() {
               <button
                 type="button"
                 className={`pdf-style-toggle ${toolbarBold ? "active" : ""}`}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={handleToolbarBoldToggle}
                 title="Bold (Toggle)"
               >
@@ -1640,6 +1665,7 @@ export default function PdfEditorClient() {
               <button
                 type="button"
                 className={`pdf-style-toggle ${toolbarItalic ? "active" : ""}`}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={handleToolbarItalicToggle}
                 title="Italic (Toggle)"
               >
@@ -1654,6 +1680,7 @@ export default function PdfEditorClient() {
                     type="button"
                     className={`pdf-color-dot ${toolbarColor === c ? "active" : ""}`}
                     style={{ backgroundColor: c }}
+                    onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handleToolbarColorChange(c)}
                     title={c}
                   />
@@ -1665,6 +1692,7 @@ export default function PdfEditorClient() {
                 <Button
                   variant="ghost"
                   size="sm"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={handleDeleteSelectedText}
                   title="Clear / Delete Selected Text"
                   style={{ color: "#ef4444" }}
@@ -1752,6 +1780,8 @@ export default function PdfEditorClient() {
                   <EditableTextItem
                     key={item.id}
                     item={item}
+                    zoom={zoom}
+                    viewportHeight={pageViewport.height}
                     isEditing={activeEditingId === item.id}
                     isSelected={selectedTextId === item.id}
                     canEdit={activeTool === "edit_text"}
