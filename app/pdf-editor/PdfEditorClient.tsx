@@ -135,9 +135,8 @@ function EditableTextItem({
 
   return (
     <div
-      className={`pdf-text-extract-box ${item.isEdited ? "is-edited" : ""} ${
-        canEdit ? "is-hoverable" : ""
-      } ${isSelected ? "is-selected" : ""}`}
+      className={`pdf-text-extract-box ${item.isEdited ? "is-edited" : ""} ${canEdit ? "is-hoverable" : ""
+        } ${isSelected ? "is-selected" : ""}`}
       style={{
         left: x - 2,
         top: inputTop,
@@ -393,6 +392,8 @@ export default function PdfEditorClient() {
   const overlayCanvasRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const renderTaskRef = useRef<{ cancel: () => void; promise: Promise<unknown> } | null>(null);
+  const pdfDocRef = useRef<unknown>(null);
+  const lastLoadedBytesRef = useRef<Uint8Array | null>(null);
 
   const [pageViewport, setPageViewport] = useState<{ width: number; height: number }>({
     width: 612,
@@ -558,16 +559,25 @@ export default function PdfEditorClient() {
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
       }
 
-      const dataCopy = new Uint8Array(pdfBytes.length);
-      dataCopy.set(pdfBytes);
+      // Reuse cached PDF document or safely load with an isolated ArrayBuffer copy to prevent detachment
+      let pdf = pdfDocRef.current as {
+        numPages: number;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        getPage: (n: number) => Promise<any>;
+      } | null;
+      if (!pdf || lastLoadedBytesRef.current !== pdfBytes) {
+        const safeBuffer = pdfBytes.slice().buffer;
+        const loadingTask = pdfjs.getDocument({
+          data: new Uint8Array(safeBuffer),
+          standardFontDataUrl: "https://unpkg.com/pdfjs-dist@6.5.438/standard_fonts/",
+          cMapUrl: "https://unpkg.com/pdfjs-dist@6.5.438/cmaps/",
+          cMapPacked: true,
+        });
+        pdf = await loadingTask.promise;
+        pdfDocRef.current = pdf;
+        lastLoadedBytesRef.current = pdfBytes;
+      }
 
-      const loadingTask = pdfjs.getDocument({
-        data: dataCopy,
-        standardFontDataUrl: "https://unpkg.com/pdfjs-dist@6.5.438/standard_fonts/",
-        cMapUrl: "https://unpkg.com/pdfjs-dist@6.5.438/cmaps/",
-        cMapPacked: true,
-      });
-      const pdf = await loadingTask.promise;
       setTotalPages(pdf.numPages);
 
       // Generate thumbnails if not already generated
@@ -609,7 +619,6 @@ export default function PdfEditorClient() {
 
           // PDF.js high-DPI rendering using official transform parameter
           const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
-          // @ts-expect-error pdfjs typing
           const renderTask = page.render({ canvasContext: offCtx, viewport, transform });
           renderTaskRef.current = renderTask;
           try {
@@ -707,9 +716,7 @@ export default function PdfEditorClient() {
           let isSerif = false;
           let isMonospace = false;
 
-          // @ts-expect-error pdfjs commonObjs
           if (page.commonObjs && page.commonObjs.has(item.fontName)) {
-            // @ts-expect-error pdfjs commonObjs
             const fontObj = page.commonObjs.get(item.fontName);
             if (fontObj) {
               rawFontCandidate =
@@ -807,6 +814,8 @@ export default function PdfEditorClient() {
     setIsProcessing(true);
     try {
       const buffer = await file.arrayBuffer();
+      pdfDocRef.current = null;
+      lastLoadedBytesRef.current = null;
       setPdfBytes(new Uint8Array(buffer));
       setCurrentPage(1);
       setExtractedTexts({});
@@ -859,6 +868,8 @@ export default function PdfEditorClient() {
       const doc = await PDFDocument.load(pdfBytes.slice(0), { ignoreEncryption: true });
       doc.addPage([595.28, 841.89]);
       const newBytes = await doc.save();
+      pdfDocRef.current = null;
+      lastLoadedBytesRef.current = null;
       setPdfBytes(newBytes);
       setTotalPages(doc.getPageCount());
       setCurrentPage(doc.getPageCount());
@@ -878,6 +889,8 @@ export default function PdfEditorClient() {
       const doc = await PDFDocument.load(pdfBytes.slice(0), { ignoreEncryption: true });
       doc.removePage(currentPage - 1);
       const newBytes = await doc.save();
+      pdfDocRef.current = null;
+      lastLoadedBytesRef.current = null;
       setPdfBytes(newBytes);
       setTotalPages(doc.getPageCount());
       setCurrentPage(Math.min(currentPage, doc.getPageCount()));
@@ -895,6 +908,13 @@ export default function PdfEditorClient() {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
+    if (activeTool === "edit_text") {
+      setSelectedTextId(null);
+      setActiveEditingId(null);
+      setDetectedBadgeText(null);
+      return;
+    }
+
     if (activeTool === "add_text") {
       saveStateForUndo();
       const newAnno: AnnotationItem = {
@@ -906,7 +926,7 @@ export default function PdfEditorClient() {
         width: 180,
         height: 32,
         text: "New Text Line",
-        fontSize: 16,
+        fontSize: toolbarFontSize || 16,
         fontFamily: toolbarFontFamily,
         color: toolbarColor,
         isBold: toolbarBold,
@@ -914,7 +934,7 @@ export default function PdfEditorClient() {
       };
       setAnnotations((prev) => [...prev, newAnno]);
       setActiveEditingId(newAnno.id);
-      setActiveTool("select");
+      setActiveTool("edit_text");
     } else if (activeTool === "draw" || activeTool === "highlight") {
       setIsDrawing(true);
       setCurrentStroke([{ x, y }]);
@@ -992,8 +1012,8 @@ export default function PdfEditorClient() {
       item.fontInfo.source === "google"
         ? "Google Font"
         : item.fontInfo.source === "system"
-        ? "System Font"
-        : "Standard";
+          ? "System Font"
+          : "Standard";
     setDetectedBadgeText(`⚡ Auto-Detected: ${item.fontInfo.family} (${sourceLabel})`);
   };
 
@@ -1003,7 +1023,7 @@ export default function PdfEditorClient() {
       const pageTexts = prev[currentPage] || [];
       const updated = pageTexts.map((item) => {
         if (item.id === id) {
-          const isChanged = newText.trim() !== item.originalText.trim();
+          const isChanged = newText.trim() !== item.originalText.trim() || item.isEdited;
           return { ...item, text: newText, isEdited: isChanged };
         }
         return item;
@@ -1019,7 +1039,7 @@ export default function PdfEditorClient() {
     if (matchingOption?.source === "google") {
       loadGoogleFont(newFamily);
       if (typeof document !== "undefined" && document.fonts) {
-        await document.fonts.load(`16px "${newFamily}"`).catch(() => {});
+        await document.fonts.load(`16px "${newFamily}"`).catch(() => { });
       }
     }
 
@@ -1035,13 +1055,12 @@ export default function PdfEditorClient() {
               ...item.fontInfo,
               family: newFamily,
               source: matchingOption?.source || "google",
-              displayName: `${newFamily}${
-                matchingOption?.source === "google"
-                  ? " (Google Font)"
-                  : matchingOption?.source === "system"
+              displayName: `${newFamily}${matchingOption?.source === "google"
+                ? " (Google Font)"
+                : matchingOption?.source === "system"
                   ? " (System Font)"
                   : ""
-              }${item.fontInfo.isBold ? " Bold" : ""}`,
+                }${item.fontInfo.isBold ? " Bold" : ""}`,
               cssFamily: matchingOption?.cssFamily || item.fontInfo.cssFamily,
               pdfLibFont,
             },
@@ -1194,6 +1213,33 @@ export default function PdfEditorClient() {
       .replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
   };
 
+  const safeEncodeForPdfFont = (text: string, font: PDFFont): string => {
+    if (!text) return "";
+    let out = "";
+    for (const ch of text) {
+      try {
+        font.encodeText(ch);
+        out += ch;
+      } catch {
+        if (ch === "₹") out += "Rs.";
+        else if (ch === "€") out += "EUR";
+        else if (ch === "£") out += "GBP";
+        else if (ch === "¥") out += "YEN";
+        else if (ch === "→") out += "->";
+        else if (ch === "←") out += "<-";
+        else if (ch === "✓") out += "v";
+        else if (ch === "★") out += "*";
+        else if (ch === "•") out += "*";
+        else if (ch === "–" || ch === "—") out += "-";
+        else if (ch === "“" || ch === "”") out += '"';
+        else if (ch === "‘" || ch === "’") out += "'";
+        else if (ch === "…") out += "...";
+        else out += " ";
+      }
+    }
+    return out;
+  };
+
   // Save / Export PDF
   const handleExportPdf = async () => {
     if (!pdfBytes) return;
@@ -1255,7 +1301,7 @@ export default function PdfEditorClient() {
                 const selectedFont = await getFont(
                   item.fontInfo.pdfLibFont || StandardFonts.Helvetica
                 );
-                const cleanText = sanitizeForPdf(item.text);
+                const cleanText = safeEncodeForPdfFont(sanitizeForPdf(item.text), selectedFont);
                 const textColor = hexToPdfRgb(item.color || "#19191e");
 
                 page.drawText(cleanText, {
@@ -1314,7 +1360,7 @@ export default function PdfEditorClient() {
             }
           } else if (anno.type === "text" && anno.text) {
             const defaultFont = await getFont(StandardFonts.Helvetica);
-            const cleanText = sanitizeForPdf(anno.text);
+            const cleanText = safeEncodeForPdfFont(sanitizeForPdf(anno.text), defaultFont);
             page.drawText(cleanText, {
               x: pdfX,
               y: pdfY,
@@ -1595,9 +1641,8 @@ export default function PdfEditorClient() {
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
               <div
                 key={pNum}
-                className={`pdf-thumbnail-card ${
-                  currentPage === pNum ? "pdf-thumbnail-active" : ""
-                }`}
+                className={`pdf-thumbnail-card ${currentPage === pNum ? "pdf-thumbnail-active" : ""
+                  }`}
                 onClick={() => setCurrentPage(pNum)}
               >
                 <div className="pdf-thumbnail-preview">
@@ -1918,10 +1963,51 @@ export default function PdfEditorClient() {
                     );
                   }
                   if (anno.type === "text") {
-                    return (
+                    const isAnnoEditing = activeEditingId === anno.id;
+                    return isAnnoEditing ? (
+                      <input
+                        key={anno.id}
+                        type="text"
+                        autoFocus
+                        defaultValue={anno.text || ""}
+                        onBlur={(e) => {
+                          const val = e.target.value.trim() || "Text";
+                          setAnnotations((prev) =>
+                            prev.map((a) => (a.id === anno.id ? { ...a, text: val } : a))
+                          );
+                          setActiveEditingId(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            const val = (e.target as HTMLInputElement).value.trim() || "Text";
+                            setAnnotations((prev) =>
+                              prev.map((a) => (a.id === anno.id ? { ...a, text: val } : a))
+                            );
+                            setActiveEditingId(null);
+                          }
+                          if (e.key === "Escape") {
+                            setActiveEditingId(null);
+                          }
+                        }}
+                        className="pdf-inline-text-input"
+                        style={{
+                          position: "absolute",
+                          left: anno.x,
+                          top: anno.y,
+                          fontSize: `${anno.fontSize || 16}px`,
+                          color: anno.color || "#19191e",
+                          fontWeight: anno.isBold ? 700 : 400,
+                          fontStyle: anno.isItalic ? "italic" : "normal",
+                        }}
+                      />
+                    ) : (
                       <div
                         key={anno.id}
                         className="pdf-added-text-box"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveEditingId(anno.id);
+                        }}
                         style={{
                           left: anno.x,
                           top: anno.y,
@@ -1929,6 +2015,7 @@ export default function PdfEditorClient() {
                           color: anno.color || "#19191e",
                           fontWeight: anno.isBold ? 700 : 400,
                           fontStyle: anno.isItalic ? "italic" : "normal",
+                          cursor: "pointer",
                         }}
                       >
                         {anno.text}
