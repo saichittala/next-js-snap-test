@@ -2263,6 +2263,118 @@ input[type="range"] {
   margin-bottom: 10px;
 }
 
+/* PDF Typography Toolbar (UI ARC Component Style) */
+.pdf-typography-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-light);
+  border-radius: 9999px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+  margin-bottom: 10px;
+  z-index: 15;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.pdf-font-select {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--foreground);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.pdf-font-select:focus {
+  border-color: var(--brand);
+}
+
+.pdf-size-stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px 4px;
+}
+
+.pdf-size-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pdf-size-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.pdf-size-val {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 6px;
+  color: var(--foreground);
+  min-width: 38px;
+  text-align: center;
+}
+
+.pdf-style-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--foreground);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.pdf-style-toggle:hover {
+  background: var(--surface-muted);
+}
+
+.pdf-style-toggle.active {
+  background: var(--brand);
+  color: #ffffff;
+  border-color: var(--brand);
+}
+
+.pdf-color-swatches {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pdf-thumbnail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
 .pdf-font-match-floating {
   position: absolute;
   top: 16px;
