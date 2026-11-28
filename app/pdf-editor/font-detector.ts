@@ -56,6 +56,33 @@ export const GOOGLE_FONTS_LIST = [
   "Manrope",
   "Caveat",
   "Dancing Script",
+  "Cormorant Garamond",
+  "EB Garamond",
+  "Outfit",
+  "Syne",
+  "Cabinet Grotesk",
+  "Archivo",
+  "Epilogue",
+  "Urbanist",
+  "Jost",
+  "Figtree",
+  "Geist",
+  "Instrument Sans",
+  "Bricolage Grotesque",
+  "Barlow",
+  "Karla",
+  "Mulish",
+  "Arimo",
+  "Noto Sans",
+  "Noto Serif",
+  "Libre Baskerville",
+  "Libre Bodoni",
+  "Bebas Neue",
+  "Anton",
+  "Inconsolata",
+  "Space Mono",
+  "JetBrains Mono",
+  "Fira Code",
 ];
 
 /**
@@ -204,6 +231,60 @@ export const AVAILABLE_FONTS: FontOption[] = [
     pdfLibFont: StandardFonts.Helvetica,
     pdfLibBoldFont: StandardFonts.HelveticaBold,
   },
+  {
+    value: "Outfit",
+    label: "Outfit (Google Sans)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Outfit', sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Manrope",
+    label: "Manrope (Modern UI)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Manrope', sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Urbanist",
+    label: "Urbanist (Geometric Sans)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Urbanist', sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
+    value: "Libre Baskerville",
+    label: "Libre Baskerville (Editorial Serif)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Libre Baskerville', Georgia, serif",
+    pdfLibFont: StandardFonts.TimesRoman,
+    pdfLibBoldFont: StandardFonts.TimesRomanBold,
+  },
+  {
+    value: "Cinzel",
+    label: "Cinzel (Classic Serif)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Cinzel', 'Times New Roman', serif",
+    pdfLibFont: StandardFonts.TimesRoman,
+    pdfLibBoldFont: StandardFonts.TimesRomanBold,
+  },
+  {
+    value: "Fira Code",
+    label: "Fira Code (Developer Mono)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Fira Code', 'Courier New', monospace",
+    pdfLibFont: StandardFonts.Courier,
+    pdfLibBoldFont: StandardFonts.CourierBold,
+  },
 
   // System & Default Fonts
   {
@@ -333,13 +414,16 @@ export function isSyntheticFontName(name: string): boolean {
   const n = name.trim();
   return (
     /^g_d\d+_f\d+$/i.test(n) ||
+    /g_d\d+/i.test(n) ||
     /^f\d+$/i.test(n) ||
     /^tt\d+$/i.test(n) ||
     /^c\d+_\d+$/i.test(n) ||
     /^cidfont/i.test(n) ||
     /^embedded/i.test(n) ||
-    /^[a-z]{6}\+g_d/i.test(n) ||
-    /^subset/i.test(n)
+    /[a-z]{6}\+g_d/i.test(n) ||
+    /^subset/i.test(n) ||
+    /^font\d+$/i.test(n) ||
+    /^t\d+$/i.test(n)
   );
 }
 

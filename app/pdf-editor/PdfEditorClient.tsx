@@ -121,15 +121,17 @@ function EditableTextItem({
     setLocalText(item.text);
   }, [item.text]);
 
-  const x = item.tx * zoom;
-  const baselineY = viewportHeight - item.ty * zoom;
-  const width = Math.max(item.ptWidth * zoom, 24);
-  const height = Math.max(item.ptHeight * zoom, 16);
-  const y = baselineY - height * 0.82;
   const fontSize = Math.round(item.ptFontSize * zoom);
+  const baselineY = viewportHeight - item.ty * zoom;
+  const x = Math.round(item.tx * zoom);
+  const inputHeight = Math.round(fontSize * 1.35);
+  const inputTop = Math.round(baselineY - fontSize * 1.05);
 
   const approxCharWidth = fontSize * 0.58;
-  const inputWidth = Math.max(width + 16, localText.length * approxCharWidth + 24);
+  const inputWidth = Math.max(
+    Math.round(item.ptWidth * zoom) + 16,
+    localText.length * approxCharWidth + 24
+  );
 
   return (
     <div
@@ -137,10 +139,10 @@ function EditableTextItem({
         canEdit ? "is-hoverable" : ""
       } ${isSelected ? "is-selected" : ""}`}
       style={{
-        left: x,
-        top: y,
-        minWidth: Math.max(width, 24),
-        height: Math.max(height, 16),
+        left: x - 2,
+        top: inputTop,
+        minWidth: Math.max(Math.round(item.ptWidth * zoom), 24),
+        height: inputHeight,
         fontSize: `${fontSize}px`,
         fontFamily: item.fontInfo.cssFamily,
         fontWeight: item.fontInfo.isBold ? 700 : 400,
@@ -171,12 +173,26 @@ function EditableTextItem({
           }}
           className="pdf-inline-text-input"
           style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
             width: `${inputWidth}px`,
+            height: `${inputHeight}px`,
             fontSize: `${fontSize}px`,
+            lineHeight: `${inputHeight}px`,
             fontFamily: item.fontInfo.cssFamily,
             fontWeight: item.fontInfo.isBold ? 700 : 400,
             fontStyle: item.fontInfo.isItalic ? "italic" : "normal",
             color: item.color || "#19191e",
+            padding: "0 4px",
+            margin: 0,
+            background: "#ffffff",
+            border: "1.5px solid var(--brand, #544AFD)",
+            borderRadius: "3px",
+            boxShadow: "0 0 0 3px rgba(84, 74, 253, 0.25)",
+            boxSizing: "border-box",
+            outline: "none",
+            zIndex: 30,
           }}
         />
       ) : (
@@ -197,8 +213,10 @@ function EditableTextItem({
 }
 
 /**
- * Clusters and merges adjacent text fragments that reside on the same baseline into unified lines/phrases.
- * Prevents fragmented editing gaps (e.g. "https://" + "saichittala" + ".space/" becomes "https://saichittala.space/").
+ * Robust two-stage line and column clustering algorithm.
+ * Gathers fragments residing on the same baseline into unified lines/phrases
+ * (e.g. "https://" + "saichittala" + ".space/" becomes "https://saichittala.space/"),
+ * while maintaining clean separation between horizontal columns.
  */
 function clusterAndMergeTextItems(
   rawItems: {
@@ -216,42 +234,56 @@ function clusterAndMergeTextItems(
 ): ExtractedTextItem[] {
   if (rawItems.length === 0) return [];
 
-  // Sort primarily by ty descending (top of page to bottom), then tx ascending (left to right)
-  const sorted = [...rawItems].sort((a, b) => {
-    const diffY = b.ty - a.ty;
-    if (Math.abs(diffY) > 2.5) return diffY;
-    return a.tx - b.tx;
-  });
+  // Group raw items into lines by matching vertical baseline
+  const lines: { baseTy: number; items: typeof rawItems }[] = [];
+  const sortedByY = [...rawItems].sort((a, b) => b.ty - a.ty);
 
-  const clusters: typeof rawItems[] = [];
-  let currentCluster: typeof rawItems = [sorted[0]];
+  for (const it of sortedByY) {
+    const baselineTolerance = Math.max(4.0, it.ptFontSize * 0.42);
+    let matchedLine = lines.find(
+      (l) => Math.abs(l.baseTy - it.ty) <= baselineTolerance
+    );
+    if (!matchedLine) {
+      matchedLine = { baseTy: it.ty, items: [] };
+      lines.push(matchedLine);
+    }
+    matchedLine.items.push(it);
+  }
 
-  for (let i = 1; i < sorted.length; i++) {
-    const prev = currentCluster[currentCluster.length - 1];
-    const curr = sorted[i];
+  // Sort lines from top to bottom
+  lines.sort((a, b) => b.baseTy - a.baseTy);
 
-    const isSameBaseline =
-      Math.abs(curr.ty - prev.ty) <= Math.max(2.5, curr.ptFontSize * 0.25);
-    const prevEndX = prev.tx + prev.ptWidth;
-    const gap = curr.tx - prevEndX;
+  const finalClusters: typeof rawItems[] = [];
 
-    // A reasonable gap between word fragments on the same line
-    const maxGap = Math.max(18, curr.ptFontSize * 1.6);
-    const isNearby = gap >= -3 && gap <= maxGap;
-    const isCompatibleFont = Math.abs(curr.ptFontSize - prev.ptFontSize) <= 3.5;
+  for (const line of lines) {
+    // Sort items left-to-right within line
+    line.items.sort((a, b) => a.tx - b.tx);
 
-    if (isSameBaseline && isNearby && isCompatibleFont) {
-      currentCluster.push(curr);
-    } else {
-      clusters.push(currentCluster);
-      currentCluster = [curr];
+    let currentCluster: typeof rawItems = [line.items[0]];
+
+    for (let i = 1; i < line.items.length; i++) {
+      const prev = currentCluster[currentCluster.length - 1];
+      const curr = line.items[i];
+      const prevEndX = prev.tx + prev.ptWidth;
+      const gap = curr.tx - prevEndX;
+
+      // Allow negative gaps (kerning overlap) or gaps up to column margin threshold
+      const maxColumnGap = Math.max(35, curr.ptFontSize * 3.5);
+
+      if (gap <= maxColumnGap) {
+        currentCluster.push(curr);
+      } else {
+        finalClusters.push(currentCluster);
+        currentCluster = [curr];
+      }
+    }
+
+    if (currentCluster.length > 0) {
+      finalClusters.push(currentCluster);
     }
   }
-  if (currentCluster.length > 0) {
-    clusters.push(currentCluster);
-  }
 
-  return clusters.map((cluster, idx) => {
+  return finalClusters.map((cluster, idx) => {
     const first = cluster[0];
     const last = cluster[cluster.length - 1];
 
@@ -264,14 +296,17 @@ function clusterAndMergeTextItems(
         const prevItem = cluster[cIdx - 1];
         const gap = item.tx - (prevItem.tx + prevItem.ptWidth);
         const needsSpace =
-          gap > Math.max(2.5, item.ptFontSize * 0.25) &&
+          gap > Math.max(2.0, item.ptFontSize * 0.22) &&
           !prevItem.str.endsWith(" ") &&
           !item.str.startsWith(" ") &&
           !prevItem.str.endsWith("/") &&
           !item.str.startsWith("/") &&
           !prevItem.str.endsWith(":") &&
           !prevItem.str.endsWith(".") &&
-          !prevItem.str.endsWith("-");
+          !prevItem.str.endsWith("-") &&
+          !prevItem.str.endsWith("@") &&
+          !prevItem.str.endsWith("|") &&
+          !item.str.startsWith("|");
         if (needsSpace) {
           mergedStr += " ";
         }
@@ -560,6 +595,10 @@ export default function PdfEditorClient() {
         const offCtx = offscreenCanvas.getContext("2d");
 
         if (offCtx) {
+          // Pre-fill solid white background to eliminate any transparency ghosting
+          offCtx.fillStyle = "#ffffff";
+          offCtx.fillRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+
           if (renderTaskRef.current) {
             try {
               renderTaskRef.current.cancel();
@@ -588,30 +627,35 @@ export default function PdfEditorClient() {
           }
 
           const currentTexts = extractedTexts[currentPage] || [];
-          const editedItems = currentTexts.filter((t) => t.isEdited);
-          if (editedItems.length > 0) {
-            editedItems.forEach((item) => {
+          const itemsToProcess = currentTexts.filter(
+            (t) => t.isEdited || t.id === activeEditingId
+          );
+          if (itemsToProcess.length > 0) {
+            itemsToProcess.forEach((item) => {
               const itemX = item.tx * zoom;
               const itemBaselineY = viewport.height - item.ty * zoom;
               const itemWidth = Math.max(item.ptWidth * zoom, 24);
-              const itemHeight = Math.max(item.ptHeight * zoom, 16);
-              const itemY = itemBaselineY - itemHeight * 0.82;
               const itemFontSize = Math.round(item.ptFontSize * zoom);
 
-              const fontStyle = item.fontInfo.isItalic ? "italic " : "";
-              const fontWeight = item.fontInfo.isBold ? "bold " : "normal ";
-              offCtx.font = `${fontStyle}${fontWeight}${itemFontSize}px ${item.fontInfo.cssFamily}`;
-
-              const measured = offCtx.measureText(item.text);
-              const clearWidth = Math.max(itemWidth, measured.width) + 6;
-              const clearHeight = itemHeight + 4;
+              const clearLeft = Math.max(0, itemX - 3);
+              const clearTop = itemBaselineY - itemFontSize * 1.10;
+              const clearWidth =
+                Math.max(
+                  itemWidth,
+                  (item.originalText || "").length * (itemFontSize * 0.65),
+                  item.text.length * (itemFontSize * 0.65)
+                ) + 8;
+              const clearHeight = itemFontSize * 1.48;
 
               // Whiteout original canvas text cleanly in CSS coordinates
               offCtx.fillStyle = "#ffffff";
-              offCtx.fillRect(itemX - 2, itemY - 1, clearWidth, clearHeight);
+              offCtx.fillRect(clearLeft, clearTop, clearWidth, clearHeight);
 
-              // Draw replacement text directly on the canvas baseline
-              if (item.text.trim()) {
+              // Draw replacement text directly on the canvas baseline if committed and not currently in active input
+              if (item.isEdited && item.id !== activeEditingId && item.text.trim().length > 0) {
+                const fontStyle = item.fontInfo.isItalic ? "italic " : "";
+                const fontWeight = item.fontInfo.isBold ? "bold " : "normal ";
+                offCtx.font = `${fontStyle}${fontWeight}${itemFontSize}px ${item.fontInfo.cssFamily}`;
                 offCtx.fillStyle = item.color || "#19191e";
                 offCtx.textBaseline = "alphabetic";
                 offCtx.fillText(item.text, itemX, itemBaselineY);
@@ -744,6 +788,7 @@ export default function PdfEditorClient() {
     extractedTexts,
     pageThumbnails,
     generateThumbnails,
+    activeEditingId,
   ]);
 
   useEffect(() => {
@@ -1180,18 +1225,25 @@ export default function PdfEditorClient() {
 
         for (const item of pageTexts) {
           if (item.isEdited) {
-            const pdfX = item.tx ?? item.x / zoom;
-            const pdfY = item.ty ?? (pageViewport.height - item.y - item.height) / zoom;
-            const pdfW = item.ptWidth ?? item.width / zoom;
-            const pdfSize = item.ptFontSize ?? item.fontSize / zoom;
+            const pdfX = item.tx;
+            const pdfY = item.ty;
+            const pdfW = item.ptWidth;
+            const pdfSize = item.ptFontSize;
 
-            const clearWidth = Math.max(pdfW, item.text.length * (pdfSize * 0.58)) + 4;
-            const clearHeight = pdfSize * 1.25;
+            // Generous whiteout rectangle to completely eliminate original vector text
+            const clearLeft = Math.max(0, pdfX - 3);
+            const clearBottom = Math.max(0, pdfY - pdfSize * 0.38);
+            const clearWidth =
+              Math.max(
+                pdfW,
+                (item.originalText || "").length * (pdfSize * 0.68),
+                item.text.length * (pdfSize * 0.68)
+              ) + 8;
+            const clearHeight = pdfSize * 1.48;
 
-            // Whiteout original vector text with exact margin padding
             page.drawRectangle({
-              x: Math.max(0, pdfX - 1),
-              y: Math.max(0, pdfY - pdfSize * 0.28),
+              x: clearLeft,
+              y: clearBottom,
               width: clearWidth,
               height: clearHeight,
               color: rgb(1, 1, 1),
