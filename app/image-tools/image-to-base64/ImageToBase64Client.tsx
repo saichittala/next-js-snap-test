@@ -85,7 +85,7 @@ export default function ImageToBase64Client() {
   };
 
   return (
-    <div className="tool-workspace">
+    <div className="tool-client-card">
       <input
         type="file"
         ref={fileInputRef}
@@ -96,7 +96,7 @@ export default function ImageToBase64Client() {
 
       {!dataUri ? (
         <div
-          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
+          className={`upload-zone ${isDragging ? "dragging" : ""}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);

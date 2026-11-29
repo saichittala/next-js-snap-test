@@ -106,7 +106,7 @@ export default function SvgToPngClient() {
   };
 
   return (
-    <div className="tool-workspace">
+    <div className="tool-client-card">
       {!svgContent ? (
         <div
           className="dropzone-container"

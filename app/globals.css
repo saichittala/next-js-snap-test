@@ -1023,6 +1023,12 @@ footer,
   margin: 36px auto 80px;
 }
 
+.tool-page-wrapper .tool-workspace {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto var(--space-8);
+}
+
 .tool-header-area {
   margin-bottom: 28px;
 }
@@ -1699,29 +1705,54 @@ footer,
    Tool SEO Content & Marketing Grid System (Variable-Bound)
    -------------------------------------------------------------------------- */
 .tool-seo-container {
-  margin-top: var(--space-12);
+  margin-top: var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.tool-seo-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: 0;
+}
+
+.tool-panel .tool-seo-section,
+.tool-client-card .tool-seo-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: 0;
 }
 
 .tool-seo-header {
   text-align: center;
-  max-width: 640px;
-  margin: 0 auto var(--space-8);
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .tool-seo-badge {
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--text-muted);
-  padding: var(--space-2) var(--space-4);
-  border: 0.6px solid var(--text-muted);
-  border-radius: var(--border-radius);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-99, 99px);
   text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-block;
+  margin-bottom: 0;
 }
 
 .tool-seo-title {
   font-size: 1.75rem;
-  font-weight: 600;
-  margin: var(--space-2) 0;
+  font-weight: 700;
+  margin: 0;
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
@@ -1735,7 +1766,7 @@ footer,
 
 .tool-seo-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: var(--space-5);
 }
 
@@ -2162,19 +2193,22 @@ footer,
 }
 
 .metadata-strip-box {
-  margin-top: var(--space-5);
+  margin-top: 0;
   padding: var(--space-3) var(--space-4);
   background: var(--surface-muted);
   border-radius: var(--radius-sm);
   font-size: 0.875rem;
   border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .metadata-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--space-1);
+  padding: var(--space-1) 0;
 }
 
 .metadata-label {
@@ -4020,7 +4054,7 @@ input[type="range"] {
 .tool-hero-header {
   text-align: center;
   max-width: 760px;
-  margin: 0 auto 36px;
+  margin: 0 auto var(--space-8);
 }
 
 .tool-hero-title {
@@ -4029,7 +4063,7 @@ input[type="range"] {
   color: var(--text-primary);
   line-height: 1.2;
   letter-spacing: -0.03em;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .tool-hero-desc {
@@ -4043,15 +4077,18 @@ input[type="range"] {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-24, 24px);
-  padding: 32px;
+  padding: var(--space-8);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
-  margin-bottom: 40px;
+  margin-bottom: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
 }
 
 .upload-zone {
   border: 2px dashed var(--border-strong, #cbd5e1);
   border-radius: var(--radius-20, 20px);
-  padding: 56px 24px;
+  padding: 48px 24px;
   text-align: center;
   background: var(--surface-muted, #f8fafc);
   cursor: pointer;
@@ -4060,6 +4097,7 @@ input[type="range"] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: var(--space-4);
 }
 
 .upload-zone:hover,
@@ -4079,7 +4117,7 @@ input[type="range"] {
   align-items: center;
   justify-content: center;
   color: var(--brand);
-  margin-bottom: 16px;
+  margin-bottom: 0;
   box-shadow: 0 4px 12px rgba(84, 74, 253, 0.1);
 }
 
@@ -4087,7 +4125,7 @@ input[type="range"] {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-primary);
-  margin: 0 0 8px 0;
+  margin: 0;
 }
 
 .upload-subtitle {
@@ -4099,24 +4137,25 @@ input[type="range"] {
 .tool-workspace-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 24px;
+  gap: var(--space-6);
 }
 
 .tool-panel {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-18, 18px);
-  padding: 24px;
+  padding: var(--space-6);
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
 }
 
 .panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 18px;
-  padding-bottom: 12px;
+  margin-bottom: 0;
+  padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--border-subtle);
 }
 

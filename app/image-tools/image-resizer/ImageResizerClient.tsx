@@ -115,7 +115,7 @@ export default function ImageResizerClient() {
   };
 
   return (
-    <div className="tool-workspace">
+    <div className="tool-client-card">
       {!previewUrl ? (
         <div
           className="dropzone-container"
