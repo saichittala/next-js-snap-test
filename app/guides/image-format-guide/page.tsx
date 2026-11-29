@@ -22,110 +22,99 @@ export const metadata: Metadata = {
 
 export default function ImageFormatGuidePage() {
   return (
-    <div style={{ maxWidth: "860px", margin: "0 auto", padding: "3rem 1.5rem", lineHeight: 1.7, color: "#334155" }}>
-      <Link
-        href="/guides"
-        style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", color: "#64748b", textDecoration: "none", fontSize: "0.9rem", fontWeight: 600, marginBottom: "1.5rem" }}
-      >
+    <article className="doc-page-container">
+      <Link href="/guides" className="guide-back-link">
         <ArrowLeft size={16} /> Back to Guides
       </Link>
 
-      <header style={{ marginBottom: "2.5rem" }}>
-        <div style={{ display: "inline-block", background: "#eff6ff", color: "#2563eb", padding: "0.3rem 0.8rem", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 700, marginBottom: "0.75rem" }}>
+      <header className="doc-header">
+        <div className="guide-pill-badge">
           Format Deep Dive • 8 min read
         </div>
-        <h1 style={{ fontSize: "2.5rem", fontWeight: 800, color: "#0f172a", letterSpacing: "-0.03em", margin: "0 0 1rem", lineHeight: 1.25 }}>
-          The Comprehensive Web Image Format Guide: JPG vs PNG vs WebP vs AVIF
-        </h1>
-        <p style={{ fontSize: "1.15rem", color: "#64748b" }}>
+        <h1>The Comprehensive Web Image Format Guide: JPG vs PNG vs WebP vs AVIF</h1>
+        <p className="tool-header-desc">
           Understanding the compression mechanics, transparency models, and performance trade-offs of modern image codecs to maximize site speed and visual fidelity.
         </p>
       </header>
 
-      <section style={{ marginBottom: "2.5rem" }}>
-        <h2 style={{ fontSize: "1.6rem", fontWeight: 700, color: "#0f172a", margin: "1.5rem 0 1rem" }}>
-          Executive Summary: Which Format Should You Choose?
-        </h2>
+      <section className="doc-section">
+        <h2>Executive Summary: Which Format Should You Choose?</h2>
         <p>
           Selecting the ideal image format for the web is no longer a simple binary choice between JPEG and PNG. The advent of modern codecs—specifically <strong>WebP</strong> (developed by Google) and <strong>AVIF</strong> (developed by the Alliance for Open Media)—has fundamentally changed digital media optimization.
         </p>
-        <ul style={{ paddingLeft: "1.5rem", marginTop: "1rem" }}>
-          <li style={{ marginBottom: "0.5rem" }}>
+        <ul className="doc-bullet-list">
+          <li>
             <strong>Choose WebP:</strong> As the universal default for all web production photography, banners, and illustrations. It provides 25%–35% superior compression compared to JPEG and supports 8-bit alpha transparency.
           </li>
-          <li style={{ marginBottom: "0.5rem" }}>
+          <li>
             <strong>Choose PNG:</strong> When flawless pixel-exact reproduction, lossless line art, or screenshots with fine typography are mandatory.
           </li>
-          <li style={{ marginBottom: "0.5rem" }}>
+          <li>
             <strong>Choose JPEG:</strong> For backward compatibility with legacy desktop email clients, older embedded devices, or when delivering files for raw photographic printing.
           </li>
-          <li style={{ marginBottom: "0.5rem" }}>
+          <li>
             <strong>Choose AVIF:</strong> For cutting-edge web applications targeting modern Chromium, Safari, and Firefox browsers where maximum byte reduction (up to 50% smaller than JPEG) is needed.
           </li>
         </ul>
       </section>
 
       {/* Comparison Table */}
-      <section style={{ marginBottom: "3rem" }}>
-        <h2 style={{ fontSize: "1.6rem", fontWeight: 700, color: "#0f172a", margin: "1.5rem 0 1rem" }}>
-          Technical Specification Matrix
-        </h2>
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem", textAlign: "left", border: "1px solid #e2e8f0" }}>
+      <section className="doc-section">
+        <h2>Technical Specification Matrix</h2>
+        <div className="tool-table-container">
+          <table className="tool-specs-table">
             <thead>
-              <tr style={{ background: "#f8fafc", borderBottom: "2px solid #cbd5e1" }}>
-                <th style={{ padding: "0.85rem 1rem", fontWeight: 700, color: "#1e293b" }}>Feature</th>
-                <th style={{ padding: "0.85rem 1rem", fontWeight: 700, color: "#1e293b" }}>JPEG / JPG</th>
-                <th style={{ padding: "0.85rem 1rem", fontWeight: 700, color: "#1e293b" }}>PNG</th>
-                <th style={{ padding: "0.85rem 1rem", fontWeight: 700, color: "#2563eb" }}>WebP (Recommended)</th>
-                <th style={{ padding: "0.85rem 1rem", fontWeight: 700, color: "#1e293b" }}>AVIF</th>
+              <tr>
+                <th>Feature</th>
+                <th>JPEG / JPG</th>
+                <th>PNG</th>
+                <th>WebP (Recommended)</th>
+                <th>AVIF</th>
               </tr>
             </thead>
             <tbody>
-              <tr style={{ borderBottom: "1px solid #e2e8f0" }}>
-                <td style={{ padding: "0.85rem 1rem", fontWeight: 600 }}>Compression Type</td>
-                <td style={{ padding: "0.85rem 1rem" }}>Lossy only</td>
-                <td style={{ padding: "0.85rem 1rem" }}>Lossless only</td>
-                <td style={{ padding: "0.85rem 1rem", color: "#2563eb", fontWeight: 600 }}>Lossy & Lossless</td>
-                <td style={{ padding: "0.85rem 1rem" }}>Lossy & Lossless</td>
-              </tr>
-              <tr style={{ borderBottom: "1px solid #e2e8f0", background: "#fcfdfe" }}>
-                <td style={{ padding: "0.85rem 1rem", fontWeight: 600 }}>Alpha Transparency</td>
-                <td style={{ padding: "0.85rem 1rem", color: "#ef4444" }}>No</td>
-                <td style={{ padding: "0.85rem 1rem", color: "#16a34a" }}>Yes (8-bit alpha)</td>
-                <td style={{ padding: "0.85rem 1rem", color: "#16a34a", fontWeight: 600 }}>Yes (8-bit alpha)</td>
-                <td style={{ padding: "0.85rem 1rem", color: "#16a34a" }}>Yes (Full alpha)</td>
-              </tr>
-              <tr style={{ borderBottom: "1px solid #e2e8f0" }}>
-                <td style={{ padding: "0.85rem 1rem", fontWeight: 600 }}>Relative File Size</td>
-                <td style={{ padding: "0.85rem 1rem" }}>Baseline (100%)</td>
-                <td style={{ padding: "0.85rem 1rem" }}>Large (+150% - 300%)</td>
-                <td style={{ padding: "0.85rem 1rem", color: "#2563eb", fontWeight: 600 }}>Small (-30% vs JPEG)</td>
-                <td style={{ padding: "0.85rem 1rem" }}>Smallest (-50% vs JPEG)</td>
-              </tr>
-              <tr style={{ borderBottom: "1px solid #e2e8f0", background: "#fcfdfe" }}>
-                <td style={{ padding: "0.85rem 1rem", fontWeight: 600 }}>Global Browser Support</td>
-                <td style={{ padding: "0.85rem 1rem" }}>100%</td>
-                <td style={{ padding: "0.85rem 1rem" }}>100%</td>
-                <td style={{ padding: "0.85rem 1rem", color: "#2563eb", fontWeight: 600 }}>97.8% (All Modern)</td>
-                <td style={{ padding: "0.85rem 1rem" }}>93.4%</td>
+              <tr>
+                <td><strong>Compression Type</strong></td>
+                <td>Lossy only</td>
+                <td>Lossless only</td>
+                <td><strong>Lossy & Lossless</strong></td>
+                <td>Lossy & Lossless</td>
               </tr>
               <tr>
-                <td style={{ padding: "0.85rem 1rem", fontWeight: 600 }}>Animation Support</td>
-                <td style={{ padding: "0.85rem 1rem", color: "#ef4444" }}>No</td>
-                <td style={{ padding: "0.85rem 1rem" }}>APNG (Limited)</td>
-                <td style={{ padding: "0.85rem 1rem", color: "#16a34a", fontWeight: 600 }}>Yes (Animated WebP)</td>
-                <td style={{ padding: "0.85rem 1rem", color: "#16a34a" }}>Yes (AVIF Image Sequence)</td>
+                <td><strong>Alpha Transparency</strong></td>
+                <td>No</td>
+                <td>Yes (8-bit alpha)</td>
+                <td><strong>Yes (8-bit alpha)</strong></td>
+                <td>Yes (Full alpha)</td>
+              </tr>
+              <tr>
+                <td><strong>Relative File Size</strong></td>
+                <td>Baseline (100%)</td>
+                <td>Large (+150% - 300%)</td>
+                <td><strong>Small (-30% vs JPEG)</strong></td>
+                <td>Smallest (-50% vs JPEG)</td>
+              </tr>
+              <tr>
+                <td><strong>Global Browser Support</strong></td>
+                <td>100%</td>
+                <td>100%</td>
+                <td><strong>97.8% (All Modern)</strong></td>
+                <td>93.4%</td>
+              </tr>
+              <tr>
+                <td><strong>Animation Support</strong></td>
+                <td>No</td>
+                <td>APNG (Limited)</td>
+                <td><strong>Yes (Animated WebP)</strong></td>
+                <td>Yes (AVIF Image Sequence)</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <section style={{ marginBottom: "2.5rem" }}>
-        <h2 style={{ fontSize: "1.6rem", fontWeight: 700, color: "#0f172a", margin: "1.5rem 0 1rem" }}>
-          JPEG / JPG: The Battle-Tested Standard
-        </h2>
+      <section className="doc-section">
+        <h2>JPEG / JPG: The Battle-Tested Standard</h2>
         <p>
           First standardized in 1992, the Joint Photographic Experts Group format employs Discrete Cosine Transform (DCT) mathematical compression. JPEG divides images into 8x8 pixel blocks and discards high-frequency chrominance data that the human eye is least sensitive to.
         </p>
@@ -137,10 +126,8 @@ export default function ImageFormatGuidePage() {
         </p>
       </section>
 
-      <section style={{ marginBottom: "2.5rem" }}>
-        <h2 style={{ fontSize: "1.6rem", fontWeight: 700, color: "#0f172a", margin: "1.5rem 0 1rem" }}>
-          PNG: Uncompromising Lossless Clarity
-        </h2>
+      <section className="doc-section">
+        <h2>PNG: Uncompromising Lossless Clarity</h2>
         <p>
           Portable Network Graphics (PNG) was created as a patent-free replacement for GIF in 1996. It uses the DEFLATE algorithm (LZ77 combined with Huffman coding) alongside 2D predictor filters.
         </p>
@@ -152,10 +139,8 @@ export default function ImageFormatGuidePage() {
         </p>
       </section>
 
-      <section style={{ marginBottom: "2.5rem" }}>
-        <h2 style={{ fontSize: "1.6rem", fontWeight: 700, color: "#0f172a", margin: "1.5rem 0 1rem" }}>
-          WebP: The Modern Web Workhorse
-        </h2>
+      <section className="doc-section">
+        <h2>WebP: The Modern Web Workhorse</h2>
         <p>
           WebP uses intra-frame predictive coding derived from the VP8 video codec. By predicting pixel blocks from adjacent pixels and encoding only the residual difference, WebP achieves exceptional compression efficiency.
         </p>
@@ -165,28 +150,26 @@ export default function ImageFormatGuidePage() {
       </section>
 
       {/* Relevant Tools Banner */}
-      <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "1.5rem", marginTop: "2rem" }}>
-        <h3 style={{ margin: "0 0 0.5rem", fontSize: "1.1rem", fontWeight: 700, color: "#1e293b" }}>
-          Convert Your Images With SnapImg
-        </h3>
-        <p style={{ margin: "0 0 1rem", fontSize: "0.9rem", color: "#64748b" }}>
+      <div className="contact-card">
+        <h3 className="hub-card-title">Convert Your Images With SnapImg</h3>
+        <p className="contact-desc">
           Try our high-speed, zero-upload in-browser converters to optimize your web assets right now:
         </p>
-        <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-          <Link href="/convertwebp" className="btn-primary" style={{ textDecoration: "none", fontSize: "0.85rem", padding: "0.45rem 0.9rem" }}>
+        <div className="wrap-actions-row">
+          <Link href="/convertwebp" className="btn-action-primary">
             Convert to WebP
           </Link>
-          <Link href="/convertpng" className="btn-outline-sm" style={{ textDecoration: "none", fontSize: "0.85rem", padding: "0.45rem 0.9rem" }}>
+          <Link href="/convertpng" className="btn-action-secondary">
             Convert to PNG
           </Link>
-          <Link href="/convertjpg" className="btn-outline-sm" style={{ textDecoration: "none", fontSize: "0.85rem", padding: "0.45rem 0.9rem" }}>
+          <Link href="/convertjpg" className="btn-action-secondary">
             Convert to JPG
           </Link>
-          <Link href="/compressimages" className="btn-ghost-sm" style={{ textDecoration: "none", fontSize: "0.85rem", padding: "0.45rem 0.9rem" }}>
+          <Link href="/compressimages" className="btn-action-secondary">
             Compress Images
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

@@ -202,15 +202,6 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
-      {!embedded && (
-        <div className="tool-header-area">
-          <h1 className="tool-header-title">Convert to WebP</h1>
-          <p className="tool-header-desc">
-            Convert PNG, JPG, or GIF images to next-gen WebP format for fast web delivery.
-          </p>
-        </div>
-      )}
-
       {files.length === 0 ? (
         <div
           className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}

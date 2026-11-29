@@ -61,52 +61,42 @@ const TOOLS = [
 
 export default function PdfToolsHubPage() {
   return (
-    <article className="doc-page-container" style={{ width: "var(--readable-width, 1080px)", maxWidth: "calc(100% - 32px)" }}>
-      <header className="doc-header" style={{ textAlign: "center", marginBottom: 36 }}>
+    <article className="hub-page-container">
+      <header className="doc-header centered">
         <div className="doc-badge-wrap">
           <Badge tone="success" size="sm" pill>
             PDF Category
           </Badge>
         </div>
         <h1>Free Online PDF Tools & Precision Editor</h1>
-        <p className="tool-header-desc" style={{ maxWidth: 640, margin: "10px auto 0" }}>
+        <p className="tool-header-desc centered">
           Edit text in-place, assemble images into PDFs, extract pages as images, and merge or split documents with zero cloud uploads.
         </p>
       </header>
 
       <section className="doc-section">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
+        <div className="grid-hub-cards">
           {TOOLS.map((tool, idx) => (
             <Link
               key={idx}
               href={tool.href}
-              style={{
-                padding: 22,
-                border: "1px solid var(--border)",
-                borderRadius: 16,
-                background: "var(--surface)",
-                textDecoration: "none",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                transition: "transform 0.15s ease, border-color 0.15s ease",
-              }}
+              className="hub-tool-card"
             >
               <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                  <div className="studio-stage-icon-box" style={{ width: 38, height: 38, borderRadius: 10 }}>
+                <div className="hub-card-icon-bar">
+                  <div className="hub-card-icon-box">
                     {tool.icon}
                   </div>
                   {tool.badge && <Badge tone="success" size="sm" pill>{tool.badge}</Badge>}
                 </div>
-                <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: "0 0 6px 0", color: "var(--text-primary)" }}>
+                <h3 className="hub-card-title">
                   {tool.title}
                 </h3>
-                <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+                <p className="hub-card-desc">
                   {tool.desc}
                 </p>
               </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 16, color: "var(--brand)", fontSize: "0.85rem", fontWeight: 600 }}>
+              <span className="hub-card-launch">
                 Launch Tool <ArrowRight size={14} />
               </span>
             </Link>
@@ -114,16 +104,16 @@ export default function PdfToolsHubPage() {
         </div>
       </section>
 
-      <section className="doc-section" style={{ marginTop: 44, borderTop: "1px solid var(--border)", paddingTop: 32 }}>
+      <section className="doc-section doc-section-divided">
         <h2>Educational PDF Guides</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginTop: 14 }}>
-          <Link href="/guides/pdf-optimization-guide" style={{ padding: 18, border: "1px solid var(--border)", borderRadius: 12, background: "var(--surface)", textDecoration: "none" }}>
-            <h4 style={{ margin: "0 0 6px 0", color: "var(--text-primary)", fontSize: "0.98rem", fontWeight: 700 }}>Comprehensive PDF Management & Signing Guide</h4>
-            <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.84rem", lineHeight: 1.4 }}>Best practices for editing vector typography, signing contracts safely, and reducing PDF file sizes.</p>
+        <div className="grid-2-col">
+          <Link href="/guides/pdf-optimization-guide" className="guide-link-card">
+            <h4>Comprehensive PDF Management & Signing Guide</h4>
+            <p>Best practices for editing vector typography, signing contracts safely, and reducing PDF file sizes.</p>
           </Link>
-          <Link href="/security" style={{ padding: 18, border: "1px solid var(--border)", borderRadius: 12, background: "var(--surface)", textDecoration: "none" }}>
-            <h4 style={{ margin: "0 0 6px 0", color: "var(--text-primary)", fontSize: "0.98rem", fontWeight: 700 }}>Why In-Browser PDF Processing Protects Your Business</h4>
-            <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.84rem", lineHeight: 1.4 }}>Learn why legal counsel and financial institutions avoid cloud PDF tools to preserve non-disclosure integrity.</p>
+          <Link href="/security" className="guide-link-card">
+            <h4>Why In-Browser PDF Processing Protects Your Business</h4>
+            <p>Learn why legal counsel and financial institutions avoid cloud PDF tools to preserve non-disclosure integrity.</p>
           </Link>
         </div>
       </section>

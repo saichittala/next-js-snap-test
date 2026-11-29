@@ -146,11 +146,11 @@ export default function SplitPdfClient() {
         type="file"
         accept="application/pdf"
         onChange={handleFileChange}
-        style={{ display: "none" }}
+        hidden
       />
 
       {errorMsg && (
-        <div style={{ background: "#fef2f2", border: "1px solid #fecaca", padding: "0.85rem", borderRadius: "8px", color: "#dc2626", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+        <div className="notice-box notice-danger">
           <AlertCircle size={18} />
           <span>{errorMsg}</span>
         </div>
@@ -172,7 +172,7 @@ export default function SplitPdfClient() {
           </div>
           <h2 className="upload-title">Drop your multi-page PDF here to split</h2>
           <p className="upload-subtitle">Extract custom page ranges or separate all pages into individual files.</p>
-          <button type="button" className="btn-primary" style={{ marginTop: "1rem" }}>
+          <button type="button" className="btn-primary">
             Select PDF File
           </button>
         </div>
@@ -189,22 +189,22 @@ export default function SplitPdfClient() {
               </button>
             </div>
 
-            <div style={{ padding: "1.25rem", background: "#f8fafc", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-              <div style={{ fontWeight: 700, fontSize: "1.05rem", color: "#1e293b", marginBottom: "0.5rem", wordBreak: "break-all" }}>
+            <div className="metadata-strip-box">
+              <div className="font-bold text-foreground truncate-text">
                 {file.name}
               </div>
-              <div style={{ display: "flex", gap: "1rem", color: "#64748b", fontSize: "0.875rem" }}>
+              <div className="flex-align-gap-lg text-secondary text-sm">
                 <span><strong>Pages:</strong> {pageCount}</span>
                 <span><strong>Size:</strong> {(file.size / (1024 * 1024)).toFixed(2)} MB</span>
               </div>
             </div>
 
-            <div style={{ marginTop: "1.5rem" }}>
-              <label style={{ display: "block", fontWeight: 600, fontSize: "0.9rem", color: "#334155", marginBottom: "0.5rem" }}>
+            <div className="tool-seo-section">
+              <label className="form-label">
                 Select Splitting Method:
               </label>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                <label style={{ display: "flex", alignItems: "center", gap: "0.6rem", padding: "0.75rem", background: splitMode === "range" ? "#eff6ff" : "#fff", border: splitMode === "range" ? "1px solid #3b82f6" : "1px solid #e2e8f0", borderRadius: "8px", cursor: "pointer" }}>
+              <div className="flex-col-gap">
+                <label className={`radio-card ${splitMode === "range" ? "active" : ""}`}>
                   <input
                     type="radio"
                     name="splitMode"
@@ -212,12 +212,12 @@ export default function SplitPdfClient() {
                     onChange={() => setSplitMode("range")}
                   />
                   <div>
-                    <span style={{ fontWeight: 600, color: "#1e293b", display: "block" }}>Extract Custom Page Range</span>
-                    <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Specify exact pages or intervals (e.g. 1-3, 5)</span>
+                    <span className="font-semibold text-foreground">Extract Custom Page Range</span>
+                    <span className="text-secondary text-xs">Specify exact pages or intervals (e.g. 1-3, 5)</span>
                   </div>
                 </label>
 
-                <label style={{ display: "flex", alignItems: "center", gap: "0.6rem", padding: "0.75rem", background: splitMode === "all" ? "#eff6ff" : "#fff", border: splitMode === "all" ? "1px solid #3b82f6" : "1px solid #e2e8f0", borderRadius: "8px", cursor: "pointer" }}>
+                <label className={`radio-card ${splitMode === "all" ? "active" : ""}`}>
                   <input
                     type="radio"
                     name="splitMode"
@@ -225,8 +225,8 @@ export default function SplitPdfClient() {
                     onChange={() => setSplitMode("all")}
                   />
                   <div>
-                    <span style={{ fontWeight: 600, color: "#1e293b", display: "block" }}>Separate All Pages into ZIP</span>
-                    <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Extract every single page into its own individual PDF</span>
+                    <span className="font-semibold text-foreground">Separate All Pages into ZIP</span>
+                    <span className="text-secondary text-xs">Extract every single page into its own individual PDF</span>
                   </div>
                 </label>
               </div>
@@ -242,8 +242,8 @@ export default function SplitPdfClient() {
             </div>
 
             {splitMode === "range" ? (
-              <div style={{ marginBottom: "1.5rem" }}>
-                <label style={{ display: "block", fontWeight: 600, fontSize: "0.9rem", color: "#334155", marginBottom: "0.4rem" }}>
+              <div className="tool-seo-section">
+                <label className="form-label">
                   Pages to Extract (1 to {pageCount}):
                 </label>
                 <input
@@ -251,27 +251,26 @@ export default function SplitPdfClient() {
                   value={rangeInput}
                   onChange={(e) => setRangeInput(e.target.value)}
                   placeholder="e.g. 1-3, 5, 8"
-                  style={{ width: "100%", padding: "0.75rem", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "1rem", fontWeight: 500 }}
+                  className="form-input"
                 />
-                <span style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "0.4rem", display: "block" }}>
+                <span className="text-secondary text-xs">
                   Example: <strong>1-4</strong> extracts pages 1 through 4. <strong>1, 3, 5</strong> extracts specific non-consecutive pages.
                 </span>
               </div>
             ) : (
-              <div style={{ padding: "1rem", background: "#f8fafc", borderRadius: "8px", border: "1px solid #e2e8f0", marginBottom: "1.5rem", fontSize: "0.875rem", color: "#475569" }}>
+              <div className="metadata-strip-box">
                 This will split your document into <strong>{pageCount} separate PDF files</strong> and package them into a downloadable .zip archive.
               </div>
             )}
 
             {downloadUrl ? (
-              <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "1.25rem", borderRadius: "8px", textAlign: "center" }}>
-                <CheckCircle size={32} color="#16a34a" style={{ margin: "0 auto 0.5rem" }} />
-                <h4 style={{ margin: "0 0 0.5rem", color: "#166534", fontWeight: 700 }}>Splitting Complete!</h4>
+              <div className="notice-box notice-success notice-success-centered">
+                <CheckCircle size={32} className="text-success" />
+                <h4 className="font-bold text-success">Splitting Complete!</h4>
                 <a
                   href={downloadUrl}
                   download={downloadFilename}
-                  className="btn-primary"
-                  style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", textDecoration: "none" }}
+                  className="btn-primary flex-align-center"
                 >
                   <Download size={18} /> Download {downloadFilename}
                 </a>
@@ -279,10 +278,9 @@ export default function SplitPdfClient() {
             ) : (
               <button
                 type="button"
-                className="btn-primary"
+                className="btn-primary w-full"
                 disabled={isProcessing}
                 onClick={executeSplit}
-                style={{ width: "100%", padding: "0.9rem" }}
               >
                 {isProcessing ? "Extracting Pages..." : splitMode === "range" ? "Extract Selected Pages" : `Split into ${pageCount} PDFs`}
               </button>

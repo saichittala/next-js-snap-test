@@ -137,7 +137,7 @@ export default function ImageResizerClient() {
           <p className="dropzone-hint">
             Supports JPG, PNG, WebP, SVG, and GIF (up to 100MB) • 100% Client-Side Private
           </p>
-          <Button variant="primary" size="md" style={{ marginTop: 14 }}>
+          <Button variant="primary" size="md">
             Browse Files
           </Button>
           <input
@@ -152,12 +152,12 @@ export default function ImageResizerClient() {
         <div className="tool-layout-grid">
           {/* Main Preview */}
           <div className="tool-main-panel">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div className="flex-row-between">
+              <div className="flex-align-gap-sm">
                 <Badge tone="neutral" size="sm" pill>
                   Original: {origW} × {origH}px
                 </Badge>
-                <span style={{ color: "var(--text-muted)" }}>→</span>
+                <span className="text-secondary">→</span>
                 <Badge tone="info" size="sm" pill>
                   Target: {targetW} × {targetH}px
                 </Badge>
@@ -171,35 +171,16 @@ export default function ImageResizerClient() {
                   setResizedUrl(null);
                 }}
               >
-                <Trash2 size={14} style={{ marginRight: 6 }} /> Reset
+                <Trash2 size={14} className="notice-icon" /> Reset
               </Button>
             </div>
 
-            <div
-              style={{
-                position: "relative",
-                minHeight: 420,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                background: "var(--surface-muted, #f8fafc)",
-                borderRadius: "var(--radius-20, 20px)",
-                border: "1px solid var(--border)",
-                overflow: "hidden",
-                padding: 24,
-              }}
-            >
+            <div className="tool-preview-stage">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={resizedUrl || previewUrl}
                 alt="Preview"
-                style={{
-                  maxWidth: "100%",
-                  maxHeight: 460,
-                  objectFit: "contain",
-                  borderRadius: 10,
-                  boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
-                }}
+                className="tool-preview-img"
               />
             </div>
           </div>
@@ -209,9 +190,9 @@ export default function ImageResizerClient() {
             <div className="sidebar-card">
               <h3 className="sidebar-card-title">Dimensions</h3>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div className="flex-col-gap">
                 <div>
-                  <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>
+                  <label className="form-label">
                     Width (pixels)
                   </label>
                   <input
@@ -220,19 +201,12 @@ export default function ImageResizerClient() {
                     onChange={(e) => handleWidthChange(Number(e.target.value))}
                     min={1}
                     max={16000}
-                    style={{
-                      width: "100%",
-                      padding: "8px 12px",
-                      borderRadius: 8,
-                      border: "1px solid var(--border)",
-                      fontSize: "0.95rem",
-                      fontWeight: 600,
-                    }}
+                    className="form-input"
                   />
                 </div>
 
                 <div>
-                  <label style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>
+                  <label className="form-label">
                     Height (pixels)
                   </label>
                   <input
@@ -241,32 +215,14 @@ export default function ImageResizerClient() {
                     onChange={(e) => handleHeightChange(Number(e.target.value))}
                     min={1}
                     max={16000}
-                    style={{
-                      width: "100%",
-                      padding: "8px 12px",
-                      borderRadius: 8,
-                      border: "1px solid var(--border)",
-                      fontSize: "0.95rem",
-                      fontWeight: 600,
-                    }}
+                    className="form-input"
                   />
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setLockRatio(!lockRatio)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    fontSize: "0.88rem",
-                    fontWeight: 600,
-                    color: lockRatio ? "var(--brand)" : "var(--text-muted)",
-                    padding: "4px 0",
-                  }}
+                  className={`ratio-toggle-btn ${lockRatio ? "text-brand" : "text-secondary"}`}
                 >
                   {lockRatio ? <Lock size={16} /> : <Unlock size={16} />}
                   {lockRatio ? "Aspect ratio locked" : "Aspect ratio unlocked"}
@@ -274,25 +230,17 @@ export default function ImageResizerClient() {
               </div>
 
               {/* Percentage Presets */}
-              <div style={{ marginTop: 18 }}>
-                <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--text-muted)", display: "block", marginBottom: 8 }}>
+              <div className="tool-seo-section">
+                <span className="form-label">
                   Quick Percentage Scaling
                 </span>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
+                <div className="preset-grid-4">
                   {[25, 50, 75, 200].map((pct) => (
                     <button
                       key={pct}
                       type="button"
                       onClick={() => setScalePreset(pct)}
-                      style={{
-                        padding: "6px 0",
-                        fontSize: "0.82rem",
-                        fontWeight: 600,
-                        border: "1px solid var(--border)",
-                        borderRadius: 6,
-                        background: "var(--surface)",
-                        cursor: "pointer",
-                      }}
+                      className="preset-btn"
                     >
                       {pct}%
                     </button>
@@ -301,36 +249,26 @@ export default function ImageResizerClient() {
               </div>
 
               {/* Export Format */}
-              <div style={{ marginTop: 18 }}>
-                <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--text-muted)", display: "block", marginBottom: 8 }}>
+              <div className="tool-seo-section">
+                <span className="form-label">
                   Output Format
                 </span>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
+                <div className="preset-grid-3">
                   {(["png", "jpeg", "webp"] as const).map((fmt) => (
                     <button
                       key={fmt}
                       type="button"
                       onClick={() => setFormat(fmt)}
-                      style={{
-                        padding: "8px 0",
-                        fontSize: "0.82rem",
-                        fontWeight: 700,
-                        textTransform: "uppercase",
-                        border: format === fmt ? "2px solid var(--brand)" : "1px solid var(--border)",
-                        borderRadius: 8,
-                        background: format === fmt ? "var(--brand-subtle)" : "var(--surface)",
-                        color: format === fmt ? "var(--brand)" : "var(--text-secondary)",
-                        cursor: "pointer",
-                      }}
+                      className={`preset-btn ${format === fmt ? "active" : ""}`}
                     >
-                      {fmt === "jpeg" ? "JPG" : fmt}
+                      {fmt === "jpeg" ? "JPG" : fmt.toUpperCase()}
                     </button>
                   ))}
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 10 }}>
+              <div className="flex-col-gap">
                 <Button
                   variant="primary"
                   size="lg"
@@ -338,12 +276,12 @@ export default function ImageResizerClient() {
                   loading={isProcessing}
                   disabled={isProcessing}
                 >
-                  <Crop size={16} style={{ marginRight: 6 }} /> Apply New Size
+                  <Crop size={16} className="notice-icon" /> Apply New Size
                 </Button>
 
                 {resizedUrl && (
                   <Button variant="secondary" size="lg" onClick={handleDownload}>
-                    <Download size={16} style={{ marginRight: 6 }} /> Download Resized Image
+                    <Download size={16} className="notice-icon" /> Download Resized Image
                   </Button>
                 )}
               </div>

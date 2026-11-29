@@ -47,7 +47,7 @@ export default function CookiePolicyPage() {
         <p>
           SnapImg uses storage strictly for functional application performance, security telemetry, and sustaining our free online service:
         </p>
-        <ul style={{ paddingLeft: 20, lineHeight: 1.7, color: "var(--text-secondary)", fontSize: "0.95rem" }}>
+        <ul className="doc-bullet-list">
           <li>
             <strong>Essential Session Storage:</strong> We use temporary in-memory session keys (such as remembering your active tool tab or local AI engine port) to provide a fluid user interface. No personal identifiers or document files are stored in cookies.
           </li>
@@ -73,13 +73,13 @@ export default function CookiePolicyPage() {
             href="https://www.google.com/settings/ads"
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: "var(--brand)", textDecoration: "underline", fontWeight: 600 }}
+            className="text-link"
           >
             Google Ads Settings (https://www.google.com/settings/ads) →
           </a>
         </p>
         <p>
-          Alternatively, you can opt out of third-party vendor use of cookies for personalized advertising by visiting the Network Advertising Initiative opt-out page at <a href="https://www.networkadvertising.org/choices/" target="_blank" rel="noopener noreferrer" style={{ color: "var(--brand)", textDecoration: "underline" }}>www.networkadvertising.org/choices/</a>.
+          Alternatively, you can opt out of third-party vendor use of cookies for personalized advertising by visiting the Network Advertising Initiative opt-out page at <a href="https://www.networkadvertising.org/choices/" target="_blank" rel="noopener noreferrer" className="text-link">www.networkadvertising.org/choices/</a>.
         </p>
       </section>
 
@@ -93,7 +93,7 @@ export default function CookiePolicyPage() {
       <section className="doc-section">
         <h2>5. Inquiries & Updates</h2>
         <p>
-          We periodically review this policy to reflect regulatory changes and technical enhancements. For questions regarding our cookie practices, email <a href="mailto:privacy@snapimg.site" style={{ color: "var(--brand)", textDecoration: "underline" }}>privacy@snapimg.site</a>.
+          We periodically review this policy to reflect regulatory changes and technical enhancements. For questions regarding our cookie practices, email <a href="mailto:privacy@snapimg.site" className="text-link">privacy@snapimg.site</a>.
         </p>
       </section>
     </article>

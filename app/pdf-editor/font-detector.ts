@@ -107,6 +107,15 @@ export const SYSTEM_FONTS_LIST = [
 export const AVAILABLE_FONTS: FontOption[] = [
   // Google Fonts
   {
+    value: "Manrope",
+    label: "Manrope (SnapImg Standard)",
+    group: "Google Fonts",
+    source: "google",
+    cssFamily: "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif",
+    pdfLibFont: StandardFonts.Helvetica,
+    pdfLibBoldFont: StandardFonts.HelveticaBold,
+  },
+  {
     value: "Inter",
     label: "Inter (Google Font)",
     group: "Google Fonts",
@@ -543,10 +552,10 @@ export function detectFontProperties(
       lower.includes("-i") ||
       lower.includes("slant"));
 
-  let family = "Inter";
+  let family = "Manrope";
   let source: FontSource = "google";
-  let displayName = "Inter (Google Font)";
-  let cssFamily = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+  let displayName = "Manrope (SnapImg Standard)";
+  let cssFamily = "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif";
 
   // 1. Direct standard PDF & generic font mappings
   if (
@@ -627,18 +636,18 @@ export function detectFontProperties(
         displayName = `${matchedSystemFont} (System Font)`;
         cssFamily = `'${matchedSystemFont}', -apple-system, Arial, sans-serif`;
       } else {
-        family = isSerif ? "Times New Roman" : isMonospace ? "Courier New" : "Inter";
+        family = isSerif ? "Times New Roman" : isMonospace ? "Courier New" : "Manrope";
         source = isSerif || isMonospace ? "system" : "google";
         displayName = isSerif
           ? "Times New Roman (Classic Serif)"
           : isMonospace
             ? "Courier New (Monospace)"
-            : "Inter (Google Font)";
+            : "Manrope (SnapImg Standard)";
         cssFamily = isSerif
           ? "'Times New Roman', Times, Georgia, serif"
           : isMonospace
             ? "'Courier New', Courier, monospace"
-            : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+            : "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif";
       }
     }
   }

@@ -240,15 +240,6 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
-      {!embedded && (
-        <div className="tool-header-area">
-          <h1 className="tool-header-title">Convert to PDF</h1>
-          <p className="tool-header-desc">
-            Combine images into an A4 PDF document or convert each image into individual PDF pages.
-          </p>
-        </div>
-      )}
-
       {files.length === 0 ? (
         <div
           className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
@@ -329,11 +320,9 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
 
           <div className="tool-sidebar-panel">
             {errorMessage && (
-              <div className="sidebar-card" style={{ borderColor: "var(--danger, #ef4444)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--danger, #ef4444)" }}>
-                  <AlertCircle size={20} />
-                  <span style={{ fontWeight: 600 }}>{errorMessage}</span>
-                </div>
+              <div className="notice-box notice-danger">
+                <AlertCircle size={20} className="notice-icon" />
+                <span className="font-semibold">{errorMessage}</span>
               </div>
             )}
 

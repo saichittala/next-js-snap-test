@@ -201,15 +201,6 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
-      {!embedded && (
-        <div className="tool-header-area">
-          <h1 className="tool-header-title">AI Photo Enhancer</h1>
-          <p className="tool-header-desc">
-            Turn blurry portraits into razor-sharp, natural-looking HD and 4K photographs without artificial plastic skin.
-          </p>
-        </div>
-      )}
-
       {!originalUrl ? (
         <div
           className={`dropzone-container ${isProcessing ? "is-dragover" : ""}`}
@@ -269,14 +260,14 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
                     </div>
                     <h4 className="ai-processing-header">{statusMessage || "Enhancing photo..."}</h4>
                     <span className="ai-processing-subtext">{progress}% complete</span>
-                    <div style={{ width: "70%", maxWidth: 260, marginTop: 4 }}>
+                    <div className="progress-bar-container">
                       <Progress value={progress} max={100} />
                     </div>
                   </div>
                 )}
                 {!isProcessing && errorMessage && (
                   <div className="ai-error-overlay">
-                    <AlertCircle width={36} height={36} color="var(--danger, #ef4444)" />
+                    <AlertCircle width={36} height={36} className="text-danger" />
                     <h4 className="ai-error-title">Enhancement Failed</h4>
                     <p className="ai-error-desc">{errorMessage}</p>
                     <Button
@@ -286,7 +277,7 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
                         file && runEnhance(file, selectedMode, strength / 100, faceFidelity / 100)
                       }
                     >
-                      <RefreshCw width={14} height={14} style={{ marginRight: 6 }} />
+                      <RefreshCw width={14} height={14} className="notice-icon" />
                       Retry Enhancement
                     </Button>
                   </div>
@@ -300,7 +291,7 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
                 <Badge tone="neutral" size="sm" pill>
                   Original: {origDimensions.w} × {origDimensions.h}px
                 </Badge>
-                <span style={{ color: "var(--text-muted)" }}>→</span>
+                <span className="text-secondary">→</span>
                 <Badge tone="info" size="sm" pill>
                   {resultUrl ? "Output" : "Target"}: {newDimensions.w} × {newDimensions.h}px ({selectedMode.scale}×)
                 </Badge>

@@ -248,15 +248,6 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
-      {!embedded && (
-        <div className="tool-header-area">
-          <h1 className="tool-header-title">Convert to JPG</h1>
-          <p className="tool-header-desc">
-            Instantly convert PNG, WebP, GIF, or SVG images to clean JPG format.
-          </p>
-        </div>
-      )}
-
       {files.length === 0 ? (
         <div
           className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}

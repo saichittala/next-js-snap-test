@@ -96,36 +96,13 @@ export default function FaqPage() {
         </header>
 
         <section className="doc-section">
-          <div style={{ display: "flex", flexDirection: "column", gap: 18, marginTop: 16 }}>
+          <div className="flex-col-gap-md">
             {FAQ_ITEMS.map((item, idx) => (
-              <div
-                key={idx}
-                style={{
-                  padding: "20px 24px",
-                  background: "var(--surface)",
-                  borderRadius: "var(--radius-18, 18px)",
-                  border: "1px solid var(--border)",
-                  boxShadow: "0 1px 3px rgba(0,0,0,0.02)",
-                }}
-              >
-                <h3
-                  style={{
-                    fontSize: "1.05rem",
-                    fontWeight: 700,
-                    margin: "0 0 10px 0",
-                    color: "var(--text-primary)",
-                  }}
-                >
+              <div key={idx} className="faq-card-item">
+                <h3 className="hub-card-title">
                   {item.q}
                 </h3>
-                <p
-                  style={{
-                    fontSize: "0.92rem",
-                    color: "var(--text-secondary)",
-                    margin: 0,
-                    lineHeight: 1.6,
-                  }}
-                >
+                <p className="contact-desc">
                   {item.a}
                 </p>
               </div>
@@ -133,16 +110,16 @@ export default function FaqPage() {
           </div>
         </section>
 
-        <section className="doc-section" style={{ marginTop: 40, borderTop: "1px solid var(--border)", paddingTop: 24 }}>
+        <section className="doc-section doc-section-divided">
           <h2>Still have questions?</h2>
           <p>
             Our technical support team is always available to help you troubleshoot file formatting issues or discuss privacy compliance.
           </p>
-          <div style={{ marginTop: 16, display: "flex", gap: 12 }}>
-            <Link href="/contact" className="btn-primary" style={{ padding: "10px 18px", borderRadius: 8, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+          <div className="flex-align-gap">
+            <Link href="/contact" className="btn-action-primary">
               Contact Support <ArrowRight size={16} />
             </Link>
-            <Link href="/how-it-works" style={{ padding: "10px 18px", borderRadius: 8, textDecoration: "none", border: "1px solid var(--border)", color: "var(--text-primary)", display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+            <Link href="/how-it-works" className="btn-action-secondary">
               How SnapImg Works
             </Link>
           </div>

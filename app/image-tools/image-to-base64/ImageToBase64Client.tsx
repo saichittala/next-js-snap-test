@@ -86,7 +86,7 @@ export default function ImageToBase64Client() {
         type="file"
         accept="image/*,.svg"
         onChange={handleFileChange}
-        style={{ display: "none" }}
+        hidden
       />
 
       {!dataUri ? (
@@ -105,7 +105,7 @@ export default function ImageToBase64Client() {
           </div>
           <h2 className="upload-title">Drop your image here to encode into Base64</h2>
           <p className="upload-subtitle">Supports PNG, JPG, WebP, SVG, GIF, BMP, and ICO (Up to 50MB)</p>
-          <button type="button" className="btn-primary" style={{ marginTop: "1rem" }}>
+          <button type="button" className="btn-primary">
             Select Image
           </button>
         </div>
@@ -127,30 +127,31 @@ export default function ImageToBase64Client() {
               </button>
             </div>
 
-            <div className="preview-image-container" style={{ maxHeight: "320px", display: "flex", justifyContent: "center", alignItems: "center", background: "#f8fafc", borderRadius: "12px", padding: "1rem", overflow: "hidden" }}>
+            <div className="tool-preview-stage preview-stage-medium">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={dataUri}
                 alt="Uploaded preview"
-                style={{ maxWidth: "100%", maxHeight: "280px", objectFit: "contain", borderRadius: "8px", boxShadow: "0 4px 12px rgba(0,0,0,0.06)" }}
+                className="tool-preview-img preview-img-medium"
               />
             </div>
 
-            <div className="metadata-strip" style={{ marginTop: "1.25rem", padding: "0.85rem", background: "#f1f5f9", borderRadius: "8px", fontSize: "0.875rem" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
-                <span style={{ color: "#64748b" }}>File Name:</span>
-                <span style={{ fontWeight: 600, color: "#1e293b", maxWidth: "180px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fileName}</span>
+            <div className="metadata-strip-box">
+              <div className="metadata-row">
+                <span className="metadata-label">File Name:</span>
+                <span className="metadata-value truncate-text">{fileName}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
-                <span style={{ color: "#64748b" }}>Original Size:</span>
-                <span style={{ fontWeight: 600, color: "#1e293b" }}>{formatBytes(fileSize)}</span>
+              <div className="metadata-row">
+                <span className="metadata-label">Original Size:</span>
+                <span className="metadata-value">{formatBytes(fileSize)}</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
-                <span style={{ color: "#64748b" }}>Base64 String Size:</span>
-                <span style={{ fontWeight: 600, color: "#2563eb" }}>{formatBytes(dataUri.length)} (+33% encoding overhead)</span>
+              <div className="metadata-row">
+                <span className="metadata-label">Base64 String Size:</span>
+                <span className="metadata-value text-brand">{formatBytes(dataUri.length)} (+33% encoding overhead)</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "#64748b" }}>MIME Type:</span>
-                <span style={{ fontWeight: 600, color: "#1e293b" }}>{mimeType}</span>
+              <div className="metadata-row">
+                <span className="metadata-label">MIME Type:</span>
+                <span className="metadata-value">{mimeType}</span>
               </div>
             </div>
           </div>
@@ -172,15 +173,15 @@ export default function ImageToBase64Client() {
             </div>
 
             {/* Format 1: Full Data URI */}
-            <div className="code-block-card" style={{ marginBottom: "1rem" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                <span style={{ fontWeight: 600, fontSize: "0.85rem", color: "#334155" }}>Data URI (RFC 2397):</span>
+            <div className="code-block-card">
+              <div className="flex-row-between">
+                <span className="text-sm font-semibold text-foreground">Data URI (RFC 2397):</span>
                 <button
                   type="button"
                   className="btn-copy-chip"
                   onClick={() => copyToClipboard(dataUri, "datauri")}
                 >
-                  {copiedType === "datauri" ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
+                  {copiedType === "datauri" ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                   <span>{copiedType === "datauri" ? "Copied!" : "Copy Data URI"}</span>
                 </button>
               </div>
@@ -188,20 +189,20 @@ export default function ImageToBase64Client() {
                 readOnly
                 value={dataUri}
                 rows={3}
-                style={{ width: "100%", fontFamily: "monospace", fontSize: "0.8rem", padding: "0.6rem", borderRadius: "6px", border: "1px solid #cbd5e1", resize: "none", background: "#fff" }}
+                className="code-block-textarea"
               />
             </div>
 
             {/* Format 2: HTML Image Tag */}
-            <div className="code-block-card" style={{ marginBottom: "1rem" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                <span style={{ fontWeight: 600, fontSize: "0.85rem", color: "#334155" }}>HTML &lt;img&gt; Embed:</span>
+            <div className="code-block-card">
+              <div className="flex-row-between">
+                <span className="text-sm font-semibold text-foreground">HTML &lt;img&gt; Embed:</span>
                 <button
                   type="button"
                   className="btn-copy-chip"
                   onClick={() => copyToClipboard(htmlSnippet, "html")}
                 >
-                  {copiedType === "html" ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
+                  {copiedType === "html" ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                   <span>{copiedType === "html" ? "Copied!" : "Copy HTML"}</span>
                 </button>
               </div>
@@ -209,20 +210,20 @@ export default function ImageToBase64Client() {
                 readOnly
                 value={htmlSnippet}
                 rows={2}
-                style={{ width: "100%", fontFamily: "monospace", fontSize: "0.8rem", padding: "0.6rem", borderRadius: "6px", border: "1px solid #cbd5e1", resize: "none", background: "#fff" }}
+                className="code-block-textarea"
               />
             </div>
 
             {/* Format 3: CSS Background Image */}
-            <div className="code-block-card" style={{ marginBottom: "1rem" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                <span style={{ fontWeight: 600, fontSize: "0.85rem", color: "#334155" }}>CSS background-image:</span>
+            <div className="code-block-card">
+              <div className="flex-row-between">
+                <span className="text-sm font-semibold text-foreground">CSS background-image:</span>
                 <button
                   type="button"
                   className="btn-copy-chip"
                   onClick={() => copyToClipboard(cssSnippet, "css")}
                 >
-                  {copiedType === "css" ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
+                  {copiedType === "css" ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                   <span>{copiedType === "css" ? "Copied!" : "Copy CSS"}</span>
                 </button>
               </div>
@@ -230,20 +231,20 @@ export default function ImageToBase64Client() {
                 readOnly
                 value={cssSnippet}
                 rows={2}
-                style={{ width: "100%", fontFamily: "monospace", fontSize: "0.8rem", padding: "0.6rem", borderRadius: "6px", border: "1px solid #cbd5e1", resize: "none", background: "#fff" }}
+                className="code-block-textarea"
               />
             </div>
 
             {/* Format 4: Raw Base64 string */}
             <div className="code-block-card">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                <span style={{ fontWeight: 600, fontSize: "0.85rem", color: "#334155" }}>Raw Base64 (Payload only):</span>
+              <div className="flex-row-between">
+                <span className="text-sm font-semibold text-foreground">Raw Base64 (Payload only):</span>
                 <button
                   type="button"
                   className="btn-copy-chip"
                   onClick={() => copyToClipboard(rawBase64, "raw")}
                 >
-                  {copiedType === "raw" ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
+                  {copiedType === "raw" ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                   <span>{copiedType === "raw" ? "Copied!" : "Copy Raw"}</span>
                 </button>
               </div>
@@ -251,7 +252,7 @@ export default function ImageToBase64Client() {
                 readOnly
                 value={rawBase64.substring(0, 300) + (rawBase64.length > 300 ? "..." : "")}
                 rows={2}
-                style={{ width: "100%", fontFamily: "monospace", fontSize: "0.8rem", padding: "0.6rem", borderRadius: "6px", border: "1px solid #cbd5e1", resize: "none", background: "#fff" }}
+                className="code-block-textarea"
               />
             </div>
           </div>

@@ -47,43 +47,43 @@ export default function SecurityPage() {
 
       <section className="doc-section">
         <h2>2. Technical Isolation & Sandboxing</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18, marginTop: 16 }}>
-          <div className="sidebar-card" style={{ padding: 20, border: "1px solid var(--border)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, color: "var(--brand)" }}>
+        <div className="grid-2-col">
+          <div className="contact-card">
+            <div className="contact-icon-title">
               <ServerOff size={20} />
-              <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0 }}>Zero Server Ingestion</h3>
+              <h3>Zero Server Ingestion</h3>
             </div>
-            <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+            <p className="contact-desc">
               All transformation logic runs within your browser&apos;s isolated execution sandbox. Network inspectors can verify that zero outbound multipart file uploads occur during document conversion.
             </p>
           </div>
 
-          <div className="sidebar-card" style={{ padding: 20, border: "1px solid var(--border)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, color: "var(--brand)" }}>
+          <div className="contact-card">
+            <div className="contact-icon-title">
               <DatabaseZap size={20} />
-              <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0 }}>Instant Memory Purge</h3>
+              <h3>Instant Memory Purge</h3>
             </div>
-            <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+            <p className="contact-desc">
               Object URLs and typed byte arrays are released immediately upon completion or when you navigate away from the page. Browser garbage collection reclaims all memory buffers instantly.
             </p>
           </div>
 
-          <div className="sidebar-card" style={{ padding: 20, border: "1px solid var(--border)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, color: "var(--brand)" }}>
+          <div className="contact-card">
+            <div className="contact-icon-title">
               <Lock size={20} />
-              <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0 }}>HTTPS Transit Security</h3>
+              <h3>HTTPS Transit Security</h3>
             </div>
-            <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+            <p className="contact-desc">
               All static assets, WebAssembly compilation modules, and site code are served with TLS 1.3 encryption, Strict-Transport-Security headers, and hardened Content Security Policies.
             </p>
           </div>
 
-          <div className="sidebar-card" style={{ padding: 20, border: "1px solid var(--border)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, color: "var(--brand)" }}>
+          <div className="contact-card">
+            <div className="contact-icon-title">
               <FileCheck size={20} />
-              <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0 }}>No AI Model Training</h3>
+              <h3>No AI Model Training</h3>
             </div>
-            <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+            <p className="contact-desc">
               We never use your uploaded artwork, personal photographs, or confidential PDF records to train, fine-tune, or validate generative AI models.
             </p>
           </div>
@@ -95,7 +95,7 @@ export default function SecurityPage() {
         <p>
           Because SnapImg acts purely as a local execution utility without retaining personal information:
         </p>
-        <ul style={{ paddingLeft: 20, lineHeight: 1.7, color: "var(--text-secondary)", fontSize: "0.95rem" }}>
+        <ul className="doc-bullet-list">
           <li>
             <strong>GDPR & UK DPA:</strong> Under the General Data Protection Regulation, SnapImg qualifies as a client-side processor where data controllership remains entirely with the user on their local device.
           </li>
@@ -108,13 +108,13 @@ export default function SecurityPage() {
         </ul>
       </section>
 
-      <section className="doc-section">
+      <section className="doc-section doc-section-divided">
         <h2>4. Independent Verification</h2>
         <p>
           We encourage privacy researchers and technical audits to inspect our network traffic. Open your browser&apos;s Developer Tools (F12 or Cmd+Opt+I), navigate to the <strong>Network</strong> tab, drop an image into any SnapImg tool, and observe that no image bytes or documents are transmitted over the wire.
         </p>
         <p>
-          For specific compliance questions or vulnerability reporting, contact our security team at <a href="mailto:privacy@snapimg.site" style={{ color: "var(--brand)", textDecoration: "underline" }}>privacy@snapimg.site</a>.
+          For specific compliance questions or vulnerability reporting, contact our security team at <a href="mailto:privacy@snapimg.site" className="text-link">privacy@snapimg.site</a>.
         </p>
       </section>
     </article>

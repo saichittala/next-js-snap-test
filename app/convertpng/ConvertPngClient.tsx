@@ -201,15 +201,6 @@ export default function ConvertPngClient({ embedded = false }: ConvertPngClientP
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
-      {!embedded && (
-        <div className="tool-header-area">
-          <h1 className="tool-header-title">Convert to PNG</h1>
-          <p className="tool-header-desc">
-            Convert JPG, WebP, or GIF files into lossless, high-fidelity PNG format.
-          </p>
-        </div>
-      )}
-
       {files.length === 0 ? (
         <div
           className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}

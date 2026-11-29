@@ -255,15 +255,6 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
-      {!embedded && (
-        <div className="tool-header-area">
-          <h1 className="tool-header-title">Compress Images</h1>
-          <p className="tool-header-desc">
-            Reduce JPG, PNG, and WebP image file sizes with customizable quality control.
-          </p>
-        </div>
-      )}
-
       {files.length === 0 ? (
         <div
           className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}

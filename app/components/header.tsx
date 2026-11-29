@@ -224,7 +224,7 @@ export default function Header({ variant = "mega" }: HeaderProps) {
             width={127}
             height={32}
             priority
-            style={{ height: "30px", width: "auto" }}
+            className="header-brand-logo"
           />
         ),
       }}

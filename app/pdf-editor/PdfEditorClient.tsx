@@ -443,7 +443,7 @@ export default function PdfEditorClient() {
   // Selection & Typography Toolbar State
   const [selectedTextId, setSelectedTextId] = useState<string | null>(null);
   const [activeEditingId, setActiveEditingId] = useState<string | null>(null);
-  const [toolbarFontFamily, setToolbarFontFamily] = useState<string>("Inter");
+  const [toolbarFontFamily, setToolbarFontFamily] = useState<string>("Manrope");
   const [toolbarFontSize, setToolbarFontSize] = useState<number>(12);
   const [toolbarBold, setToolbarBold] = useState<boolean>(false);
   const [toolbarItalic, setToolbarItalic] = useState<boolean>(false);
@@ -1142,12 +1142,12 @@ export default function PdfEditorClient() {
     e.stopPropagation();
     setSelectedTextId(anno.id);
     if (anno.type === "text") {
-      setToolbarFontFamily(anno.fontFamily || "Inter");
+      setToolbarFontFamily(anno.fontFamily || "Manrope");
       setToolbarFontSize(anno.fontSize || 16);
       setToolbarBold(!!anno.isBold);
       setToolbarItalic(!!anno.isItalic);
       setToolbarColor(anno.color || "#19191e");
-      setDetectedBadgeText(`Text Element (${anno.fontFamily || "Inter"})`);
+      setDetectedBadgeText(`Text Element (${anno.fontFamily || "Manrope"})`);
     } else if (anno.type === "shape") {
       setDetectedBadgeText(`Shape (${anno.shapeType || "rectangle"})`);
     } else if (anno.type === "signature") {
@@ -1215,7 +1215,7 @@ export default function PdfEditorClient() {
       : item.fontInfo.pdfLibFont === StandardFonts.Courier ||
         item.fontInfo.pdfLibFont === StandardFonts.CourierBold
       ? "Courier New"
-      : "Inter";
+      : "Manrope";
     setToolbarFontFamily(familyToSet);
     setToolbarFontSize(item.ptFontSize);
     setToolbarBold(item.fontInfo.isBold);
@@ -1971,7 +1971,7 @@ export default function PdfEditorClient() {
             loading={isSaving}
             onClick={handleExportPdf}
           >
-            <Download size={16} style={{ marginRight: 6 }} />
+            <Download size={16} className="notice-icon" />
             Download PDF
           </Button>
         </div>
@@ -2061,7 +2061,7 @@ export default function PdfEditorClient() {
               size="sm"
               onClick={() => setIsSignatureModalOpen(true)}
             >
-              <Check size={14} style={{ marginRight: 6 }} />
+              <Check size={14} className="notice-icon" />
               Sign Document
             </Button>
           </div>
@@ -2070,8 +2070,8 @@ export default function PdfEditorClient() {
           {(activeTool === "edit_text" || activeTool === "add_text") && (
             <div className="pdf-typography-toolbar">
               {/* Font Family Selector */}
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <Type size={14} style={{ color: "var(--text-muted)" }} />
+              <div className="flex-align-gap-sm">
+                <Type size={14} className="text-secondary" />
                 <select
                   value={toolbarFontFamily}
                   onChange={(e) => handleToolbarFontFamilyChange(e.target.value)}
@@ -2162,9 +2162,9 @@ export default function PdfEditorClient() {
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleDeleteSelectedText}
                   title="Clear / Delete Selected Item (Delete)"
-                  style={{ color: "#ef4444" }}
+                  className="text-danger"
                 >
-                  <Trash2 size={13} style={{ marginRight: 4 }} />
+                  <Trash2 size={13} className="notice-icon" />
                   Delete
                 </Button>
               )}
@@ -2178,7 +2178,7 @@ export default function PdfEditorClient() {
                   onClick={handleDuplicateSelected}
                   title="Duplicate Selected Item (Ctrl+D)"
                 >
-                  <Plus size={13} style={{ marginRight: 4 }} />
+                  <Plus size={13} className="notice-icon" />
                   Duplicate
                 </Button>
               )}
@@ -2403,7 +2403,7 @@ export default function PdfEditorClient() {
                           left: anno.x,
                           top: anno.y,
                           fontSize: `${anno.fontSize || 16}px`,
-                          fontFamily: anno.fontFamily || "Inter",
+                          fontFamily: anno.fontFamily || "Manrope",
                           color: anno.color || "#19191e",
                           fontWeight: anno.isBold ? 700 : 400,
                           fontStyle: anno.isItalic ? "italic" : "normal",
@@ -2430,7 +2430,7 @@ export default function PdfEditorClient() {
                           left: anno.x,
                           top: anno.y,
                           fontSize: `${anno.fontSize || 16}px`,
-                          fontFamily: anno.fontFamily || "Inter",
+                          fontFamily: anno.fontFamily || "Manrope",
                           color: anno.color || "#19191e",
                           fontWeight: anno.isBold ? 700 : 400,
                           fontStyle: anno.isItalic ? "italic" : "normal",
@@ -2512,7 +2512,7 @@ export default function PdfEditorClient() {
           title="Create & Place Signature"
           description="Type in elegant cursive handwriting or draw your signature by hand to stamp on the document."
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="flex-col-gap">
             <SegmentedControl
               options={[
                 { value: "type", label: "Type Cursive" },

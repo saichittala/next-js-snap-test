@@ -43,52 +43,42 @@ const TOOLS = [
 
 export default function DevToolsHubPage() {
   return (
-    <article className="doc-page-container" style={{ width: "var(--readable-width, 1080px)", maxWidth: "calc(100% - 32px)" }}>
-      <header className="doc-header" style={{ textAlign: "center", marginBottom: 36 }}>
+    <article className="hub-page-container">
+      <header className="doc-header centered">
         <div className="doc-badge-wrap">
           <Badge tone="info" size="sm" pill>
             Developer Category
           </Badge>
         </div>
         <h1>Free Online Developer Tools & Encoders</h1>
-        <p className="tool-header-desc" style={{ maxWidth: 640, margin: "10px auto 0" }}>
+        <p className="tool-header-desc centered">
           Lightweight, zero-tracking web utilities designed to streamline your daily frontend, backend, and API engineering workflows.
         </p>
       </header>
 
       <section className="doc-section">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
+        <div className="grid-hub-cards">
           {TOOLS.map((tool, idx) => (
             <Link
               key={idx}
               href={tool.href}
-              style={{
-                padding: 22,
-                border: "1px solid var(--border)",
-                borderRadius: 16,
-                background: "var(--surface)",
-                textDecoration: "none",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                transition: "transform 0.15s ease, border-color 0.15s ease",
-              }}
+              className="hub-tool-card"
             >
               <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                  <div className="studio-stage-icon-box" style={{ width: 38, height: 38, borderRadius: 10 }}>
+                <div className="hub-card-icon-bar">
+                  <div className="hub-card-icon-box">
                     {tool.icon}
                   </div>
                   {tool.badge && <Badge tone="info" size="sm" pill>{tool.badge}</Badge>}
                 </div>
-                <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: "0 0 6px 0", color: "var(--text-primary)" }}>
+                <h3 className="hub-card-title">
                   {tool.title}
                 </h3>
-                <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+                <p className="hub-card-desc">
                   {tool.desc}
                 </p>
               </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 16, color: "var(--brand)", fontSize: "0.85rem", fontWeight: 600 }}>
+              <span className="hub-card-launch">
                 Launch Tool <ArrowRight size={14} />
               </span>
             </Link>

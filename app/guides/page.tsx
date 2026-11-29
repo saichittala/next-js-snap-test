@@ -40,70 +40,50 @@ const GUIDES = [
 
 export default function GuidesPage() {
   return (
-    <div style={{ maxWidth: "1140px", margin: "0 auto", padding: "3rem 1.5rem" }}>
-      <div style={{ textAlign: "center", marginBottom: "3.5rem" }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "#eff6ff", color: "#2563eb", padding: "0.4rem 1rem", borderRadius: "999px", fontSize: "0.85rem", fontWeight: 700, marginBottom: "1rem" }}>
-          <BookOpen size={16} /> Technical Knowledge Base
+    <article className="hub-page-container">
+      <header className="doc-header centered">
+        <div className="doc-badge-wrap">
+          <span className="guide-pill-badge">
+            <BookOpen size={16} /> Technical Knowledge Base
+          </span>
         </div>
-        <h1 style={{ fontSize: "2.75rem", fontWeight: 800, color: "#0f172a", letterSpacing: "-0.03em", margin: "0 0 1rem" }}>
-          Optimization & Engineering Guides
-        </h1>
-        <p style={{ fontSize: "1.15rem", color: "#475569", maxWidth: "700px", margin: "0 auto" }}>
+        <h1>Optimization & Engineering Guides</h1>
+        <p className="tool-header-desc centered">
           In-depth technical resources to help developers, designers, and business teams optimize digital media, improve Core Web Vitals, and protect document privacy.
         </p>
-      </div>
+      </header>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "2rem" }}>
+      <div className="grid-hub-cards">
         {GUIDES.map((guide) => {
           const Icon = guide.icon;
           return (
-            <article
-              key={guide.slug}
-              style={{
-                background: "#ffffff",
-                border: "1px solid #e2e8f0",
-                borderRadius: "16px",
-                padding: "2rem",
-                display: "flex",
-                flexDirection: "column",
-                boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
-                transition: "transform 0.2s ease, box-shadow 0.2s ease",
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
-                <div style={{ width: "44px", height: "44px", borderRadius: "10px", background: "#f0fdf4", color: "#16a34a", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <article key={guide.slug} className="guide-article-card">
+              <div className="guide-card-top">
+                <div className="guide-icon-box">
                   <Icon size={22} />
                 </div>
-                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", background: "#f1f5f9", padding: "0.25rem 0.65rem", borderRadius: "4px" }}>
+                <span className="contact-badge">
                   {guide.readTime}
                 </span>
               </div>
 
-              <div style={{ marginBottom: "0.75rem" }}>
-                <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#2563eb" }}>{guide.badge}</span>
+              <div className="guide-category-tag">
+                {guide.badge}
               </div>
 
-              <h2 style={{ fontSize: "1.3rem", fontWeight: 700, color: "#1e293b", margin: "0 0 0.85rem", lineHeight: 1.35 }}>
-                <Link href={`/guides/${guide.slug}`} style={{ color: "inherit", textDecoration: "none" }}>
+              <h2 className="guide-card-heading">
+                <Link href={`/guides/${guide.slug}`}>
                   {guide.title}
                 </Link>
               </h2>
 
-              <p style={{ fontSize: "0.95rem", color: "#64748b", lineHeight: 1.6, flexGrow: 1, margin: "0 0 1.5rem" }}>
+              <p className="guide-card-snippet">
                 {guide.desc}
               </p>
 
               <Link
                 href={`/guides/${guide.slug}`}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.4rem",
-                  fontSize: "0.95rem",
-                  fontWeight: 700,
-                  color: "#2563eb",
-                  textDecoration: "none",
-                }}
+                className="hub-card-launch guide-card-cta"
               >
                 Read Technical Guide <ArrowRight size={16} />
               </Link>
@@ -111,6 +91,6 @@ export default function GuidesPage() {
           );
         })}
       </div>
-    </div>
+    </article>
   );
 }

@@ -128,7 +128,7 @@ export default function SvgToPngClient() {
           <p className="dropzone-hint">
             Supports XML .svg files (up to 50MB) • Renders lossless crisp PNG with alpha transparency
           </p>
-          <Button variant="primary" size="md" style={{ marginTop: 14 }}>
+          <Button variant="primary" size="md">
             Browse SVG Files
           </Button>
           <input
@@ -142,12 +142,12 @@ export default function SvgToPngClient() {
       ) : (
         <div className="tool-layout-grid">
           <div className="tool-main-panel">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div className="flex-row-between">
+              <div className="flex-align-gap-sm">
                 <Badge tone="neutral" size="sm" pill>
                   Vector Size: {width} × {height}px
                 </Badge>
-                <span style={{ color: "var(--text-muted)" }}>→</span>
+                <span className="text-secondary">→</span>
                 <Badge tone="info" size="sm" pill>
                   Rendered: {width * scale} × {height * scale}px ({scale}×)
                 </Badge>
@@ -161,33 +161,16 @@ export default function SvgToPngClient() {
                   setPngUrl(null);
                 }}
               >
-                <Trash2 size={14} style={{ marginRight: 6 }} /> Reset
+                <Trash2 size={14} className="notice-icon" /> Reset
               </Button>
             </div>
 
-            <div
-              className="checkerboard-bg"
-              style={{
-                position: "relative",
-                minHeight: 420,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: "var(--radius-20, 20px)",
-                border: "1px solid var(--border)",
-                overflow: "hidden",
-                padding: 24,
-              }}
-            >
+            <div className="checkerboard-bg tool-preview-stage">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={pngUrl || `data:image/svg+xml;utf8,${encodeURIComponent(svgContent)}`}
                 alt="SVG Preview"
-                style={{
-                  maxWidth: "100%",
-                  maxHeight: 460,
-                  objectFit: "contain",
-                }}
+                className="tool-preview-img"
               />
             </div>
           </div>
@@ -195,33 +178,24 @@ export default function SvgToPngClient() {
           <div className="tool-sidebar-panel">
             <div className="sidebar-card">
               <h3 className="sidebar-card-title">Raster Resolution Scale</h3>
-              <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: 14 }}>
+              <p className="contact-desc">
                 Choose resolution multiplier to rasterize scalable vector lines at ultra-crisp Retina and 4K densities.
               </p>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 20 }}>
+              <div className="preset-grid-4">
                 {[1, 2, 4, 8].map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setScale(s)}
-                    style={{
-                      padding: "10px 0",
-                      fontSize: "0.9rem",
-                      fontWeight: 700,
-                      border: scale === s ? "2px solid var(--brand)" : "1px solid var(--border)",
-                      borderRadius: 8,
-                      background: scale === s ? "var(--brand-subtle)" : "var(--surface)",
-                      color: scale === s ? "var(--brand)" : "var(--text-secondary)",
-                      cursor: "pointer",
-                    }}
+                    className={`preset-btn ${scale === s ? "active" : ""}`}
                   >
                     {s}×
                   </button>
                 ))}
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div className="flex-col-gap">
                 <Button
                   variant="primary"
                   size="lg"
@@ -229,12 +203,12 @@ export default function SvgToPngClient() {
                   loading={isProcessing}
                   disabled={isProcessing}
                 >
-                  <Layers size={16} style={{ marginRight: 6 }} /> Rasterize to PNG
+                  <Layers size={16} className="notice-icon" /> Rasterize to PNG
                 </Button>
 
                 {pngUrl && (
                   <Button variant="secondary" size="lg" onClick={handleDownload}>
-                    <Download size={16} style={{ marginRight: 6 }} /> Download PNG ({width * scale}×{height * scale})
+                    <Download size={16} className="notice-icon" /> Download PNG ({width * scale}×{height * scale})
                   </Button>
                 )}
               </div>

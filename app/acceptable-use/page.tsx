@@ -39,7 +39,7 @@ export default function AcceptableUsePage() {
       <section className="doc-section">
         <h2>1. Purpose and Scope</h2>
         <p>
-          This Acceptable Use Policy outlines the rules governing your access to and use of SnapImg (&quot;the Service&quot;). By accessing our website, tools, or APIs, you agree to comply with this policy and our <Link href="/terms" style={{ color: "var(--brand)", textDecoration: "underline" }}>Terms of Service</Link>.
+          This Acceptable Use Policy outlines the rules governing your access to and use of SnapImg (&quot;the Service&quot;). By accessing our website, tools, or APIs, you agree to comply with this policy and our <Link href="/terms" className="text-link">Terms of Service</Link>.
         </p>
       </section>
 
@@ -48,7 +48,7 @@ export default function AcceptableUsePage() {
         <p>
           You may use SnapImg solely for legitimate, lawful personal and professional purposes. You are authorized to:
         </p>
-        <ul style={{ paddingLeft: 20, lineHeight: 1.7, color: "var(--text-secondary)", fontSize: "0.95rem" }}>
+        <ul className="doc-bullet-list">
           <li>Compress, convert, and optimize images that you own or for which you have received lawful distribution rights.</li>
           <li>Edit, redact, annotate, and sign PDF contracts, invoices, and resumes in accordance with applicable laws.</li>
           <li>Integrate outputs into personal portfolios, client deliverables, commercial marketing websites, and digital publications.</li>
@@ -60,42 +60,42 @@ export default function AcceptableUsePage() {
         <p>
           You agree not to use SnapImg for any of the following prohibited purposes:
         </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 14 }}>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "14px 18px", background: "var(--surface-muted, #f8fafc)", borderRadius: 10, border: "1px solid var(--border)" }}>
-            <XCircle size={20} color="#ef4444" style={{ flexShrink: 0, marginTop: 2 }} />
+        <div className="flex-col-gap">
+          <div className="notice-box notice-danger">
+            <XCircle size={20} className="notice-icon" />
             <div>
-              <strong style={{ display: "block", color: "var(--text-primary)", fontSize: "0.95rem", marginBottom: 2 }}>Infringing Intellectual Property:</strong>
-              <span style={{ fontSize: "0.88rem", color: "var(--text-secondary)" }}>
+              <strong className="contact-icon-title">Infringing Intellectual Property:</strong>
+              <span className="contact-desc">
                 Uploading, converting, or modifying images, copyrighted photographs, trademarked vector artwork, or proprietary trade documents without authorization from the copyright holder.
               </span>
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "14px 18px", background: "var(--surface-muted, #f8fafc)", borderRadius: 10, border: "1px solid var(--border)" }}>
-            <XCircle size={20} color="#ef4444" style={{ flexShrink: 0, marginTop: 2 }} />
+          <div className="notice-box notice-danger">
+            <XCircle size={20} className="notice-icon" />
             <div>
-              <strong style={{ display: "block", color: "var(--text-primary)", fontSize: "0.95rem", marginBottom: 2 }}>Malicious Payloads & System Probing:</strong>
-              <span style={{ fontSize: "0.88rem", color: "var(--text-secondary)" }}>
+              <strong className="contact-icon-title">Malicious Payloads & System Probing:</strong>
+              <span className="contact-desc">
                 Attempting to inject cross-site scripting (XSS), macro exploits, buffer overflows, or malicious binary code inside image metadata or PDF streams.
               </span>
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "14px 18px", background: "var(--surface-muted, #f8fafc)", borderRadius: 10, border: "1px solid var(--border)" }}>
-            <XCircle size={20} color="#ef4444" style={{ flexShrink: 0, marginTop: 2 }} />
+          <div className="notice-box notice-danger">
+            <XCircle size={20} className="notice-icon" />
             <div>
-              <strong style={{ display: "block", color: "var(--text-primary)", fontSize: "0.95rem", marginBottom: 2 }}>Automated Scraping & Service Abuse:</strong>
-              <span style={{ fontSize: "0.88rem", color: "var(--text-secondary)" }}>
+              <strong className="contact-icon-title">Automated Scraping & Service Abuse:</strong>
+              <span className="contact-desc">
                 Executing automated bots, crawlers, or high-concurrency scrapers designed to circumvent UI protections, overload static hosting infrastructure, or bypass advertising and security boundaries.
               </span>
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "14px 18px", background: "var(--surface-muted, #f8fafc)", borderRadius: 10, border: "1px solid var(--border)" }}>
-            <XCircle size={20} color="#ef4444" style={{ flexShrink: 0, marginTop: 2 }} />
+          <div className="notice-box notice-danger">
+            <XCircle size={20} className="notice-icon" />
             <div>
-              <strong style={{ display: "block", color: "var(--text-primary)", fontSize: "0.95rem", marginBottom: 2 }}>Illegal or Harmful Content:</strong>
-              <span style={{ fontSize: "0.88rem", color: "var(--text-secondary)" }}>
+              <strong className="contact-icon-title">Illegal or Harmful Content:</strong>
+              <span className="contact-desc">
                 Processing abusive, defamatory, harassing, non-consensual sexually explicit content, or material that promotes violence or unlawful acts.
               </span>
             </div>
@@ -109,7 +109,7 @@ export default function AcceptableUsePage() {
           SnapImg respects intellectual property rights. Because files are processed client-side within user browsers and are not hosted or publicly served on our infrastructure, SnapImg does not host, index, or distribute user files.
         </p>
         <p>
-          However, if you believe that any web content, guide, or visual asset on our site infringes your copyrighted work, please submit a formal DMCA notice to <a href="mailto:support@snapimg.site" style={{ color: "var(--brand)", textDecoration: "underline" }}>support@snapimg.site</a> with sufficient identification of the copyrighted work.
+          However, if you believe that any web content, guide, or visual asset on our site infringes your copyrighted work, please submit a formal DMCA notice to <a href="mailto:support@snapimg.site" className="text-link">support@snapimg.site</a> with sufficient identification of the copyrighted work.
         </p>
       </section>
 

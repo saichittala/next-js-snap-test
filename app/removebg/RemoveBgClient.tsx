@@ -157,15 +157,6 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
-      {!embedded && (
-        <div className="tool-header-area">
-          <h1 className="tool-header-title">Remove Background</h1>
-          <p className="tool-header-desc">
-            Instantly erase photo backgrounds with hair-level precision using the open-source BiRefNet neural engine.
-          </p>
-        </div>
-      )}
-
       {!originalUrl ? (
         <div
           className={`dropzone-container ${isProcessing ? "is-dragover" : ""}`}
@@ -234,14 +225,14 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                     </div>
                     <h4 className="ai-processing-header">{statusMessage || "Removing background..."}</h4>
                     <span className="ai-processing-subtext">{progress}% complete</span>
-                    <div style={{ width: "70%", maxWidth: 260, marginTop: 4 }}>
+                    <div className="progress-bar-container">
                       <Progress value={progress} max={100} />
                     </div>
                   </div>
                 )}
                 {!isProcessing && errorMessage && (
                   <div className="ai-error-overlay">
-                    <AlertCircle width={36} height={36} color="var(--danger, #ef4444)" />
+                    <AlertCircle width={36} height={36} className="text-danger" />
                     <h4 className="ai-error-title">AI Processing Failed</h4>
                     <p className="ai-error-desc">{errorMessage}</p>
                     <Button
@@ -249,7 +240,7 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                       size="sm"
                       onClick={() => file && runBackgroundRemoval(file, bgColor)}
                     >
-                      <RefreshCw width={14} height={14} style={{ marginRight: 6 }} />
+                      <RefreshCw width={14} height={14} className="notice-icon" />
                       Retry Background Removal
                     </Button>
                   </div>

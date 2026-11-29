@@ -181,41 +181,41 @@ const DEV_TOOLS: ToolCard[] = [
 
 export default function AllToolsPage() {
   return (
-    <article className="doc-page-container" style={{ width: "var(--readable-width, 1080px)", maxWidth: "calc(100% - 32px)" }}>
-      <header className="doc-header" style={{ textAlign: "center", marginBottom: 40 }}>
+    <article className="hub-page-container">
+      <header className="doc-header centered">
         <div className="doc-badge-wrap">
           <Badge tone="info" size="sm" pill>
             Complete Platform Directory
           </Badge>
         </div>
         <h1>All SnapImg Free Online Tools</h1>
-        <p className="tool-header-desc" style={{ maxWidth: 600, margin: "10px auto 0" }}>
+        <p className="tool-header-desc centered">
           Workstation-grade media tools built for creators, developers, and professionals. 100% private, free, and processed inside your browser.
         </p>
       </header>
 
       {/* AI Studio Category */}
-      <section className="doc-section" style={{ marginBottom: 44 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h2 style={{ fontSize: "1.35rem", fontWeight: 800, margin: 0, color: "var(--text-primary)" }}>
+      <section className="doc-section doc-section-divided">
+        <div className="hub-section-header">
+          <h2 className="hub-section-title">
             AI Studio Tools
           </h2>
-          <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>2 Tools</span>
+          <span className="hub-section-count">2 Tools</span>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 18 }}>
+        <div className="grid-hub-cards">
           {AI_TOOLS.map((tool, idx) => (
-            <Link key={idx} href={tool.href} style={{ padding: 22, border: "1px solid var(--border)", borderRadius: 16, background: "var(--surface)", textDecoration: "none", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <Link key={idx} href={tool.href} className="hub-tool-card">
               <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                  <div className="studio-stage-icon-box" style={{ width: 38, height: 38, borderRadius: 10 }}>
+                <div className="hub-card-icon-bar">
+                  <div className="hub-card-icon-box">
                     {tool.icon}
                   </div>
                   {tool.badge && <Badge tone="info" size="sm" pill>{tool.badge}</Badge>}
                 </div>
-                <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: "0 0 6px 0", color: "var(--text-primary)" }}>{tool.title}</h3>
-                <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>{tool.desc}</p>
+                <h3 className="hub-card-title">{tool.title}</h3>
+                <p className="hub-card-desc">{tool.desc}</p>
               </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 16, color: "var(--brand)", fontSize: "0.85rem", fontWeight: 600 }}>
+              <span className="hub-card-launch">
                 Launch Tool <ArrowRight size={14} />
               </span>
             </Link>
@@ -224,29 +224,29 @@ export default function AllToolsPage() {
       </section>
 
       {/* Image Tools Category */}
-      <section className="doc-section" style={{ marginBottom: 44 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h2 style={{ fontSize: "1.35rem", fontWeight: 800, margin: 0, color: "var(--text-primary)" }}>
+      <section className="doc-section doc-section-divided">
+        <div className="hub-section-header">
+          <h2 className="hub-section-title">
             Image Tools & Converters
           </h2>
-          <Link href="/image-tools" style={{ fontSize: "0.88rem", color: "var(--brand)", textDecoration: "none", fontWeight: 600 }}>
+          <Link href="/image-tools" className="text-link hub-section-link">
             View Image Category →
           </Link>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18 }}>
+        <div className="grid-hub-cards">
           {IMAGE_TOOLS.map((tool, idx) => (
-            <Link key={idx} href={tool.href} style={{ padding: 20, border: "1px solid var(--border)", borderRadius: 16, background: "var(--surface)", textDecoration: "none", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <Link key={idx} href={tool.href} className="hub-tool-card">
               <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-                  <div className="studio-stage-icon-box" style={{ width: 36, height: 36, borderRadius: 10 }}>
+                <div className="hub-card-icon-bar">
+                  <div className="hub-card-icon-box">
                     {tool.icon}
                   </div>
                   {tool.badge && <Badge tone="info" size="sm" pill>{tool.badge}</Badge>}
                 </div>
-                <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "0 0 6px 0", color: "var(--text-primary)" }}>{tool.title}</h3>
-                <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>{tool.desc}</p>
+                <h3 className="hub-card-title">{tool.title}</h3>
+                <p className="hub-card-desc">{tool.desc}</p>
               </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14, color: "var(--brand)", fontSize: "0.82rem", fontWeight: 600 }}>
+              <span className="hub-card-launch">
                 Open Tool <ArrowRight size={13} />
               </span>
             </Link>
@@ -255,29 +255,29 @@ export default function AllToolsPage() {
       </section>
 
       {/* PDF Tools Category */}
-      <section className="doc-section" style={{ marginBottom: 44 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h2 style={{ fontSize: "1.35rem", fontWeight: 800, margin: 0, color: "var(--text-primary)" }}>
+      <section className="doc-section doc-section-divided">
+        <div className="hub-section-header">
+          <h2 className="hub-section-title">
             PDF Tools & Editors
           </h2>
-          <Link href="/pdf-tools" style={{ fontSize: "0.88rem", color: "var(--brand)", textDecoration: "none", fontWeight: 600 }}>
+          <Link href="/pdf-tools" className="text-link hub-section-link">
             View PDF Category →
           </Link>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18 }}>
+        <div className="grid-hub-cards">
           {PDF_TOOLS.map((tool, idx) => (
-            <Link key={idx} href={tool.href} style={{ padding: 20, border: "1px solid var(--border)", borderRadius: 16, background: "var(--surface)", textDecoration: "none", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <Link key={idx} href={tool.href} className="hub-tool-card">
               <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-                  <div className="studio-stage-icon-box" style={{ width: 36, height: 36, borderRadius: 10 }}>
+                <div className="hub-card-icon-bar">
+                  <div className="hub-card-icon-box">
                     {tool.icon}
                   </div>
                   {tool.badge && <Badge tone="success" size="sm" pill>{tool.badge}</Badge>}
                 </div>
-                <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "0 0 6px 0", color: "var(--text-primary)" }}>{tool.title}</h3>
-                <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>{tool.desc}</p>
+                <h3 className="hub-card-title">{tool.title}</h3>
+                <p className="hub-card-desc">{tool.desc}</p>
               </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14, color: "var(--brand)", fontSize: "0.82rem", fontWeight: 600 }}>
+              <span className="hub-card-launch">
                 Open Tool <ArrowRight size={13} />
               </span>
             </Link>
@@ -287,27 +287,27 @@ export default function AllToolsPage() {
 
       {/* Developer Tools Category */}
       <section className="doc-section">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h2 style={{ fontSize: "1.35rem", fontWeight: 800, margin: 0, color: "var(--text-primary)" }}>
+        <div className="hub-section-header">
+          <h2 className="hub-section-title">
             Developer Utilities
           </h2>
-          <Link href="/developer-tools" style={{ fontSize: "0.88rem", color: "var(--brand)", textDecoration: "none", fontWeight: 600 }}>
+          <Link href="/developer-tools" className="text-link hub-section-link">
             View Developer Category →
           </Link>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18 }}>
+        <div className="grid-hub-cards">
           {DEV_TOOLS.map((tool, idx) => (
-            <Link key={idx} href={tool.href} style={{ padding: 20, border: "1px solid var(--border)", borderRadius: 16, background: "var(--surface)", textDecoration: "none", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <Link key={idx} href={tool.href} className="hub-tool-card">
               <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-                  <div className="studio-stage-icon-box" style={{ width: 36, height: 36, borderRadius: 10 }}>
+                <div className="hub-card-icon-bar">
+                  <div className="hub-card-icon-box">
                     {tool.icon}
                   </div>
                 </div>
-                <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "0 0 6px 0", color: "var(--text-primary)" }}>{tool.title}</h3>
-                <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>{tool.desc}</p>
+                <h3 className="hub-card-title">{tool.title}</h3>
+                <p className="hub-card-desc">{tool.desc}</p>
               </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14, color: "var(--brand)", fontSize: "0.82rem", fontWeight: 600 }}>
+              <span className="hub-card-launch">
                 Open Tool <ArrowRight size={13} />
               </span>
             </Link>

@@ -76,7 +76,7 @@ export default function DisclaimerPage() {
       <section className="doc-section">
         <h2>6. Contact and Inquiries</h2>
         <p>
-          If you have questions regarding this disclaimer, please contact us at <a href="mailto:support@snapimg.site" style={{ color: "var(--brand)", textDecoration: "underline" }}>support@snapimg.site</a>.
+          If you have questions regarding this disclaimer, please contact us at <a href="mailto:support@snapimg.site" className="text-link">support@snapimg.site</a>.
         </p>
       </section>
     </article>

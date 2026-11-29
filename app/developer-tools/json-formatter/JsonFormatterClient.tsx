@@ -95,31 +95,28 @@ export default function JsonFormatterClient() {
   return (
     <div className="tool-client-card">
       {/* Top Toolbar */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", flexWrap: "wrap", gap: "0.75rem" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+      <div className="pdf-control-bar">
+        <div className="flex-align-gap-sm flex-wrap-gap">
           <button
             type="button"
-            className="btn-primary"
+            className="btn-primary flex-align-center"
             onClick={() => formatJson(indentSize)}
-            style={{ display: "flex", alignItems: "center", gap: "0.4rem", padding: "0.5rem 1rem", fontSize: "0.875rem" }}
           >
             <Sparkles size={16} /> Beautify JSON
           </button>
 
           <button
             type="button"
-            className="btn-outline-sm"
+            className="btn-outline-sm flex-align-center"
             onClick={minifyJson}
-            style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}
           >
             <Minimize2 size={15} /> Minify / Compact
           </button>
 
           <button
             type="button"
-            className="btn-outline-sm"
+            className="btn-outline-sm flex-align-center"
             onClick={validateJson}
-            style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}
           >
             <Code2 size={15} /> Validate
           </button>
@@ -131,19 +128,19 @@ export default function JsonFormatterClient() {
               setIndentSize(sz);
               formatJson(sz);
             }}
-            style={{ padding: "0.45rem 0.65rem", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "0.85rem", fontWeight: 600, background: "#fff" }}
+            className="control-select"
           >
             <option value={2}>2 Spaces</option>
             <option value={4}>4 Spaces</option>
           </select>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+        <div className="flex-align-gap-sm">
           <button type="button" className="btn-ghost-sm" onClick={loadSample}>
             Sample Data
           </button>
           <button type="button" className="btn-ghost-sm" onClick={copyToClipboard}>
-            {copied ? <Check size={15} color="#16a34a" /> : <Copy size={15} />}
+            {copied ? <Check size={15} className="text-success" /> : <Copy size={15} />}
             <span>{copied ? "Copied!" : "Copy"}</span>
           </button>
           <button type="button" className="btn-outline-sm" onClick={downloadJson}>
@@ -157,27 +154,14 @@ export default function JsonFormatterClient() {
 
       {/* Validation status notification */}
       {validationStatus && (
-        <div
-          style={{
-            padding: "0.75rem 1rem",
-            borderRadius: "8px",
-            marginBottom: "1rem",
-            fontSize: "0.875rem",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            background: validationStatus.isValid ? "#f0fdf4" : "#fef2f2",
-            border: validationStatus.isValid ? "1px solid #bbf7d0" : "1px solid #fecaca",
-            color: validationStatus.isValid ? "#166534" : "#b91c1c",
-          }}
-        >
+        <div className={`notice-box ${validationStatus.isValid ? "notice-success" : "notice-danger"}`}>
           {validationStatus.isValid ? <Check size={18} /> : <AlertTriangle size={18} />}
-          <span style={{ fontWeight: 600 }}>{validationStatus.message}</span>
+          <span className="font-semibold">{validationStatus.message}</span>
         </div>
       )}
 
       {/* Code Editor Area */}
-      <div style={{ position: "relative" }}>
+      <div className="relative-box">
         <textarea
           value={inputJson}
           onChange={(e) => {
@@ -186,29 +170,9 @@ export default function JsonFormatterClient() {
           }}
           placeholder="Paste or write your raw JSON payload here..."
           rows={16}
-          style={{
-            width: "100%",
-            fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-            fontSize: "0.875rem",
-            lineHeight: 1.5,
-            padding: "1rem",
-            borderRadius: "10px",
-            border: "1px solid #cbd5e1",
-            background: "#0f172a",
-            color: "#f8fafc",
-            resize: "vertical",
-          }}
+          className="json-editor-textarea"
         />
-        <div
-          style={{
-            position: "absolute",
-            bottom: "12px",
-            right: "16px",
-            fontSize: "0.75rem",
-            color: "#94a3b8",
-            pointerEvents: "none",
-          }}
-        >
+        <div className="editor-char-counter">
           {inputJson.length} characters • {inputJson.split("\n").length} lines
         </div>
       </div>

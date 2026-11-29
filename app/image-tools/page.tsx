@@ -86,52 +86,42 @@ const TOOLS = [
 
 export default function ImageToolsHubPage() {
   return (
-    <article className="doc-page-container" style={{ width: "var(--readable-width, 1080px)", maxWidth: "calc(100% - 32px)" }}>
-      <header className="doc-header" style={{ textAlign: "center", marginBottom: 36 }}>
+    <article className="hub-page-container">
+      <header className="doc-header centered">
         <div className="doc-badge-wrap">
           <Badge tone="info" size="sm" pill>
             Image Category
           </Badge>
         </div>
         <h1>Free Online Image Tools & Converters</h1>
-        <p className="tool-header-desc" style={{ maxWidth: 640, margin: "10px auto 0" }}>
+        <p className="tool-header-desc centered">
           Lossless format converters, high-efficiency image compressors, and graphic utilities. Fast, batch-ready, and 100% private in your browser.
         </p>
       </header>
 
       <section className="doc-section">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
+        <div className="grid-hub-cards">
           {TOOLS.map((tool, idx) => (
             <Link
               key={idx}
               href={tool.href}
-              style={{
-                padding: 22,
-                border: "1px solid var(--border)",
-                borderRadius: 16,
-                background: "var(--surface)",
-                textDecoration: "none",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                transition: "transform 0.15s ease, border-color 0.15s ease",
-              }}
+              className="hub-tool-card"
             >
               <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                  <div className="studio-stage-icon-box" style={{ width: 38, height: 38, borderRadius: 10 }}>
+                <div className="hub-card-icon-bar">
+                  <div className="hub-card-icon-box">
                     {tool.icon}
                   </div>
                   {tool.badge && <Badge tone="info" size="sm" pill>{tool.badge}</Badge>}
                 </div>
-                <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: "0 0 6px 0", color: "var(--text-primary)" }}>
+                <h3 className="hub-card-title">
                   {tool.title}
                 </h3>
-                <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+                <p className="hub-card-desc">
                   {tool.desc}
                 </p>
               </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 16, color: "var(--brand)", fontSize: "0.85rem", fontWeight: 600 }}>
+              <span className="hub-card-launch">
                 Launch Tool <ArrowRight size={14} />
               </span>
             </Link>
@@ -139,16 +129,16 @@ export default function ImageToolsHubPage() {
         </div>
       </section>
 
-      <section className="doc-section" style={{ marginTop: 44, borderTop: "1px solid var(--border)", paddingTop: 32 }}>
+      <section className="doc-section doc-section-divided">
         <h2>Educational Image Guides</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginTop: 14 }}>
-          <Link href="/guides/image-format-guide" style={{ padding: 18, border: "1px solid var(--border)", borderRadius: 12, background: "var(--surface)", textDecoration: "none" }}>
-            <h4 style={{ margin: "0 0 6px 0", color: "var(--text-primary)", fontSize: "0.98rem", fontWeight: 700 }}>Image Format Guide: JPG vs PNG vs WebP vs AVIF</h4>
-            <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.84rem", lineHeight: 1.4 }}>Discover when to choose lossy JPEG, transparent PNG, or modern WebP for web performance.</p>
+        <div className="grid-2-col">
+          <Link href="/guides/image-format-guide" className="guide-link-card">
+            <h4>Image Format Guide: JPG vs PNG vs WebP vs AVIF</h4>
+            <p>Discover when to choose lossy JPEG, transparent PNG, or modern WebP for web performance.</p>
           </Link>
-          <Link href="/guides/image-optimization-guide" style={{ padding: 18, border: "1px solid var(--border)", borderRadius: 12, background: "var(--surface)", textDecoration: "none" }}>
-            <h4 style={{ margin: "0 0 6px 0", color: "var(--text-primary)", fontSize: "0.98rem", fontWeight: 700 }}>Website Image Optimization Guide</h4>
-            <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.84rem", lineHeight: 1.4 }}>Actionable strategies to boost Google PageSpeed scores, reduce bounce rates, and improve SEO.</p>
+          <Link href="/guides/image-optimization-guide" className="guide-link-card">
+            <h4>Website Image Optimization Guide</h4>
+            <p>Actionable strategies to boost Google PageSpeed scores, reduce bounce rates, and improve SEO.</p>
           </Link>
         </div>
       </section>

@@ -180,7 +180,7 @@ export default function StudioWorkspace() {
                   Edit existing text with automatic font detection, sign documents, redact, and draw shapes
                 </p>
                 <Link href="/pdf-editor">
-                  <Button variant="primary" size="lg" style={{ marginTop: 18 }}>
+                  <Button variant="primary" size="lg" className="btn-mt-lg">
                     Launch PDF Editor Workspace →
                   </Button>
                 </Link>

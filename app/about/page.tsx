@@ -47,43 +47,43 @@ export default function AboutPage() {
 
       <section className="doc-section">
         <h2>Core Architectural Pillars</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20, marginTop: 16 }}>
-          <div className="sidebar-card" style={{ padding: 20, border: "1px solid var(--border)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, color: "var(--brand)" }}>
+        <div className="grid-2-col">
+          <div className="contact-card">
+            <div className="contact-icon-title">
               <Lock size={20} />
-              <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>100% In-Browser Privacy</h3>
+              <h3>100% In-Browser Privacy</h3>
             </div>
-            <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+            <p className="contact-desc">
               Files are loaded into memory buffers inside your browser. No server uploads, zero temporary cloud caches, and zero risk of remote data breaches.
             </p>
           </div>
 
-          <div className="sidebar-card" style={{ padding: 20, border: "1px solid var(--border)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, color: "var(--brand)" }}>
+          <div className="contact-card">
+            <div className="contact-icon-title">
               <Cpu size={20} />
-              <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>Hardware Acceleration</h3>
+              <h3>Hardware Acceleration</h3>
             </div>
-            <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+            <p className="contact-desc">
               Utilizes multi-threaded Web Workers, SIMD instructions, and GPU shaders to compress high-res photography and render complex multi-page PDFs instantly.
             </p>
           </div>
 
-          <div className="sidebar-card" style={{ padding: 20, border: "1px solid var(--border)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, color: "var(--brand)" }}>
+          <div className="contact-card">
+            <div className="contact-icon-title">
               <Sparkles size={20} />
-              <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>Dual-Engine AI Intelligence</h3>
+              <h3>Dual-Engine AI Intelligence</h3>
             </div>
-            <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+            <p className="contact-desc">
               Combines edge-optimized neural models (BiRefNet segmentation & Remini-grade restoration) with universal in-browser client fallback so tools work seamlessly on any device.
             </p>
           </div>
 
-          <div className="sidebar-card" style={{ padding: 20, border: "1px solid var(--border)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, color: "var(--brand)" }}>
+          <div className="contact-card">
+            <div className="contact-icon-title">
               <Zap size={20} />
-              <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>Zero Paywalls or Artificial Delays</h3>
+              <h3>Zero Paywalls or Artificial Delays</h3>
             </div>
-            <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
+            <p className="contact-desc">
               Full feature access without hidden subscription traps, mandatory account registration, watermarking, or deceptive countdown timers.
             </p>
           </div>
@@ -95,7 +95,7 @@ export default function AboutPage() {
         <p>
           SnapImg leverages state-of-the-art open-source software and open web standards:
         </p>
-        <ul style={{ paddingLeft: 20, lineHeight: 1.7, color: "var(--text-secondary)", fontSize: "0.95rem" }}>
+        <ul className="doc-bullet-list">
           <li><strong>Next.js & React 19:</strong> Fast, static HTML export providing instant navigation and Core Web Vitals excellence.</li>
           <li><strong>WebAssembly & Web Workers:</strong> Background parallel processing for high-volume batch image conversion and lossless compression.</li>
           <li><strong>PDF-Lib & PDF.js:</strong> Comprehensive vector document extraction, typography detection, and in-place document manipulation.</li>
@@ -103,16 +103,16 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="doc-section">
+      <section className="doc-section doc-section-divided">
         <h2>Commitment to Transparency</h2>
         <p>
-          We believe transparency is the bedrock of digital safety. Our file handling operations are documented in our <Link href="/security" style={{ color: "var(--brand)", textDecoration: "underline" }}>Security & Privacy Architecture</Link> and <Link href="/privacy-policy" style={{ color: "var(--brand)", textDecoration: "underline" }}>Privacy Policy</Link>.
+          We believe transparency is the bedrock of digital safety. Our file handling operations are documented in our <Link href="/security" className="text-link">Security & Privacy Architecture</Link> and <Link href="/privacy-policy" className="text-link">Privacy Policy</Link>.
         </p>
-        <div style={{ marginTop: 24, display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <Link href="/all-tools" className="btn-primary" style={{ padding: "10px 18px", borderRadius: 8, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+        <div className="wrap-actions-row">
+          <Link href="/all-tools" className="btn-action-primary">
             Explore All Tools <ArrowRight size={16} />
           </Link>
-          <Link href="/contact" style={{ padding: "10px 18px", borderRadius: 8, textDecoration: "none", border: "1px solid var(--border)", color: "var(--text-primary)", display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+          <Link href="/contact" className="btn-action-secondary">
             Contact Support
           </Link>
         </div>

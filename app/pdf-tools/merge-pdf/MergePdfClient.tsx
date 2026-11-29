@@ -158,11 +158,11 @@ export default function MergePdfClient() {
         accept="application/pdf"
         multiple
         onChange={handleFileChange}
-        style={{ display: "none" }}
+        hidden
       />
 
       {errorMsg && (
-        <div style={{ background: "#fef2f2", border: "1px solid #fecaca", padding: "0.85rem", borderRadius: "8px", color: "#dc2626", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+        <div className="notice-box notice-danger">
           <AlertCircle size={18} />
           <span>{errorMsg}</span>
         </div>
@@ -184,25 +184,25 @@ export default function MergePdfClient() {
           </div>
           <h2 className="upload-title">Drop PDF files here to merge into one</h2>
           <p className="upload-subtitle">Combine multiple PDF documents in any order. 100% private & client-side.</p>
-          <button type="button" className="btn-primary" style={{ marginTop: "1rem" }}>
+          <button type="button" className="btn-primary">
             Select PDF Files
           </button>
         </div>
       ) : (
         <div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem", flexWrap: "wrap", gap: "0.75rem" }}>
+          <div className="flex-row-between flex-wrap-gap">
             <div>
-              <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 700, color: "#1e293b" }}>
+              <h3 className="hub-card-title">
                 {pdfList.length} Documents Selected ({totalPages} Total Pages)
               </h3>
-              <p style={{ margin: 0, fontSize: "0.85rem", color: "#64748b" }}>
+              <p className="text-secondary text-sm">
                 Drag or use arrows to rearrange sequence before combining.
               </p>
             </div>
-            <div style={{ display: "flex", gap: "0.5rem" }}>
+            <div className="flex-align-gap-sm">
               <button
                 type="button"
-                className="btn-outline-sm"
+                className="btn-outline-sm flex-align-center"
                 onClick={() => fileInputRef.current?.click()}
               >
                 <FilePlus size={16} /> Add More PDFs
@@ -221,55 +221,30 @@ export default function MergePdfClient() {
           </div>
 
           {/* List of PDFs */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", marginBottom: "1.5rem" }}>
+          <div className="flex-col-gap">
             {pdfList.map((item, idx) => (
-              <div
-                key={item.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "0.85rem 1rem",
-                  background: "#f8fafc",
-                  borderRadius: "8px",
-                  border: "1px solid #e2e8f0",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", overflow: "hidden" }}>
-                  <span
-                    style={{
-                      background: "#e0e7ff",
-                      color: "#4f46e5",
-                      fontWeight: 700,
-                      fontSize: "0.85rem",
-                      width: "28px",
-                      height: "28px",
-                      borderRadius: "50%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                    }}
-                  >
+              <div key={item.id} className="pdf-item-row">
+                <div className="flex-align-gap truncate-text">
+                  <span className="pdf-item-index">
                     {idx + 1}
                   </span>
-                  <FileText size={20} color="#dc2626" style={{ flexShrink: 0 }} />
-                  <div style={{ overflow: "hidden" }}>
-                    <div style={{ fontWeight: 600, fontSize: "0.95rem", color: "#1e293b", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
+                  <FileText size={20} className="text-danger" />
+                  <div className="truncate-text">
+                    <div className="font-semibold text-foreground truncate-text">
                       {item.name}
                     </div>
-                    <div style={{ fontSize: "0.8rem", color: "#64748b" }}>
+                    <div className="text-secondary text-xs">
                       {formatBytes(item.size)} {item.pageCount ? `• ${item.pageCount} pages` : ""}
                     </div>
                   </div>
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <div className="flex-align-gap-sm">
                   <button
                     type="button"
                     disabled={idx === 0}
                     onClick={() => moveUp(idx)}
-                    style={{ padding: "0.35rem", background: "none", border: "1px solid #cbd5e1", borderRadius: "6px", cursor: idx === 0 ? "not-allowed" : "pointer", opacity: idx === 0 ? 0.4 : 1 }}
+                    className="btn-icon-control"
                     title="Move Up"
                   >
                     <ArrowUp size={16} />
@@ -278,7 +253,7 @@ export default function MergePdfClient() {
                     type="button"
                     disabled={idx === pdfList.length - 1}
                     onClick={() => moveDown(idx)}
-                    style={{ padding: "0.35rem", background: "none", border: "1px solid #cbd5e1", borderRadius: "6px", cursor: idx === pdfList.length - 1 ? "not-allowed" : "pointer", opacity: idx === pdfList.length - 1 ? 0.4 : 1 }}
+                    className="btn-icon-control"
                     title="Move Down"
                   >
                     <ArrowDown size={16} />
@@ -286,7 +261,7 @@ export default function MergePdfClient() {
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
-                    style={{ padding: "0.35rem", background: "none", border: "1px solid #fecaca", borderRadius: "6px", cursor: "pointer", color: "#ef4444" }}
+                    className="btn-icon-danger"
                     title="Remove"
                   >
                     <Trash2 size={16} />
@@ -297,17 +272,17 @@ export default function MergePdfClient() {
           </div>
 
           {/* Merge Action / Result Bar */}
-          <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "1rem", paddingTop: "1rem", borderTop: "1px solid #e2e8f0" }}>
+          <div className="pdf-control-bar">
+            <div />
             {mergedBlobUrl ? (
-              <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                <span style={{ color: "#16a34a", fontWeight: 600, display: "flex", alignItems: "center", gap: "0.35rem" }}>
+              <div className="flex-align-gap-lg">
+                <span className="text-success font-semibold flex-align-center">
                   <CheckCircle size={18} /> Merged Successfully!
                 </span>
                 <button
                   type="button"
-                  className="btn-primary"
+                  className="btn-primary flex-align-center"
                   onClick={downloadMerged}
-                  style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
                 >
                   <Download size={18} /> Download Merged PDF
                 </button>
@@ -318,7 +293,6 @@ export default function MergePdfClient() {
                 className="btn-primary"
                 disabled={isProcessing || pdfList.length < 2}
                 onClick={mergePdfs}
-                style={{ opacity: pdfList.length < 2 ? 0.6 : 1 }}
               >
                 {isProcessing ? "Merging in Browser..." : `Merge ${pdfList.length} Documents`}
               </button>

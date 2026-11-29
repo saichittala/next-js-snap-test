@@ -112,98 +112,66 @@ export default function Base64EncoderClient() {
   return (
     <div className="tool-client-card">
       {/* Navigation tabs */}
-      <div style={{ display: "flex", gap: "0.5rem", borderBottom: "1px solid #e2e8f0", paddingBottom: "0.75rem", marginBottom: "1.25rem", flexWrap: "wrap" }}>
-        <button
-          type="button"
-          onClick={() => switchTab("encode")}
-          style={{
-            padding: "0.5rem 1rem",
-            borderRadius: "6px",
-            border: "none",
-            fontWeight: 600,
-            fontSize: "0.875rem",
-            cursor: "pointer",
-            background: activeTab === "encode" ? "#2563eb" : "#f1f5f9",
-            color: activeTab === "encode" ? "#fff" : "#475569",
-          }}
-        >
-          Encode Text to Base64
-        </button>
+      <div className="pdf-control-bar">
+        <div className="flex-align-gap-sm">
+          <button
+            type="button"
+            onClick={() => switchTab("encode")}
+            className={`preset-btn ${activeTab === "encode" ? "active" : ""}`}
+          >
+            Encode Text to Base64
+          </button>
 
-        <button
-          type="button"
-          onClick={() => switchTab("decode")}
-          style={{
-            padding: "0.5rem 1rem",
-            borderRadius: "6px",
-            border: "none",
-            fontWeight: 600,
-            fontSize: "0.875rem",
-            cursor: "pointer",
-            background: activeTab === "decode" ? "#2563eb" : "#f1f5f9",
-            color: activeTab === "decode" ? "#fff" : "#475569",
-          }}
-        >
-          Decode Base64 to Text
-        </button>
+          <button
+            type="button"
+            onClick={() => switchTab("decode")}
+            className={`preset-btn ${activeTab === "decode" ? "active" : ""}`}
+          >
+            Decode Base64 to Text
+          </button>
 
-        <button
-          type="button"
-          onClick={() => switchTab("file")}
-          style={{
-            padding: "0.5rem 1rem",
-            borderRadius: "6px",
-            border: "none",
-            fontWeight: 600,
-            fontSize: "0.875rem",
-            cursor: "pointer",
-            background: activeTab === "file" ? "#2563eb" : "#f1f5f9",
-            color: activeTab === "file" ? "#fff" : "#475569",
-          }}
-        >
-          Encode File to Base64
-        </button>
+          <button
+            type="button"
+            onClick={() => switchTab("file")}
+            className={`preset-btn ${activeTab === "file" ? "active" : ""}`}
+          >
+            Encode File to Base64
+          </button>
+        </div>
       </div>
 
       {errorMsg && (
-        <div style={{ background: "#fef2f2", border: "1px solid #fecaca", padding: "0.75rem 1rem", borderRadius: "8px", color: "#dc2626", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.875rem" }}>
+        <div className="notice-box notice-danger">
           <AlertCircle size={18} />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {activeTab === "file" ? (
-        <div style={{ marginBottom: "1.5rem" }}>
+        <div className="tool-seo-section">
           <input
             ref={fileInputRef}
             type="file"
             onChange={handleFileUpload}
-            style={{ display: "none" }}
+            hidden
           />
           <div
             onClick={() => fileInputRef.current?.click()}
-            style={{
-              padding: "2.5rem 1.5rem",
-              border: "2px dashed #cbd5e1",
-              borderRadius: "10px",
-              textAlign: "center",
-              cursor: "pointer",
-              background: "#f8fafc",
-            }}
+            className="tool-preview-stage dropzone-compact"
           >
-            <FileUp size={36} color="#3b82f6" style={{ margin: "0 auto 0.75rem" }} />
-            <h4 style={{ margin: "0 0 0.35rem", fontWeight: 700, color: "#1e293b" }}>
+            <FileUp size={36} className="text-brand" />
+            <h4 className="hub-card-title">
               {uploadedFileName ? `Selected: ${uploadedFileName}` : "Click to select any binary or text file"}
             </h4>
-            <p style={{ margin: 0, fontSize: "0.85rem", color: "#64748b" }}>
+            <p className="text-secondary text-sm">
               SSL certs, documents, audio clips, binaries, or archives up to 50MB.
             </p>
           </div>
         </div>
       ) : (
-        <div style={{ marginBottom: "1.25rem" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.4rem" }}>
-            <label style={{ fontWeight: 600, fontSize: "0.875rem", color: "#334155" }}>
+        <div className="tool-seo-section">
+          <div className="flex-row-between">
+            <label className="form-label">
               {activeTab === "encode" ? "Enter Plain Text to Encode:" : "Paste Base64 String to Decode:"}
             </label>
             <button
@@ -223,22 +191,13 @@ export default function Base64EncoderClient() {
             onChange={(e) => setInputText(e.target.value)}
             rows={5}
             placeholder={activeTab === "encode" ? "Type or paste text..." : "Paste base64 string..."}
-            style={{
-              width: "100%",
-              padding: "0.75rem",
-              fontFamily: "monospace",
-              fontSize: "0.875rem",
-              borderRadius: "8px",
-              border: "1px solid #cbd5e1",
-              resize: "vertical",
-            }}
+            className="code-block-textarea code-editor-box"
           />
-          <div style={{ marginTop: "0.75rem", display: "flex", justifyContent: "flex-end" }}>
+          <div className="flex-justify-end">
             <button
               type="button"
-              className="btn-primary"
+              className="btn-primary flex-align-center"
               onClick={handleProcess}
-              style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}
             >
               <ArrowRightLeft size={16} />
               {activeTab === "encode" ? "Encode to Base64" : "Decode to Plain Text"}
@@ -249,17 +208,17 @@ export default function Base64EncoderClient() {
 
       {/* Output card */}
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-          <span style={{ fontWeight: 600, fontSize: "0.875rem", color: "#334155" }}>
+        <div className="flex-row-between">
+          <span className="text-sm font-semibold text-foreground">
             Result Output:
           </span>
           {outputText && (
-            <div style={{ display: "flex", gap: "0.5rem" }}>
+            <div className="flex-align-center">
               <button type="button" className="btn-copy-chip" onClick={copyToClipboard}>
-                {copied ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
+                {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                 <span>{copied ? "Copied!" : "Copy Result"}</span>
               </button>
-              <button type="button" className="btn-outline-sm" onClick={downloadText}>
+              <button type="button" className="btn-outline-sm flex-align-center" onClick={downloadText}>
                 <Download size={14} /> Save .txt
               </button>
             </div>
@@ -271,16 +230,7 @@ export default function Base64EncoderClient() {
           value={outputText}
           placeholder="Result will appear here..."
           rows={6}
-          style={{
-            width: "100%",
-            fontFamily: "monospace",
-            fontSize: "0.875rem",
-            padding: "0.75rem",
-            borderRadius: "8px",
-            border: "1px solid #cbd5e1",
-            background: "#f8fafc",
-            resize: "vertical",
-          }}
+          className="code-block-textarea code-output-box"
         />
       </div>
     </div>
