@@ -135,9 +135,8 @@ function EditableTextItem({
 
   return (
     <div
-      className={`pdf-text-extract-box ${item.isEdited ? "is-edited" : ""} ${
-        canEdit ? "is-hoverable" : ""
-      } ${isSelected ? "is-selected" : ""}`}
+      className={`pdf-text-extract-box ${item.isEdited ? "is-edited" : ""} ${canEdit ? "is-hoverable" : ""
+        } ${isSelected ? "is-selected" : ""}`}
       style={{
         left: x,
         top: inputTop,
