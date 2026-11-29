@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState, useRef, ChangeEvent } from "react";
+import React, { useState, useRef, useEffect, useCallback, ChangeEvent } from "react";
 import { Upload, Copy, Check, FileText, Image as ImageIcon, Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
+import { consumeWorkflowImages } from "@/lib/imageWorkflowBridge";
+import { WorkflowBanner } from "@/components/image-tools/WorkflowBanner";
 
 export default function ImageToBase64Client() {
   const [dataUri, setDataUri] = useState<string>("");
@@ -12,9 +14,13 @@ export default function ImageToBase64Client() {
   const [mimeType, setMimeType] = useState<string>("");
   const [copiedType, setCopiedType] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [workflowImport, setWorkflowImport] = useState<{
+    sourceToolLabel: string;
+    count: number;
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const processFile = (file: File) => {
+  const processFile = useCallback((file: File) => {
     if (!file.type.startsWith("image/") && !file.name.endsWith(".svg")) {
       alert("Please upload a valid image file (PNG, JPG, WebP, SVG, GIF, etc.)");
       return;
@@ -29,7 +35,19 @@ export default function ImageToBase64Client() {
       setDataUri(result);
     };
     reader.readAsDataURL(file);
-  };
+  }, []);
+
+  useEffect(() => {
+    consumeWorkflowImages("base64").then((res) => {
+      if (res && res.files.length > 0) {
+        setWorkflowImport({
+          sourceToolLabel: res.sourceToolLabel,
+          count: res.files.length,
+        });
+        processFile(res.files[0]);
+      }
+    });
+  }, [processFile]);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -86,6 +104,15 @@ export default function ImageToBase64Client() {
 
   return (
     <div className="tool-client-card">
+      {workflowImport && (
+        <WorkflowBanner
+          sourceToolLabel={workflowImport.sourceToolLabel}
+          itemCount={workflowImport.count}
+          currentToolActionLabel="Loaded for Base64 encoding"
+          onDismiss={() => setWorkflowImport(null)}
+        />
+      )}
+
       <input
         type="file"
         ref={fileInputRef}

@@ -5,7 +5,7 @@ import StudioWorkspace from "./components/StudioWorkspace";
 export const metadata: Metadata = {
   title: "Free Online Image Compressor, Converter & AI Photo Enhancer | SnapIMG",
   description:
-    "Compress images, convert JPG, PNG, WebP, PDF, remove background with BiRefNet, and enhance photos to 4K online. 100% private and free. Try SnapIMG now.",
+    "Compress images, convert JPG, PNG, WebP, PDF, remove background automatically, and enhance photos to 4K online. 100% private and free. Try SnapIMG now.",
   alternates: {
     canonical: "https://snapimg.site",
   },
@@ -20,8 +20,8 @@ export const metadata: Metadata = {
     "WebP to JPG tool",
     "AI photo enhancer",
     "remove background online",
-    "BiRefNet background removal",
-    "Remini alternative",
+    "AI background removal",
+    "AI photo restoration",
     "best image converter",
     "fast image compressor",
     "online image optimizer"
@@ -52,11 +52,11 @@ const whyChooseItems = [
   },
   {
     title: "AI Super-Resolution & Face Restore",
-    desc: "Remini-grade photo restoration preserving natural epidermal micro-textures without plastic waxy skin.",
+    desc: "Studio-grade photo restoration preserving natural epidermal micro-textures without plastic waxy skin.",
   },
   {
     title: "Hair-Level Background Removal",
-    desc: "Powered by open-source BiRefNet neural segmentation for clean transparent PNG cutouts.",
+    desc: "Powered by precision neural edge segmentation for clean transparent PNG cutouts.",
   },
   {
     title: "100% Private & In-Browser",
@@ -156,7 +156,7 @@ export default function Home() {
               </p>
             </div>
             <div className="info-card">
-              <h2>Remini-Grade AI Photo Restoration</h2>
+              <h2>Studio-Grade AI Photo Restoration</h2>
               <p>
                 Transform blurry portraits into razor-sharp, natural-looking HD and 4K photographs. Our engine preserves facial identities and natural skin pores, avoiding the artificial waxy look common to other AI filters.
               </p>

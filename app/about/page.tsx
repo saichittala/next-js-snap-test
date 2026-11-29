@@ -74,7 +74,7 @@ export default function AboutPage() {
               <h3>Dual-Engine AI Intelligence</h3>
             </div>
             <p className="contact-desc">
-              Combines edge-optimized neural models (BiRefNet segmentation & Remini-grade restoration) with universal in-browser client fallback so tools work seamlessly on any device.
+              Combines advanced AI segmentation and studio-grade photo restoration with universal in-browser client processing so tools work seamlessly on any device.
             </p>
           </div>
 
@@ -99,7 +99,7 @@ export default function AboutPage() {
           <li><strong>Next.js & React 19:</strong> Fast, static HTML export providing instant navigation and Core Web Vitals excellence.</li>
           <li><strong>WebAssembly & Web Workers:</strong> Background parallel processing for high-volume batch image conversion and lossless compression.</li>
           <li><strong>PDF-Lib & PDF.js:</strong> Comprehensive vector document extraction, typography detection, and in-place document manipulation.</li>
-          <li><strong>BiRefNet & Real-ESRGAN:</strong> Neural matting and multi-stage detail enhancement with on-device ONNX runtime fallback.</li>
+          <li><strong>AI Vision Engine:</strong> High-precision background matting and multi-stage detail enhancement with on-device runtime processing.</li>
         </ul>
       </section>
 

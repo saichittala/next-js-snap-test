@@ -14,7 +14,7 @@
 .navList { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .header[data-variant="centered"] .navList { padding: 3px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-muted); }
 .navCell { display: flex; }
-.navItem { position: relative; isolation: isolate; display: inline-flex; height: 38px; align-items: center; gap: 4px; border: 0; border-radius: 12px; padding: 0 var(--space-3); background: none; color: var(--text-secondary); font: inherit; font-size: max(14px, 0.875rem); font-weight: 500; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
+.navItem { position: relative; isolation: isolate; display: inline-flex; height: 38px; align-items: center; gap: 4px; border: 0; border-radius: 12px; padding: 0 var(--space-3); background: none; color: var(--text-secondary); font: inherit; font-size: var(--font-size-field); font-weight: 500; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
 .header[data-variant="centered"] .navItem { height: 32px; border-radius: var(--radius-pill); padding: 0 14px; }
 .navItem:is([data-current], [data-open]) { color: var(--foreground); }
 @media (hover: hover) and (pointer: fine) { .navItem:hover { color: var(--foreground); } }
@@ -28,7 +28,7 @@
 
 .actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 .header[data-variant="centered"] .actions { justify-self: end; }
-.action { display: inline-flex; height: 38px; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--radius-control); padding: 0 16px; font: inherit; font-size: max(14px, 0.875rem); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
+.action { display: inline-flex; height: 38px; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--radius-control); padding: 0 16px; font: inherit; font-size: var(--font-size-field); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
 .action:active { transform: scale(.97); }
 .secondary { background: none; color: var(--text-secondary); font-weight: 500; }
 .primary { background: var(--brand, var(--foreground)); color: #ffffff !important; }
@@ -51,7 +51,7 @@
 .panelLink:focus-visible, .feature:focus-visible { background: var(--surface-muted); }
 .panelIcon { display: flex; flex: none; margin-top: 2px; color: var(--text-secondary); }
 .panelText { display: grid; gap: 2px; min-width: 0; }
-.panelText > span:first-child { font-size: max(14px, 0.875rem); font-weight: 500; }
+.panelText > span:first-child { font-size: var(--font-size-field); font-weight: 500; }
 .panelText > span:last-child:not(:first-child) { color: var(--text-muted); font-size: var(--text-sm); }
 .feature { display: grid; align-content: start; gap: 6px; border: 0; border-radius: 18px; padding: var(--space-2) var(--space-2) var(--space-3); background: var(--surface-muted); color: var(--foreground); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .featureImage { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 10; margin-bottom: 4px; border-radius: 12px; background: var(--border); }
@@ -78,7 +78,7 @@
 .sheetDot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .sheetGroup { overflow: hidden; }
 .sheetGroup ul { display: grid; margin: 0; padding: 0 0 var(--space-3); list-style: none; }
-.sheetLink { display: flex; width: 100%; min-height: 44px; align-items: center; gap: var(--space-3); border: 0; border-radius: 12px; padding: 0 var(--space-2); background: none; color: var(--text-secondary); font: inherit; font-size: max(14px, 0.875rem); text-align: left; text-decoration: none; cursor: pointer; }
+.sheetLink { display: flex; width: 100%; min-height: 44px; align-items: center; gap: var(--space-3); border: 0; border-radius: 12px; padding: 0 var(--space-2); background: none; color: var(--text-secondary); font: inherit; font-size: var(--font-size-field); text-align: left; text-decoration: none; cursor: pointer; }
 .sheetLink:active { background: var(--surface-muted); color: var(--foreground); }
 .sheetActions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-5); }
 .sheetActions .action { height: var(--control-height-md); }

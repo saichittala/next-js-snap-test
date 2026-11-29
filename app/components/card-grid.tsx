@@ -29,14 +29,14 @@ const options: ToolOption[] = [
     description: "Restore faces, preserve natural skin texture, and upscale photos up to 4K.",
     icon: Sparkles,
     link: "/enhance",
-    badge: { text: "Remini Grade", tone: "info" },
+    badge: { text: "Ultra Clarity", tone: "info" },
   },
   {
     title: "Remove Background",
-    description: "AI-powered background removal with hair-level precision using BiRefNet.",
+    description: "AI-powered background removal with hair-level edge precision.",
     icon: Eraser,
     link: "/removebg",
-    badge: { text: "BiRefNet AI", tone: "success" },
+    badge: { text: "Precision AI", tone: "success" },
   },
   {
     title: "Compress Images",

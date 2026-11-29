@@ -7,6 +7,11 @@ import { Trash2, UploadCloud } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Progress } from "@/components/arc/progress/progress";
 import { Tooltip } from "@/components/arc/tooltip/tooltip";
+import { Slider } from "@/components/arc/slider/slider";
+import { consumeWorkflowImages } from "@/lib/imageWorkflowBridge";
+import { WorkflowBanner } from "@/components/image-tools/WorkflowBanner";
+import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
+import { PreviewCardAction } from "@/components/image-tools/PreviewCardAction";
 
 interface UploadedFile {
   id: string;
@@ -17,10 +22,11 @@ interface UploadedFile {
 interface ProcessedFile {
   blob: Blob;
   name: string;
+  originalSize: number;
+  processedSize: number;
 }
 
 const SUPPORTED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
-
 
 function getOutputName(name: string): string {
   return name.replace(/\.[^/.]+$/, "") + "_converted.jpg";
@@ -39,8 +45,18 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
   const [autoDownloadActive, setAutoDownloadActive] = useState<boolean>(false);
   const [autoDownloadCancelled, setAutoDownloadCancelled] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // In-place Quick Compress state
+  const [showQuickCompress, setShowQuickCompress] = useState<boolean>(false);
+  const [quickQuality, setQuickQuality] = useState<number>(80);
+
+  // Workflow bridge import tracking
+  const [workflowImport, setWorkflowImport] = useState<{
+    sourceToolLabel: string;
+    count: number;
+  } | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const autoDownloadIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const filesRef = useRef<UploadedFile[]>([]);
   filesRef.current = files;
@@ -52,23 +68,39 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
     }
   }, []);
 
-  const addFiles = useCallback((newFiles: File[]) => {
-    const valid = newFiles.filter((f) => SUPPORTED_TYPES.includes(f.type));
-    if (valid.length === 0) return;
+  const addFiles = useCallback(
+    (newFiles: File[]) => {
+      const valid = newFiles.filter((f) => SUPPORTED_TYPES.includes(f.type));
+      if (valid.length === 0) return;
 
-    clearTimer();
-    setAutoDownloadActive(false);
+      clearTimer();
+      setAutoDownloadActive(false);
 
-    const uploadedList: UploadedFile[] = valid.map((file) => ({
-      id: `${file.name}-${file.size}-${Math.random()}`,
-      file,
-      previewUrl: URL.createObjectURL(file),
-    }));
+      const uploadedList: UploadedFile[] = valid.map((file) => ({
+        id: `${file.name}-${file.size}-${Math.random()}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+      }));
 
-    setFiles((prev) => [...prev, ...uploadedList]);
-    setProcessedFiles([]);
-    setProgress(0);
-  }, [clearTimer]);
+      setFiles((prev) => [...prev, ...uploadedList]);
+      setProcessedFiles([]);
+      setProgress(0);
+    },
+    [clearTimer]
+  );
+
+  // Check for incoming workflow files on mount
+  useEffect(() => {
+    consumeWorkflowImages("jpg").then((res) => {
+      if (res && res.files.length > 0) {
+        setWorkflowImport({
+          sourceToolLabel: res.sourceToolLabel,
+          count: res.files.length,
+        });
+        addFiles(res.files);
+      }
+    });
+  }, [addFiles]);
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -77,19 +109,22 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
     }
   };
 
-  const deleteFile = useCallback((index: number) => {
-    clearTimer();
-    setAutoDownloadActive(false);
-    setFiles((prev) => {
-      const target = prev[index];
-      if (target) {
-        URL.revokeObjectURL(target.previewUrl);
-      }
-      return prev.filter((_, i) => i !== index);
-    });
-    setProcessedFiles([]);
-    setProgress(0);
-  }, [clearTimer]);
+  const deleteFile = useCallback(
+    (index: number) => {
+      clearTimer();
+      setAutoDownloadActive(false);
+      setFiles((prev) => {
+        const target = prev[index];
+        if (target) {
+          URL.revokeObjectURL(target.previewUrl);
+        }
+        return prev.filter((_, i) => i !== index);
+      });
+      setProcessedFiles([]);
+      setProgress(0);
+    },
+    [clearTimer]
+  );
 
   useEffect(() => {
     return () => {
@@ -98,7 +133,7 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
     };
   }, [clearTimer]);
 
-  const convertImage = (file: File): Promise<Blob> => {
+  const convertImage = (file: File, quality = 0.85): Promise<Blob> => {
     return new Promise((resolve, reject) => {
       const img = new window.Image();
       const url = URL.createObjectURL(file);
@@ -128,7 +163,7 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
             }
           },
           "image/jpeg",
-          0.85
+          quality
         );
       };
 
@@ -141,34 +176,37 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
     });
   };
 
-  const triggerAutoDownload = useCallback((items: ProcessedFile[]) => {
-    clearTimer();
-    setAutoDownloadSeconds(5);
-    setAutoDownloadActive(true);
-    setAutoDownloadCancelled(false);
+  const triggerAutoDownload = useCallback(
+    (items: ProcessedFile[]) => {
+      clearTimer();
+      setAutoDownloadSeconds(5);
+      setAutoDownloadActive(true);
+      setAutoDownloadCancelled(false);
 
-    let countdown = 5;
+      let countdown = 5;
 
-    autoDownloadIntervalRef.current = setInterval(() => {
-      countdown -= 1;
-      setAutoDownloadSeconds(countdown);
+      autoDownloadIntervalRef.current = setInterval(() => {
+        countdown -= 1;
+        setAutoDownloadSeconds(countdown);
 
-      if (countdown <= 0) {
-        clearTimer();
-        setAutoDownloadActive(false);
+        if (countdown <= 0) {
+          clearTimer();
+          setAutoDownloadActive(false);
 
-        if (items.length === 1) {
-          saveAs(items[0].blob, getOutputName(items[0].name));
-        } else if (items.length > 1) {
-          const zip = new JSZip();
-          items.forEach((item) => zip.file(getOutputName(item.name), item.blob));
-          zip.generateAsync({ type: "blob" }).then((content) => {
-            saveAs(content, "snapimg-converted-images.zip");
-          });
+          if (items.length === 1) {
+            saveAs(items[0].blob, getOutputName(items[0].name));
+          } else if (items.length > 1) {
+            const zip = new JSZip();
+            items.forEach((item) => zip.file(getOutputName(item.name), item.blob));
+            zip.generateAsync({ type: "blob" }).then((content) => {
+              saveAs(content, "snapimg-converted-images.zip");
+            });
+          }
         }
-      }
-    }, 1000);
-  }, [clearTimer]);
+      }, 1000);
+    },
+    [clearTimer]
+  );
 
   const manualDownload = () => {
     clearTimer();
@@ -186,6 +224,14 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
     }
   };
 
+  const handleDownloadSingle = (file: ProcessedFile) => {
+    clearTimer();
+    setAutoDownloadCancelled(true);
+    setAutoDownloadActive(false);
+    saveAs(file.blob, getOutputName(file.name));
+  };
+
+  // Convert files automatically or when quickQuality changes
   useEffect(() => {
     if (files.length === 0) return;
 
@@ -202,8 +248,13 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
         if (cancelled) return;
         const current = files[i].file;
         try {
-          const blob = current.type === "image/jpeg" ? current : await convertImage(current);
-          processedList.push({ blob, name: current.name });
+          const blob = await convertImage(current, quickQuality / 100);
+          processedList.push({
+            blob,
+            name: current.name,
+            originalSize: current.size,
+            processedSize: blob.size,
+          });
         } catch (err) {
           console.error("Conversion error:", current.name, err);
         }
@@ -215,7 +266,7 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
       if (!cancelled) {
         setProcessedFiles(processedList);
         setIsProcessing(false);
-        if (processedList.length > 0) {
+        if (processedList.length > 0 && !showQuickCompress) {
           triggerAutoDownload(processedList);
         }
       }
@@ -226,7 +277,7 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
     return () => {
       cancelled = true;
     };
-  }, [files, triggerAutoDownload]);
+  }, [files, quickQuality, triggerAutoDownload, showQuickCompress]);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -245,9 +296,26 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
     }
   };
 
+  const totalOriginalBytes = files.reduce((acc, curr) => acc + curr.file.size, 0);
+  const totalProcessedBytes = processedFiles.reduce((acc, curr) => acc + curr.processedSize, 0);
+
+  // Files formatted for workflow bridge handoff
+  const convertedHandoffFiles = processedFiles.map((p) => ({
+    blob: p.blob,
+    name: getOutputName(p.name),
+  }));
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
+      {workflowImport && (
+        <WorkflowBanner
+          sourceToolLabel={workflowImport.sourceToolLabel}
+          itemCount={workflowImport.count}
+          currentToolActionLabel="Converted to JPG"
+          onDismiss={() => setWorkflowImport(null)}
+        />
+      )}
+
       {files.length === 0 ? (
         <div
           className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
@@ -275,15 +343,17 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
           <div className="dropzone-icon-box">
             <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h3 className="dropzone-heading">Drag & drop images here</h3>
-          <p className="dropzone-hint">or click to browse from your device</p>
+          <h3 className="dropzone-heading">Drag & drop images to convert to JPG</h3>
+          <p className="dropzone-hint">
+            Supports PNG, WebP, GIF, and JPEG with instant lossless canvas rasterization
+          </p>
         </div>
       ) : (
         <div className="tool-layout-grid">
           <div className="tool-main-panel">
             <div className="preview-panel">
               <div className="preview-panel-header">
-                <h3>{isProcessing ? "Converting Images…" : `Uploaded Images (${files.length})`}</h3>
+                <h3>{isProcessing ? "Converting Images…" : `Images (${files.length})`}</h3>
                 <Button
                   variant="secondary"
                   size="sm"
@@ -301,27 +371,45 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
                   accept=".png,.webp,.gif,.jpeg,.jpg"
                 />
               </div>
+
               <div className="preview-grid">
-                {files.map((item, index) => (
-                  <div key={item.id} className="preview-card">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.previewUrl}
-                      alt={item.file.name}
-                      className="preview-thumb"
-                    />
-                    <Tooltip content="Remove file">
-                      <button
-                        type="button"
-                        className="preview-delete-btn"
-                        onClick={() => deleteFile(index)}
-                        aria-label={`Remove ${item.file.name}`}
-                      >
-                        <Trash2 width={14} height={14} />
-                      </button>
-                    </Tooltip>
-                  </div>
-                ))}
+                {files.map((item, index) => {
+                  const processed = processedFiles[index];
+                  return (
+                    <div key={item.id} className="preview-card">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.previewUrl} alt={item.file.name} className="preview-thumb" />
+
+                      <Tooltip content="Remove file">
+                        <button
+                          type="button"
+                          className="preview-delete-btn"
+                          onClick={() => deleteFile(index)}
+                          aria-label={`Remove ${item.file.name}`}
+                        >
+                          <Trash2 width={14} height={14} />
+                        </button>
+                      </Tooltip>
+
+                      {processed && (
+                        <PreviewCardAction
+                          file={{
+                            blob: processed.blob,
+                            name: getOutputName(processed.name),
+                          }}
+                          sourceTool="convertjpg"
+                          sourceToolLabel="Convert to JPG"
+                          onDownload={() => handleDownloadSingle(processed)}
+                          primaryAction={{
+                            key: "compress",
+                            label: "Compress",
+                            icon: "compress",
+                          }}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -335,21 +423,92 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
             )}
 
             {processedFiles.length > 0 && (
-              <div className="sidebar-card">
-                <h3 className="sidebar-card-title">Download</h3>
-                <div className="sidebar-actions-group">
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    onClick={manualDownload}
-                    type="button"
-                  >
-                    {autoDownloadActive && !autoDownloadCancelled
-                      ? `Download (${autoDownloadSeconds}s)`
-                      : "Download JPG"}
-                  </Button>
+              <>
+                {/* Download Section */}
+                <div className="sidebar-card">
+                  <h3 className="sidebar-card-title">Download Converted JPG</h3>
+                  <div className="sidebar-actions-group">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={manualDownload}
+                      type="button"
+                      className="w-full"
+                    >
+                      {autoDownloadActive && !autoDownloadCancelled
+                        ? `Download All (${autoDownloadSeconds}s)`
+                        : `Download All JPG (${processedFiles.length})`}
+                    </Button>
+
+                    {autoDownloadActive && !autoDownloadCancelled && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          clearTimer();
+                          setAutoDownloadCancelled(true);
+                          setAutoDownloadActive(false);
+                        }}
+                        type="button"
+                      >
+                        Cancel Auto-Download
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
+
+                {/* Next Actions Connected Workflow Panel */}
+                <NextActionsPanel
+                  files={convertedHandoffFiles}
+                  sourceTool="convertjpg"
+                  sourceToolLabel="Convert to JPG"
+                  primaryActionKey="compress"
+                  secondaryActionKeys={["resize", "webp", "pdf", "removebg", "enhance"]}
+                  originalBytes={totalOriginalBytes}
+                  processedBytes={totalProcessedBytes}
+                  inlineCompress={{
+                    isAvailable: true,
+                    isActive: showQuickCompress,
+                    onToggle: () => {
+                      clearTimer();
+                      setAutoDownloadCancelled(true);
+                      setAutoDownloadActive(false);
+                      setShowQuickCompress(!showQuickCompress);
+                    },
+                    quality: quickQuality,
+                    onQualityChange: (val) => {
+                      clearTimer();
+                      setQuickQuality(val);
+                    },
+                  }}
+                />
+
+                {/* Inline Quick Compress Controls (Toggled) */}
+                {showQuickCompress && (
+                  <div className="sidebar-card">
+                    <div className="flex items-center justify-between">
+                      <h3 className="sidebar-card-title">Quick In-Place Compression</h3>
+                      <span className="text-xs font-bold text-brand">{quickQuality}%</span>
+                    </div>
+                    <p className="text-xs text-text-secondary">
+                      Tune JPEG compression target directly in this view without switching tools.
+                    </p>
+                    <div className="slider-wrapper">
+                      <Slider
+                        label="JPEG Quality Target"
+                        value={quickQuality}
+                        onValueChange={(val) => {
+                          clearTimer();
+                          setQuickQuality(typeof val === "number" ? val : val[0]);
+                        }}
+                        min={15}
+                        max={95}
+                        step={1}
+                      />
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

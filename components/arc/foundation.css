@@ -96,17 +96,42 @@
   --control-height-lg: 2.75rem;
   --font-display: var(--font-geist, "Geist Variable"), sans-serif;
   --font-body: var(--font-inter, "Inter Variable"), sans-serif;
-  --text-xs: .75rem;
-  --text-sm: .8125rem;
+  /* Standard Font Size Scale Tokens (Reduced hierarchy with 14px global minimum) */
+  --font-size-min: 14px;
+  --font-size-3xs: 14px;
+  --font-size-2xs: 14px;
+  --font-size-xs: 14px;
+  --font-size-sm-compact: 14px;
+  --font-size-sm-sub: 14px;
+  --font-size-sm: 14px;
+  --font-size-sub: 14px;
+  --font-size-base-sm: .9rem;
+  --font-size-base: .9375rem;
+  --font-size-md: .9375rem;
+  --font-size-lg-sm: 1rem;
+  --font-size-lg: 1.05rem;
+  --font-size-xl: 1.125rem;
+  --font-size-2xl-sm: 1.1875rem;
+  --font-size-2xl: 1.25rem;
+  --font-size-3xl: 1.4rem;
+  --font-size-4xl: 1.55rem;
+  --font-size-5xl: 1.75rem;
+  --font-size-6xl: 2rem;
+  --font-size-7xl: 2.25rem;
+  --font-size-8xl: 3.25rem;
+  --font-size-display-sig: 30px;
+  --font-size-field: 14px;
+  --text-xs: 14px;
+  --text-sm: 14px;
   --text-base: .9375rem;
-  --text-lg: 1.0625rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.375rem;
-  --text-3xl: 1.75rem;
-  --text-4xl: 2.125rem;
-  --text-5xl: 2.5rem;
-  /* Text you type into (inputs, textareas, composers): 14px, and 16px on phones so iOS Safari never zooms the page on focus. */
-  --text-field: .875rem;
+  --text-lg: 1.05rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: 1.4rem;
+  --text-4xl: 1.55rem;
+  --text-5xl: 1.75rem;
+  /* Text you type into (inputs, textareas, composers): minimum 14px */
+  --text-field: 14px;
   /* The smallest a field may be: nothing on desktop, 16px on phones. A field with its own size keeps it on desktop: font-size: max(var(--text-sm), var(--text-field-floor, 0px)). */
   --text-field-floor: 0px;
   --tracking-display: -.03em;
@@ -137,8 +162,8 @@
 }
 
 [data-arc-density="comfortable"] {
-  --text-xs: .75rem;
-  --text-sm: .875rem;
+  --text-xs: 14px;
+  --text-sm: 14px;
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;

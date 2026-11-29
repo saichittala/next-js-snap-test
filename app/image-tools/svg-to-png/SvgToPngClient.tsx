@@ -5,6 +5,7 @@ import { saveAs } from "file-saver";
 import { Layers, Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
+import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
 
 export default function SvgToPngClient() {
   const [file, setFile] = useState<File | null>(null);
@@ -13,6 +14,7 @@ export default function SvgToPngClient() {
   const [width, setWidth] = useState<number>(0);
   const [height, setHeight] = useState<number>(0);
   const [pngUrl, setPngUrl] = useState<string | null>(null);
+  const [pngBlob, setPngBlob] = useState<Blob | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -28,6 +30,7 @@ export default function SvgToPngClient() {
 
     setFile(selectedFile);
     setPngUrl(null);
+    setPngBlob(null);
 
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -84,11 +87,12 @@ export default function SvgToPngClient() {
       URL.revokeObjectURL(url);
 
       canvas.toBlob(
-        (pngBlob) => {
-          if (!pngBlob) return;
+        (outBlob) => {
+          if (!outBlob) return;
           if (pngUrl) URL.revokeObjectURL(pngUrl);
-          const out = URL.createObjectURL(pngBlob);
+          const out = URL.createObjectURL(outBlob);
           setPngUrl(out);
+          setPngBlob(outBlob);
           setIsProcessing(false);
         },
         "image/png"
@@ -104,6 +108,16 @@ export default function SvgToPngClient() {
     const baseName = file.name.replace(/\.[^.]+$/, "");
     saveAs(pngUrl, `${baseName}@${scale}x.png`);
   };
+
+  const renderedHandoffFiles =
+    pngBlob && file
+      ? [
+          {
+            blob: pngBlob,
+            name: `${file.name.replace(/\.[^.]+$/, "")}@${scale}x.png`,
+          },
+        ]
+      : [];
 
   return (
     <div className="tool-client-card">
@@ -159,6 +173,7 @@ export default function SvgToPngClient() {
                   setFile(null);
                   setSvgContent(null);
                   setPngUrl(null);
+                  setPngBlob(null);
                 }}
               >
                 <Trash2 size={14} className="notice-icon" /> Reset
@@ -213,6 +228,17 @@ export default function SvgToPngClient() {
                 )}
               </div>
             </div>
+
+            {renderedHandoffFiles.length > 0 && (
+              <NextActionsPanel
+                files={renderedHandoffFiles}
+                sourceTool="svgtopng"
+                sourceToolLabel="SVG to PNG Converter"
+                primaryActionKey="compress"
+                secondaryActionKeys={["resize", "webp", "removebg"]}
+                processedBytes={pngBlob?.size}
+              />
+            )}
           </div>
         </div>
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { saveAs } from "file-saver";
 import { Sparkles, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
@@ -10,6 +10,9 @@ import { ImageCompare } from "@/components/arc/image-compare/image-compare";
 import { Slider } from "@/components/arc/slider/slider";
 import { callAiApi } from "@/lib/ai-client";
 import { enhanceImageClient } from "@/lib/client-ai-engine";
+import { consumeWorkflowImages } from "@/lib/imageWorkflowBridge";
+import { WorkflowBanner } from "@/components/image-tools/WorkflowBanner";
+import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
 
 interface EnhancementMode {
   id: string;
@@ -20,7 +23,7 @@ interface EnhancementMode {
 }
 
 const MODES: EnhancementMode[] = [
-  { id: "full", name: "AI Enhancer", desc: "Full Remini-grade restoration", modeKey: "full", scale: 2 },
+  { id: "full", name: "AI Enhancer", desc: "Full studio-grade restoration", modeKey: "full", scale: 2 },
   { id: "face", name: "Face Restore", desc: "Eyes, lips & natural skin", modeKey: "face", scale: 1 },
   { id: "upscale_2x", name: "2× Upscale", desc: "Double resolution", modeKey: "upscale", scale: 2 },
   { id: "upscale_4x", name: "4× Upscale", desc: "Quadruple ultra-res", modeKey: "upscale", scale: 4 },
@@ -37,6 +40,11 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
   const [file, setFile] = useState<File | null>(null);
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [resultUrl, setResultUrl] = useState<string | null>(null);
+  const [resultBlob, setResultBlob] = useState<Blob | null>(null);
+  const [workflowImport, setWorkflowImport] = useState<{
+    sourceToolLabel: string;
+    count: number;
+  } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState("");
@@ -55,20 +63,7 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
     };
   }, [originalUrl, resultUrl]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      processSelectedFile(e.target.files[0]);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      processSelectedFile(e.dataTransfer.files[0]);
-    }
-  };
-
-  const processSelectedFile = (selectedFile: File) => {
+  const processSelectedFile = useCallback((selectedFile: File) => {
     if (!["image/jpeg", "image/png", "image/webp"].includes(selectedFile.type)) {
       setErrorMessage("Please upload a JPG, PNG, or WebP image.");
       return;
@@ -89,6 +84,31 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
     img.src = objUrl;
 
     runEnhance(selectedFile, selectedMode, strength / 100, faceFidelity / 100);
+  }, [faceFidelity, originalUrl, selectedMode, strength]);
+
+  useEffect(() => {
+    consumeWorkflowImages("enhance").then((res) => {
+      if (res && res.files.length > 0) {
+        setWorkflowImport({
+          sourceToolLabel: res.sourceToolLabel,
+          count: res.files.length,
+        });
+        processSelectedFile(res.files[0]);
+      }
+    });
+  }, [processSelectedFile]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      processSelectedFile(e.target.files[0]);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      processSelectedFile(e.dataTransfer.files[0]);
+    }
   };
 
   const runEnhance = async (
@@ -158,6 +178,10 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
       setProgress(100);
       setStatusMessage("Complete");
       setResultUrl(finalUrl);
+      fetch(finalUrl)
+        .then((r) => r.blob())
+        .then((b) => setResultBlob(b))
+        .catch(() => {});
       setNewDimensions({ w: resData.width, h: resData.height });
     } catch (err: unknown) {
       clearInterval(ticker);
@@ -173,6 +197,10 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
         setProgress(100);
         setStatusMessage("Complete");
         setResultUrl(clientRes.url);
+        fetch(clientRes.url)
+          .then((r) => r.blob())
+          .then((b) => setResultBlob(b))
+          .catch(() => {});
         setNewDimensions({ w: clientRes.width, h: clientRes.height });
       } catch {
         setErrorMessage("Could not process photo on this device.");
@@ -201,6 +229,15 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
+      {workflowImport && (
+        <WorkflowBanner
+          sourceToolLabel={workflowImport.sourceToolLabel}
+          itemCount={workflowImport.count}
+          currentToolActionLabel="Loaded for AI enhancement"
+          onDismiss={() => setWorkflowImport(null)}
+        />
+      )}
+
       {!originalUrl ? (
         <div
           className={`dropzone-container ${isProcessing ? "is-dragover" : ""}`}
@@ -410,6 +447,24 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
                 </Button>
               </div>
             </div>
+
+            {resultUrl && (
+              <NextActionsPanel
+                files={
+                  resultBlob
+                    ? [{ blob: resultBlob, name: `enhanced-${file?.name || "image"}.png` }]
+                    : file
+                    ? [file]
+                    : []
+                }
+                sourceTool="enhance"
+                sourceToolLabel="AI Photo Enhancer"
+                primaryActionKey="compress"
+                secondaryActionKeys={["webp", "resize", "removebg"]}
+                originalBytes={file?.size}
+                processedBytes={resultBlob?.size}
+              />
+            )}
           </div>
         </div>
       )}

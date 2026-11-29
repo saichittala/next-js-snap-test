@@ -9,6 +9,8 @@ import { Button } from "@/components/arc/button/button";
 import { Progress } from "@/components/arc/progress/progress";
 import { Checkbox } from "@/components/arc/checkbox/checkbox";
 import { Tooltip } from "@/components/arc/tooltip/tooltip";
+import { consumeWorkflowImages } from "@/lib/imageWorkflowBridge";
+import { WorkflowBanner } from "@/components/image-tools/WorkflowBanner";
 
 interface UploadedFile {
   id: string;
@@ -101,6 +103,10 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
   const [combinePdf, setCombinePdf] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [workflowImport, setWorkflowImport] = useState<{
+    sourceToolLabel: string;
+    count: number;
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const filesRef = useRef<UploadedFile[]>([]);
@@ -119,6 +125,18 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
     setFiles((prev) => [...prev, ...uploadedList]);
     setIsProcessed(false);
   }, []);
+
+  useEffect(() => {
+    consumeWorkflowImages("pdf").then((res) => {
+      if (res && res.files.length > 0) {
+        setWorkflowImport({
+          sourceToolLabel: res.sourceToolLabel,
+          count: res.files.length,
+        });
+        addFiles(res.files);
+      }
+    });
+  }, [addFiles]);
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -240,6 +258,15 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
+      {workflowImport && (
+        <WorkflowBanner
+          sourceToolLabel={workflowImport.sourceToolLabel}
+          itemCount={workflowImport.count}
+          currentToolActionLabel="Loaded for PDF assembly"
+          onDismiss={() => setWorkflowImport(null)}
+        />
+      )}
+
       {files.length === 0 ? (
         <div
           className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}

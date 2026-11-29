@@ -581,7 +581,7 @@ export default function PdfEditorClient() {
         color: rgb(0.15, 0.15, 0.2),
       });
 
-      p1.drawText("1. BiRefNet Neural Matting Pipeline - $1,250.00", {
+      p1.drawText("1. Precision Alpha Matting Pipeline - $1,250.00", {
         x: 60,
         y: 560,
         size: 11,
@@ -589,7 +589,7 @@ export default function PdfEditorClient() {
         color: rgb(0.2, 0.2, 0.2),
       });
 
-      p1.drawText("2. Real-ESRGAN CoreML 4K Super-Resolution - $1,750.00", {
+      p1.drawText("2. Ultra-HD 4K Super-Resolution Engine - $1,750.00", {
         x: 60,
         y: 535,
         size: 11,

@@ -39,7 +39,7 @@ const STUDIO_TABS: StudioToolTab[] = [
   {
     key: "enhance",
     label: "AI Photo Enhancer",
-    tagline: "Remini-Grade 4K & Face Restoration",
+    tagline: "Ultra-Clear 4K & Face Restoration",
     desc: "Restore facial details, skin micro-texture, and upscale photos up to 4K.",
     icon: Sparkles,
     badge: { text: "AI Studio", tone: "info" },
@@ -47,10 +47,10 @@ const STUDIO_TABS: StudioToolTab[] = [
   {
     key: "removebg",
     label: "Remove Background",
-    tagline: "BiRefNet Neural Alpha Matting",
+    tagline: "Precision Alpha Matting",
     desc: "Hair-level precision background removal with transparent PNG export.",
     icon: Eraser,
-    badge: { text: "BiRefNet", tone: "success" },
+    badge: { text: "AI Powered", tone: "success" },
   },
   {
     key: "compress",
@@ -114,9 +114,20 @@ export default function StudioWorkspace() {
       }
     };
 
+    const handleStudioHandoff = (e: Event) => {
+      const customEvent = e as CustomEvent<{ targetTab: StudioTabKey }>;
+      if (customEvent.detail && customEvent.detail.targetTab) {
+        handleTabSelect(customEvent.detail.targetTab);
+      }
+    };
+
     handleHash();
     window.addEventListener("hashchange", handleHash);
-    return () => window.removeEventListener("hashchange", handleHash);
+    window.addEventListener("snapimg:studio-handoff", handleStudioHandoff);
+    return () => {
+      window.removeEventListener("hashchange", handleHash);
+      window.removeEventListener("snapimg:studio-handoff", handleStudioHandoff);
+    };
   }, []);
 
   const handleTabSelect = (tabKey: StudioTabKey) => {

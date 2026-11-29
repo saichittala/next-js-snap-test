@@ -5,14 +5,14 @@ import ToolSeoContent from "@/app/components/ToolSeoContent";
 export const metadata: Metadata = {
   title: "AI Background Remover — Free Transparent PNG Cutout Maker | SnapIMG",
   description:
-    "Remove image backgrounds automatically with BiRefNet neural AI. Get hair-level precision transparent PNGs or solid color backdrops instantly. Fast, free, and works on all devices.",
+    "Remove image backgrounds automatically with precision AI. Get hair-level precision transparent PNGs or solid color backdrops instantly. Fast, free, and works on all devices.",
   alternates: {
     canonical: "https://snapimg.site/removebg",
   },
   keywords: [
     "remove background",
     "background remover",
-    "BiRefNet",
+    "AI cutout",
     "transparent PNG",
     "cutout image",
     "free background remover",
@@ -21,8 +21,8 @@ export const metadata: Metadata = {
     "remove bg online"
   ],
   openGraph: {
-    title: "AI Background Remover — BiRefNet Powered | SnapIMG",
-    description: "Remove background from photos with state-of-the-art BiRefNet AI. 100% free and private.",
+    title: "AI Background Remover — Precision Cutout | SnapIMG",
+    description: "Remove background from photos with high-precision AI. 100% free and private.",
     url: "https://snapimg.site/removebg",
     siteName: "SnapIMG",
     type: "website",
@@ -46,7 +46,7 @@ const structuredData = {
 const FAQ_ITEMS = [
   {
     q: "How does the AI Background Remover separate complex subjects?",
-    a: "SnapImg utilizes state-of-the-art bilateral reference neural networks (BiRefNet). It evaluates high-frequency boundaries to cleanly distinguish delicate foreground elements like flyaway hair strands, fur, lace, and semi-transparent glass.",
+    a: "SnapImg utilizes advanced vision AI technology. It evaluates high-frequency boundaries to cleanly distinguish delicate foreground elements like flyaway hair strands, fur, lace, and semi-transparent glass.",
   },
   {
     q: "Can I replace the background with a solid color instead of transparent?",
@@ -100,13 +100,13 @@ export default function RemoveBgPage() {
           },
         ]}
         features={[
-          "BiRefNet neural alpha-matting capturing fine flyaway hair, fur, and intricate edges",
+          "High-precision neural alpha-matting capturing fine flyaway hair, fur, and intricate edges",
           "One-click background color selector (transparent, clean white, dark, custom)",
           "Universal fallback engine guaranteeing instant results across mobile and desktop devices",
           "Zero watermarks, zero subscription fees, and no mandatory account signups",
         ]}
         specifications={[
-          { label: "Neural Model", value: "BiRefNet High-Resolution Bilateral Alpha Matting" },
+          { label: "Cutout Engine", value: "High-Resolution Bilateral Alpha Matting" },
           { label: "Alpha Precision", value: "Sub-pixel 8-bit feathering" },
           { label: "Average Speed", value: "1.2s - 3.8s per image" },
           { label: "Device Compatibility", value: "iPhone, Android, Mac, Windows, Linux" },
@@ -141,7 +141,7 @@ export default function RemoveBgPage() {
           },
           {
             title: "Transparent cutout shows white borders",
-            solution: "SnapImg's BiRefNet model applies anti-aliasing feathering to naturally blend foreground edges onto any background color.",
+            solution: "SnapImg applies anti-aliasing edge feathering to naturally blend foreground edges onto any background color.",
           },
         ]}
         faqItems={FAQ_ITEMS}

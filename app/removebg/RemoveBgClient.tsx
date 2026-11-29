@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { saveAs } from "file-saver";
 import { Eraser, AlertCircle, RefreshCw, Sparkles } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
@@ -8,6 +8,9 @@ import { Progress } from "@/components/arc/progress/progress";
 import { ImageCompare } from "@/components/arc/image-compare/image-compare";
 import { callAiApi } from "@/lib/ai-client";
 import { removeBackgroundClient } from "@/lib/client-ai-engine";
+import { consumeWorkflowImages } from "@/lib/imageWorkflowBridge";
+import { WorkflowBanner } from "@/components/image-tools/WorkflowBanner";
+import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
 
 interface RemoveBgClientProps {
   embedded?: boolean;
@@ -17,6 +20,11 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
   const [file, setFile] = useState<File | null>(null);
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [resultUrl, setResultUrl] = useState<string | null>(null);
+  const [resultBlob, setResultBlob] = useState<Blob | null>(null);
+  const [workflowImport, setWorkflowImport] = useState<{
+    sourceToolLabel: string;
+    count: number;
+  } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState("");
@@ -33,41 +41,7 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
     };
   }, [originalUrl, resultUrl]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      processSelectedFile(e.target.files[0]);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      processSelectedFile(e.dataTransfer.files[0]);
-    }
-  };
-
-  const processSelectedFile = (selectedFile: File) => {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(selectedFile.type)) {
-      setErrorMessage("Please upload a JPG, PNG, or WebP image.");
-      return;
-    }
-    setFile(selectedFile);
-    setErrorMessage(null);
-    if (originalUrl) URL.revokeObjectURL(originalUrl);
-    const objUrl = URL.createObjectURL(selectedFile);
-    setOriginalUrl(objUrl);
-    setResultUrl(null);
-
-    const img = new window.Image();
-    img.onload = () => {
-      setDimensions({ w: img.width, h: img.height });
-    };
-    img.src = objUrl;
-
-    runBackgroundRemoval(selectedFile, bgColor);
-  };
-
-  const runBackgroundRemoval = async (targetFile: File, chosenBg: string) => {
+  const runBackgroundRemoval = useCallback(async (targetFile: File, chosenBg: string) => {
     setIsProcessing(true);
     setErrorMessage(null);
     setProgress(20);
@@ -122,6 +96,10 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
       setProgress(100);
       setStatusMessage("Complete");
       setResultUrl(finalUrl);
+      fetch(finalUrl)
+        .then((r) => r.blob())
+        .then((b) => setResultBlob(b))
+        .catch(() => {});
     } catch (err: unknown) {
       clearInterval(ticker);
       console.warn("AI background removal error, using client fallback:", err);
@@ -130,11 +108,61 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
         setProgress(100);
         setStatusMessage("Complete");
         setResultUrl(clientRes.url);
+        fetch(clientRes.url)
+          .then((r) => r.blob())
+          .then((b) => setResultBlob(b))
+          .catch(() => {});
       } catch {
         setErrorMessage("Could not process background on this device.");
       }
     } finally {
       setIsProcessing(false);
+    }
+  }, [refineEdges]);
+
+  const processSelectedFile = useCallback((selectedFile: File) => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(selectedFile.type)) {
+      setErrorMessage("Please upload a JPG, PNG, or WebP image.");
+      return;
+    }
+    setFile(selectedFile);
+    setErrorMessage(null);
+    if (originalUrl) URL.revokeObjectURL(originalUrl);
+    const objUrl = URL.createObjectURL(selectedFile);
+    setOriginalUrl(objUrl);
+    setResultUrl(null);
+
+    const img = new window.Image();
+    img.onload = () => {
+      setDimensions({ w: img.width, h: img.height });
+    };
+    img.src = objUrl;
+
+    runBackgroundRemoval(selectedFile, bgColor);
+  }, [bgColor, originalUrl, runBackgroundRemoval]);
+
+  useEffect(() => {
+    consumeWorkflowImages("removebg").then((res) => {
+      if (res && res.files.length > 0) {
+        setWorkflowImport({
+          sourceToolLabel: res.sourceToolLabel,
+          count: res.files.length,
+        });
+        processSelectedFile(res.files[0]);
+      }
+    });
+  }, [processSelectedFile]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      processSelectedFile(e.target.files[0]);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      processSelectedFile(e.dataTransfer.files[0]);
     }
   };
 
@@ -157,6 +185,15 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
 
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
+      {workflowImport && (
+        <WorkflowBanner
+          sourceToolLabel={workflowImport.sourceToolLabel}
+          itemCount={workflowImport.count}
+          currentToolActionLabel="Loaded for background removal"
+          onDismiss={() => setWorkflowImport(null)}
+        />
+      )}
+
       {!originalUrl ? (
         <div
           className={`dropzone-container ${isProcessing ? "is-dragover" : ""}`}
@@ -332,6 +369,24 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                 </Button>
               </div>
             </div>
+
+            {resultUrl && (
+              <NextActionsPanel
+                files={
+                  resultBlob
+                    ? [{ blob: resultBlob, name: `nobg-${file?.name || "cutout"}.png` }]
+                    : file
+                    ? [file]
+                    : []
+                }
+                sourceTool="removebg"
+                sourceToolLabel="Background Remover"
+                primaryActionKey="compress"
+                secondaryActionKeys={["resize", "webp", "enhance"]}
+                originalBytes={file?.size}
+                processedBytes={resultBlob?.size}
+              />
+            )}
           </div>
         </div>
       )}

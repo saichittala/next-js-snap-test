@@ -4,12 +4,20 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import UPNG from "upng-js";
-import { Trash2, UploadCloud } from "lucide-react";
+import { Trash2, UploadCloud, CheckCircle2, TrendingDown } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Progress } from "@/components/arc/progress/progress";
 import { Slider } from "@/components/arc/slider/slider";
 import { Checkbox } from "@/components/arc/checkbox/checkbox";
 import { Tooltip } from "@/components/arc/tooltip/tooltip";
+import {
+  consumeWorkflowImages,
+  formatFileSize,
+  calculateSavings,
+} from "@/lib/imageWorkflowBridge";
+import { WorkflowBanner } from "@/components/image-tools/WorkflowBanner";
+import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
+import { PreviewCardAction } from "@/components/image-tools/PreviewCardAction";
 
 interface UploadedFile {
   id: string;
@@ -25,7 +33,6 @@ interface ProcessedFile {
 
 const SUPPORTED_TYPES = ["image/png", "image/webp", "image/gif", "image/jpeg"];
 
-
 interface CompressImagesClientProps {
   embedded?: boolean;
 }
@@ -39,8 +46,15 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isProcessed, setIsProcessed] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [hasDownloaded, setHasDownloaded] = useState<boolean>(false);
 
+  // Workflow bridge import tracking
+  const [workflowImport, setWorkflowImport] = useState<{
+    sourceToolLabel: string;
+    count: number;
+  } | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const filesRef = useRef<UploadedFile[]>([]);
   filesRef.current = files;
 
@@ -56,7 +70,21 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
 
     setFiles((prev) => [...prev, ...uploadedList]);
     setIsProcessed(false);
+    setHasDownloaded(false);
   }, []);
+
+  // Check for incoming workflow files on mount
+  useEffect(() => {
+    consumeWorkflowImages("compress").then((res) => {
+      if (res && res.files.length > 0) {
+        setWorkflowImport({
+          sourceToolLabel: res.sourceToolLabel,
+          count: res.files.length,
+        });
+        addFiles(res.files);
+      }
+    });
+  }, [addFiles]);
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -76,6 +104,7 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
     setProcessedFiles([]);
     setIsProcessed(false);
     setProgress(0);
+    setHasDownloaded(false);
   }, []);
 
   const resetState = useCallback(() => {
@@ -84,6 +113,7 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
     setProcessedFiles([]);
     setProgress(0);
     setIsProcessed(false);
+    setHasDownloaded(false);
   }, []);
 
   useEffect(() => {
@@ -91,7 +121,6 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
       filesRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     };
   }, []);
-
 
   const compressSingleImage = useCallback(
     (file: File, qual: number, lossless: boolean): Promise<ProcessedFile> => {
@@ -233,8 +262,14 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
       saveAs(content, "compressed-images.zip");
     }
 
-    resetState();
-  }, [processedFiles, resetState]);
+    setHasDownloaded(true);
+    // Keep images active so user can seamlessly take next actions!
+  }, [processedFiles]);
+
+  const handleDownloadSingle = (file: ProcessedFile) => {
+    saveAs(file.blob, `compressed_${file.name}`);
+    setHasDownloaded(true);
+  };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -253,8 +288,27 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
     }
   };
 
+  const totalOriginalBytes = files.reduce((acc, curr) => acc + curr.file.size, 0);
+  const totalCompressedBytes = processedFiles.reduce((acc, curr) => acc + curr.size, 0);
+  const totalSavings = calculateSavings(totalOriginalBytes, totalCompressedBytes);
+
+  // Files formatted for workflow bridge handoff
+  const compressedHandoffFiles = processedFiles.map((p) => ({
+    blob: p.blob,
+    name: p.name,
+  }));
+
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
+      {workflowImport && (
+        <WorkflowBanner
+          sourceToolLabel={workflowImport.sourceToolLabel}
+          itemCount={workflowImport.count}
+          currentToolActionLabel="Compressed image"
+          onDismiss={() => setWorkflowImport(null)}
+        />
+      )}
+
       {files.length === 0 ? (
         <div
           className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
@@ -282,15 +336,17 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
           <div className="dropzone-icon-box">
             <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h3 className="dropzone-heading">Drag & drop images here</h3>
-          <p className="dropzone-hint">or click to browse from your device</p>
+          <h3 className="dropzone-heading">Drag & drop images to compress</h3>
+          <p className="dropzone-hint">
+            Lossless and quantizing compression for PNG, WebP, JPEG, and GIF
+          </p>
         </div>
       ) : (
         <div className="tool-layout-grid">
           <div className="tool-main-panel">
             <div className="preview-panel">
               <div className="preview-panel-header">
-                <h3>Uploaded Images ({files.length})</h3>
+                <h3>{isProcessing ? "Compressing Images…" : `Images (${files.length})`}</h3>
                 <Button
                   variant="secondary"
                   size="sm"
@@ -308,27 +364,56 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
                   hidden
                 />
               </div>
+
               <div className="preview-grid">
-                {files.map((item, index) => (
-                  <div key={item.id} className="preview-card">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.previewUrl}
-                      alt={item.file.name}
-                      className="preview-thumb"
-                    />
-                    <Tooltip content="Remove file">
-                      <button
-                        type="button"
-                        className="preview-delete-btn"
-                        onClick={() => deleteFile(index)}
-                        aria-label={`Remove ${item.file.name}`}
-                      >
-                        <Trash2 width={14} height={14} />
-                      </button>
-                    </Tooltip>
-                  </div>
-                ))}
+                {files.map((item, index) => {
+                  const processed = processedFiles[index];
+                  const cardSavings =
+                    processed && item.file.size > 0
+                      ? calculateSavings(item.file.size, processed.size)
+                      : null;
+
+                  return (
+                    <div key={item.id} className="preview-card">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.previewUrl} alt={item.file.name} className="preview-thumb" />
+
+                      {cardSavings && cardSavings.isSmaller && (
+                        <div className="preview-card-savings-pill">
+                          -{cardSavings.percent}%
+                        </div>
+                      )}
+
+                      <Tooltip content="Remove file">
+                        <button
+                          type="button"
+                          className="preview-delete-btn"
+                          onClick={() => deleteFile(index)}
+                          aria-label={`Remove ${item.file.name}`}
+                        >
+                          <Trash2 width={14} height={14} />
+                        </button>
+                      </Tooltip>
+
+                      {processed && (
+                        <PreviewCardAction
+                          file={{
+                            blob: processed.blob,
+                            name: `compressed_${processed.name}`,
+                          }}
+                          sourceTool="compress"
+                          sourceToolLabel="Image Compressor"
+                          onDownload={() => handleDownloadSingle(processed)}
+                          primaryAction={{
+                            key: "webp",
+                            label: "WebP",
+                            icon: "webp",
+                          }}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -341,7 +426,28 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
               </div>
             )}
 
+            {/* Total Compression Savings Card */}
+            {isProcessed && totalSavings && totalSavings.isSmaller && (
+              <div className="sidebar-card">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                    Total Savings
+                  </span>
+                  <span className="text-xs font-bold text-success flex items-center gap-1">
+                    <TrendingDown size={14} /> -{totalSavings.percent}%
+                  </span>
+                </div>
+                <div className="text-2xl font-extrabold text-text-primary">
+                  {formatFileSize(totalSavings.diffBytes)} Saved
+                </div>
+                <div className="text-xs text-text-secondary">
+                  {formatFileSize(totalOriginalBytes)} → {formatFileSize(totalCompressedBytes)}
+                </div>
+              </div>
+            )}
+
             <div className="sidebar-card">
+              <h3 className="sidebar-card-title">Download</h3>
               <div className="sidebar-actions-group">
                 {!isProcessed ? (
                   <Button
@@ -361,8 +467,16 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
                       size="lg"
                       onClick={downloadProcessedFiles}
                       type="button"
+                      className="w-full"
                     >
-                      Download All
+                      {hasDownloaded ? (
+                        <>
+                          <CheckCircle2 size={16} />
+                          <span>Download Again ({processedFiles.length})</span>
+                        </>
+                      ) : (
+                        `Download All Compressed (${processedFiles.length})`
+                      )}
                     </Button>
                     <Button
                       variant="secondary"
@@ -370,12 +484,25 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
                       onClick={resetState}
                       type="button"
                     >
-                      Reset
+                      Reset / Clear
                     </Button>
                   </>
                 )}
               </div>
             </div>
+
+            {/* Next Actions Connected Workflow Panel */}
+            {isProcessed && processedFiles.length > 0 && (
+              <NextActionsPanel
+                files={compressedHandoffFiles}
+                sourceTool="compress"
+                sourceToolLabel="Image Compressor"
+                primaryActionKey="webp"
+                secondaryActionKeys={["resize", "jpg", "png", "pdf", "removebg"]}
+                originalBytes={totalOriginalBytes}
+                processedBytes={totalCompressedBytes}
+              />
+            )}
 
             <div className="sidebar-card">
               <h3 className="sidebar-card-title">Compression Settings</h3>
@@ -383,7 +510,10 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
                 label="Lossless Compression"
                 description="Keep exact pixels with zero visible compression artifacts."
                 checked={isLossless}
-                onCheckedChange={(checked) => setIsLossless(checked === true)}
+                onCheckedChange={(checked) => {
+                  setIsLossless(checked === true);
+                  setIsProcessed(false);
+                }}
               />
 
               {!isLossless && (
@@ -391,12 +521,28 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
                   <Slider
                     label="Quality Target"
                     value={quality}
-                    onValueChange={(val) => setQuality(typeof val === "number" ? val : val[0])}
+                    onValueChange={(val) => {
+                      setQuality(typeof val === "number" ? val : val[0]);
+                      setIsProcessed(false);
+                    }}
                     min={10}
                     max={100}
                     step={1}
                   />
                 </div>
+              )}
+
+              {isProcessed && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={processImages}
+                  disabled={isProcessing}
+                  loading={isProcessing}
+                  type="button"
+                >
+                  Re-compress with New Settings
+                </Button>
               )}
             </div>
           </div>

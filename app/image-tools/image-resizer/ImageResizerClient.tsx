@@ -1,10 +1,16 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { saveAs } from "file-saver";
 import { Crop, Download, Trash2, Lock, Unlock } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
+import {
+  consumeWorkflowImages,
+  formatFileSize,
+} from "@/lib/imageWorkflowBridge";
+import { WorkflowBanner } from "@/components/image-tools/WorkflowBanner";
+import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
 
 export default function ImageResizerClient() {
   const [file, setFile] = useState<File | null>(null);
@@ -17,6 +23,14 @@ export default function ImageResizerClient() {
   const [format, setFormat] = useState<"png" | "jpeg" | "webp">("png");
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [resizedUrl, setResizedUrl] = useState<string | null>(null);
+  const [resizedBlob, setResizedBlob] = useState<Blob | null>(null);
+
+  // Workflow bridge import tracking
+  const [workflowImport, setWorkflowImport] = useState<{
+    sourceToolLabel: string;
+    count: number;
+  } | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -26,13 +40,14 @@ export default function ImageResizerClient() {
     };
   }, [previewUrl, resizedUrl]);
 
-  const handleFileSelect = (selectedFile: File) => {
+  const handleFileSelect = useCallback((selectedFile: File) => {
     if (!selectedFile.type.startsWith("image/")) return;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     if (resizedUrl) URL.revokeObjectURL(resizedUrl);
 
     setFile(selectedFile);
     setResizedUrl(null);
+    setResizedBlob(null);
     const objUrl = URL.createObjectURL(selectedFile);
     setPreviewUrl(objUrl);
 
@@ -44,7 +59,20 @@ export default function ImageResizerClient() {
       setTargetH(img.height);
     };
     img.src = objUrl;
-  };
+  }, [previewUrl, resizedUrl]);
+
+  // Check for incoming workflow files on mount
+  useEffect(() => {
+    consumeWorkflowImages("resize").then((res) => {
+      if (res && res.files.length > 0) {
+        setWorkflowImport({
+          sourceToolLabel: res.sourceToolLabel,
+          count: res.files.length,
+        });
+        handleFileSelect(res.files[0]);
+      }
+    });
+  }, [handleFileSelect]);
 
   const handleWidthChange = (val: number) => {
     setTargetW(val);
@@ -96,6 +124,7 @@ export default function ImageResizerClient() {
           if (resizedUrl) URL.revokeObjectURL(resizedUrl);
           const outUrl = URL.createObjectURL(blob);
           setResizedUrl(outUrl);
+          setResizedBlob(blob);
           setIsProcessing(false);
         },
         mimeType,
@@ -114,8 +143,29 @@ export default function ImageResizerClient() {
     saveAs(resizedUrl, `${baseName}-${targetW}x${targetH}.${ext}`);
   };
 
+  const resizedHandoffFiles =
+    resizedBlob && file
+      ? [
+          {
+            blob: resizedBlob,
+            name: `${file.name.replace(/\.[^.]+$/, "")}-${targetW}x${targetH}.${
+              format === "jpeg" ? "jpg" : format
+            }`,
+          },
+        ]
+      : [];
+
   return (
     <div className="tool-client-card">
+      {workflowImport && (
+        <WorkflowBanner
+          sourceToolLabel={workflowImport.sourceToolLabel}
+          itemCount={workflowImport.count}
+          currentToolActionLabel="Loaded for resizing"
+          onDismiss={() => setWorkflowImport(null)}
+        />
+      )}
+
       {!previewUrl ? (
         <div
           className="dropzone-container"
@@ -155,7 +205,7 @@ export default function ImageResizerClient() {
             <div className="flex-row-between">
               <div className="flex-align-gap-sm">
                 <Badge tone="neutral" size="sm" pill>
-                  Original: {origW} × {origH}px
+                  Original: {origW} × {origH}px {file ? `(${formatFileSize(file.size)})` : ""}
                 </Badge>
                 <span className="text-secondary">→</span>
                 <Badge tone="info" size="sm" pill>
@@ -169,6 +219,7 @@ export default function ImageResizerClient() {
                   setFile(null);
                   setPreviewUrl(null);
                   setResizedUrl(null);
+                  setResizedBlob(null);
                 }}
               >
                 <Trash2 size={14} className="notice-icon" /> Reset
@@ -286,6 +337,19 @@ export default function ImageResizerClient() {
                 )}
               </div>
             </div>
+
+            {/* Next Actions Connected Workflow Panel */}
+            {resizedHandoffFiles.length > 0 && (
+              <NextActionsPanel
+                files={resizedHandoffFiles}
+                sourceTool="resize"
+                sourceToolLabel="Image Resizer"
+                primaryActionKey="compress"
+                secondaryActionKeys={["webp", "jpg", "png", "removebg"]}
+                originalBytes={file?.size}
+                processedBytes={resizedBlob?.size}
+              />
+            )}
           </div>
         </div>
       )}

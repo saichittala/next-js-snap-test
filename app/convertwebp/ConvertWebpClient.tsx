@@ -3,10 +3,14 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
-import { Trash2, UploadCloud } from "lucide-react";
+import { Trash2, UploadCloud, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Progress } from "@/components/arc/progress/progress";
 import { Tooltip } from "@/components/arc/tooltip/tooltip";
+import { consumeWorkflowImages } from "@/lib/imageWorkflowBridge";
+import { WorkflowBanner } from "@/components/image-tools/WorkflowBanner";
+import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
+import { PreviewCardAction } from "@/components/image-tools/PreviewCardAction";
 
 interface UploadedFile {
   id: string;
@@ -17,10 +21,11 @@ interface UploadedFile {
 interface ProcessedFile {
   blob: Blob;
   name: string;
+  originalSize: number;
+  processedSize: number;
 }
 
 const SUPPORTED_TYPES = ["image/png", "image/webp", "image/gif", "image/jpeg"];
-
 
 function getOutputName(name: string): string {
   return name.replace(/\.[^/.]+$/, "") + "_converted.webp";
@@ -37,8 +42,15 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isProcessed, setIsProcessed] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [hasDownloaded, setHasDownloaded] = useState<boolean>(false);
 
+  // Workflow bridge import tracking
+  const [workflowImport, setWorkflowImport] = useState<{
+    sourceToolLabel: string;
+    count: number;
+  } | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const filesRef = useRef<UploadedFile[]>([]);
   filesRef.current = files;
 
@@ -54,7 +66,21 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
 
     setFiles((prev) => [...prev, ...uploadedList]);
     setIsProcessed(false);
+    setHasDownloaded(false);
   }, []);
+
+  // Check for incoming workflow files on mount
+  useEffect(() => {
+    consumeWorkflowImages("webp").then((res) => {
+      if (res && res.files.length > 0) {
+        setWorkflowImport({
+          sourceToolLabel: res.sourceToolLabel,
+          count: res.files.length,
+        });
+        addFiles(res.files);
+      }
+    });
+  }, [addFiles]);
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -74,6 +100,7 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
     setProcessedFiles([]);
     setIsProcessed(false);
     setProgress(0);
+    setHasDownloaded(false);
   }, []);
 
   const resetState = useCallback(() => {
@@ -82,6 +109,7 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
     setProcessedFiles([]);
     setProgress(0);
     setIsProcessed(false);
+    setHasDownloaded(false);
   }, []);
 
   useEffect(() => {
@@ -89,7 +117,6 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
       filesRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     };
   }, []);
-
 
   const convertImage = (file: File): Promise<Blob> => {
     return new Promise((resolve, reject) => {
@@ -143,10 +170,20 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
       const current = files[i].file;
       try {
         if (current.type === "image/webp") {
-          results.push({ blob: current, name: current.name });
+          results.push({
+            blob: current,
+            name: current.name,
+            originalSize: current.size,
+            processedSize: current.size,
+          });
         } else {
           const blob = await convertImage(current);
-          results.push({ blob, name: current.name });
+          results.push({
+            blob,
+            name: current.name,
+            originalSize: current.size,
+            processedSize: blob.size,
+          });
         }
       } catch (err) {
         console.error("Error processing file", current.name, err);
@@ -159,7 +196,7 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
     setIsProcessed(results.length > 0);
   }, [files]);
 
-  // Auto-process files immediately upon upload to eliminate manual steps
+  // Auto-process files immediately upon upload
   useEffect(() => {
     if (files.length > 0 && !isProcessed && !isProcessing) {
       processImages();
@@ -180,8 +217,13 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
       saveAs(content, "snapimg-converted-images.zip");
     }
 
-    resetState();
-  }, [processedFiles, resetState]);
+    setHasDownloaded(true);
+  }, [processedFiles]);
+
+  const handleDownloadSingle = (file: ProcessedFile) => {
+    saveAs(file.blob, getOutputName(file.name));
+    setHasDownloaded(true);
+  };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -200,8 +242,26 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
     }
   };
 
+  const totalOriginalBytes = files.reduce((acc, curr) => acc + curr.file.size, 0);
+  const totalProcessedBytes = processedFiles.reduce((acc, curr) => acc + curr.processedSize, 0);
+
+  // Files formatted for workflow bridge handoff
+  const convertedHandoffFiles = processedFiles.map((p) => ({
+    blob: p.blob,
+    name: getOutputName(p.name),
+  }));
+
   return (
     <div className={embedded ? "tool-embedded-wrapper" : "tool-workspace"}>
+      {workflowImport && (
+        <WorkflowBanner
+          sourceToolLabel={workflowImport.sourceToolLabel}
+          itemCount={workflowImport.count}
+          currentToolActionLabel="Converted to WebP"
+          onDismiss={() => setWorkflowImport(null)}
+        />
+      )}
+
       {files.length === 0 ? (
         <div
           className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
@@ -229,15 +289,17 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
           <div className="dropzone-icon-box">
             <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h3 className="dropzone-heading">Drag & drop images here</h3>
-          <p className="dropzone-hint">or click to browse from your device</p>
+          <h3 className="dropzone-heading">Drag & drop images to convert to WebP</h3>
+          <p className="dropzone-hint">
+            Next-generation Google WebP format for fast web rendering and high compression
+          </p>
         </div>
       ) : (
         <div className="tool-layout-grid">
           <div className="tool-main-panel">
             <div className="preview-panel">
               <div className="preview-panel-header">
-                <h3>Uploaded Images ({files.length})</h3>
+                <h3>{isProcessing ? "Converting to WebP…" : `Images (${files.length})`}</h3>
                 <Button
                   variant="secondary"
                   size="sm"
@@ -255,27 +317,45 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
                   hidden
                 />
               </div>
+
               <div className="preview-grid">
-                {files.map((item, index) => (
-                  <div key={item.id} className="preview-card">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.previewUrl}
-                      alt={item.file.name}
-                      className="preview-thumb"
-                    />
-                    <Tooltip content="Remove file">
-                      <button
-                        type="button"
-                        className="preview-delete-btn"
-                        onClick={() => deleteFile(index)}
-                        aria-label={`Remove ${item.file.name}`}
-                      >
-                        <Trash2 width={14} height={14} />
-                      </button>
-                    </Tooltip>
-                  </div>
-                ))}
+                {files.map((item, index) => {
+                  const processed = processedFiles[index];
+                  return (
+                    <div key={item.id} className="preview-card">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.previewUrl} alt={item.file.name} className="preview-thumb" />
+
+                      <Tooltip content="Remove file">
+                        <button
+                          type="button"
+                          className="preview-delete-btn"
+                          onClick={() => deleteFile(index)}
+                          aria-label={`Remove ${item.file.name}`}
+                        >
+                          <Trash2 width={14} height={14} />
+                        </button>
+                      </Tooltip>
+
+                      {processed && (
+                        <PreviewCardAction
+                          file={{
+                            blob: processed.blob,
+                            name: getOutputName(processed.name),
+                          }}
+                          sourceTool="convertwebp"
+                          sourceToolLabel="Convert to WebP"
+                          onDownload={() => handleDownloadSingle(processed)}
+                          primaryAction={{
+                            key: "compress",
+                            label: "Compress",
+                            icon: "compress",
+                          }}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -289,6 +369,7 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
             )}
 
             <div className="sidebar-card">
+              <h3 className="sidebar-card-title">Download Converted WebP</h3>
               <div className="sidebar-actions-group">
                 {!isProcessed ? (
                   <Button
@@ -308,8 +389,16 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
                       size="lg"
                       onClick={downloadProcessedFiles}
                       type="button"
+                      className="w-full"
                     >
-                      Download WebP
+                      {hasDownloaded ? (
+                        <>
+                          <CheckCircle2 size={16} />
+                          <span>Download Again ({processedFiles.length})</span>
+                        </>
+                      ) : (
+                        `Download All WebP (${processedFiles.length})`
+                      )}
                     </Button>
                     <Button
                       variant="secondary"
@@ -317,12 +406,24 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
                       onClick={resetState}
                       type="button"
                     >
-                      Reset
+                      Reset / Clear
                     </Button>
                   </>
                 )}
               </div>
             </div>
+
+            {isProcessed && processedFiles.length > 0 && (
+              <NextActionsPanel
+                files={convertedHandoffFiles}
+                sourceTool="convertwebp"
+                sourceToolLabel="Convert to WebP"
+                primaryActionKey="compress"
+                secondaryActionKeys={["resize", "png", "jpg", "pdf", "enhance"]}
+                originalBytes={totalOriginalBytes}
+                processedBytes={totalProcessedBytes}
+              />
+            )}
           </div>
         </div>
       )}

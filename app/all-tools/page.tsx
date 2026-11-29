@@ -45,14 +45,14 @@ interface ToolCard {
 const AI_TOOLS: ToolCard[] = [
   {
     title: "AI Photo Enhancer",
-    desc: "Remini-grade facial restoration, texture sharpening, and 2×/4× neural super-resolution.",
+    desc: "Studio-grade facial restoration, texture sharpening, and 2×/4× super-resolution upscaling.",
     href: "/enhance",
     badge: "AI Powered",
     icon: <Sparkles size={20} className="tool-icon-svg" />,
   },
   {
     title: "Background Remover",
-    desc: "BiRefNet bilateral reference network with hair-level alpha matting and instant transparent PNG export.",
+    desc: "High-precision hair-level alpha matting with instant transparent PNG export.",
     href: "/removebg",
     badge: "AI Powered",
     icon: <Eraser size={20} className="tool-icon-svg" />,

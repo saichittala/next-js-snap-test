@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState, useRef, ChangeEvent } from "react";
-import { Upload, Download, AlertCircle, RefreshCw, Layers } from "lucide-react";
+import { Upload, Download, AlertCircle, RefreshCw, Layers, FileArchive } from "lucide-react";
 import JSZip from "jszip";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
+import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
+import { executeWorkflowHandoff } from "@/lib/imageWorkflowBridge";
 
 interface PdfToImageClientProps {
   defaultFormat: "jpg" | "png";
@@ -24,6 +26,7 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
   const [isRendering, setIsRendering] = useState<boolean>(false);
   const [progressText, setProgressText] = useState<string>("");
   const [pagePreviews, setPagePreviews] = useState<PagePreview[]>([]);
+  const [renderedBlobs, setRenderedBlobs] = useState<Array<{ blob: Blob; name: string }>>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -59,7 +62,9 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
 
       // Render previews for each page
       const previews: PagePreview[] = [];
+      const blobs: Array<{ blob: Blob; name: string }> = [];
       const mime = format === "jpg" ? "image/jpeg" : "image/png";
+      const baseName = f.name.replace(/\.pdf$/i, "");
 
       for (let i = 1; i <= pdf.numPages; i++) {
         setProgressText(`Rendering page ${i} of ${pdf.numPages}...`);
@@ -81,10 +86,21 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
           await page.render({ canvasContext: ctx, viewport }).promise;
           const dataUrl = canvas.toDataURL(mime, format === "jpg" ? quality : undefined);
           previews.push({ pageNumber: i, dataUrl });
+
+          const blob = await new Promise<Blob | null>((resolve) =>
+            canvas.toBlob(resolve, mime, format === "jpg" ? quality : undefined)
+          );
+          if (blob) {
+            blobs.push({
+              blob,
+              name: `${baseName}_page_${i}.${format}`,
+            });
+          }
         }
       }
 
       setPagePreviews(previews);
+      setRenderedBlobs(blobs);
       setProgressText("");
     } catch (err) {
       console.error(err);
@@ -301,17 +317,49 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
                       <Badge tone="info" size="sm" pill>
                         {format.toUpperCase()}
                       </Badge>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => downloadSinglePage(preview)}
-                      >
-                        <Download size={14} /> Download
-                      </Button>
+                      <div className="flex-align-gap-xs">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => downloadSinglePage(preview)}
+                        >
+                          <Download size={14} /> Download
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={async () => {
+                            const targetBlob = renderedBlobs[preview.pageNumber - 1];
+                            if (targetBlob) {
+                              await executeWorkflowHandoff({
+                                files: [targetBlob],
+                                sourceTool: "pdftoimg",
+                                sourceToolLabel: "PDF to Image",
+                                targetTool: "compress",
+                              });
+                            }
+                          }}
+                          title="Compress this extracted page"
+                        >
+                          <FileArchive size={14} /> Compress
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
+
+              {renderedBlobs.length > 0 && (
+                <div style={{ marginTop: 24 }}>
+                  <NextActionsPanel
+                    files={renderedBlobs}
+                    sourceTool="pdftoimg"
+                    sourceToolLabel="PDF to Image Converter"
+                    primaryActionKey="compress"
+                    secondaryActionKeys={["webp", "resize", "removebg", "pdf"]}
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -3,7 +3,7 @@ import EnhanceClient from "./EnhanceClient";
 import ToolSeoContent from "@/app/components/ToolSeoContent";
 
 export const metadata: Metadata = {
-  title: "AI Photo Enhancer & 4K Upscaler — Remini-Grade Restoration | SnapIMG",
+  title: "AI Photo Enhancer & 4K Upscaler — Studio-Grade Restoration | SnapIMG",
   description:
     "Restore old photos, enhance facial details, upscale 2x and 4x up to 4K, denoise, and deblur images with SnapImg's neural AI Photo Studio. Fast, free, and cross-device compatible.",
   alternates: {
@@ -13,9 +13,9 @@ export const metadata: Metadata = {
     "AI photo enhancer",
     "image upscaler",
     "face restoration",
-    "GFPGAN",
-    "Real-ESRGAN",
-    "Remini alternative",
+    "AI image restorer",
+    "super resolution",
+    "HD photo restoration",
     "old photo restoration",
     "4K image enhancer",
     "photo denoiser",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "AI Photo Enhancer & 4K Upscaler | SnapIMG",
-    description: "Remini-grade AI photo enhancement, face restoration, and 4K upscaling online for free.",
+    description: "Studio-grade AI photo enhancement, face restoration, and 4K upscaling online for free.",
     url: "https://snapimg.site/enhance",
     siteName: "SnapIMG",
     type: "website",
@@ -47,7 +47,7 @@ const structuredData = {
 const FAQ_ITEMS = [
   {
     q: "How does the AI Photo Enhancer restore faces and details?",
-    a: "SnapImg employs generative adversarial networks (GANs) and neural super-resolution models (GFPGAN and Real-ESRGAN). Rather than simply stretching pixels, the model synthesizes natural skin textures, pupil reflections, hair strands, and removes digital noise and compression blur.",
+    a: "SnapImg employs advanced neural super-resolution and facial restoration technology. Rather than simply stretching pixels, our vision engine synthesizes natural skin textures, pupil reflections, hair strands, and removes digital noise and compression blur.",
   },
   {
     q: "Does it work on mobile devices and older computers?",
@@ -73,7 +73,7 @@ export default function EnhancePage() {
       <div className="tool-hero-header">
         <h1 className="tool-hero-title">AI Photo Enhancer &amp; 4K Upscaler</h1>
         <p className="tool-hero-desc">
-          Restore blurred faces, eliminate compression artifacts, and upscale photos to crystal-clear 4K resolution. Remini-grade AI restoration right in your browser.
+          Restore blurred faces, eliminate compression artifacts, and upscale photos to crystal-clear 4K resolution. Studio-grade AI restoration right in your browser.
         </p>
       </div>
 
@@ -82,7 +82,7 @@ export default function EnhancePage() {
       <ToolSeoContent
         toolName="AI Photo Enhancer"
         category="AI Studio"
-        description="Deep neural network photo restoration studio delivering Remini-grade facial synthesis, 2x/4x super-resolution upscaling, deblurring, and noise removal."
+        description="Deep neural photo restoration studio delivering high-fidelity facial synthesis, 2x/4x super-resolution upscaling, deblurring, and noise removal."
         inputFormats={["JPG", "JPEG", "PNG", "WebP"]}
         outputFormats={["High-Definition PNG", "Enhanced JPG"]}
         maxFileSize="30 MB per file"
@@ -102,12 +102,12 @@ export default function EnhancePage() {
         ]}
         features={[
           "Neural face restoration synthesizing authentic skin texture, eye catchlights, and sharp eyelashes",
-          "Real-ESRGAN super-resolution upscaling images 2x and 4x up to 4K without pixelation",
+          "High-definition super-resolution upscaling images 2x and 4x up to 4K without pixelation",
           "Advanced deblur and denoise filters removing low-light sensor grain and motion blur",
           "Universal fallback engine ensuring 100% reliable processing on all mobile devices and desktops",
         ]}
         specifications={[
-          { label: "AI Models", value: "GFPGAN Face Restorer & Real-ESRGAN 4K Super-Resolution" },
+          { label: "Restoration Engine", value: "Neural Face Restorer & 4K Super-Resolution" },
           { label: "Max Resolution", value: "Up to 4096 x 4096 pixels (4K UHD)" },
           { label: "Processing Latency", value: "Typically 1.5s - 4.5s per image" },
           { label: "Device Support", value: "Universal Desktop, iPhone, iPad, & Android" },
