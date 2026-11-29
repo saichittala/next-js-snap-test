@@ -116,6 +116,7 @@ function EditableTextItem({
   onCancel,
 }: EditableTextItemProps) {
   const [localText, setLocalText] = useState(item.text);
+  const committedRef = useRef(false);
 
   useEffect(() => {
     setLocalText(item.text);
@@ -128,9 +129,14 @@ function EditableTextItem({
   const inputTop = Math.round(baselineY - fontSize * 1.05);
 
   const approxCharWidth = fontSize * 0.58;
+  const displayWidth = Math.max(
+    Math.round(item.ptWidth * zoom),
+    Math.round((item.text || "").length * approxCharWidth) + 8,
+    24
+  );
   const inputWidth = Math.max(
-    Math.round(item.ptWidth * zoom) + 16,
-    localText.length * approxCharWidth + 24
+    displayWidth + 16,
+    Math.round(localText.length * approxCharWidth) + 24
   );
 
   return (
@@ -140,6 +146,7 @@ function EditableTextItem({
       style={{
         left: x,
         top: inputTop,
+        width: item.isEdited ? `${displayWidth}px` : undefined,
         minWidth: Math.max(Math.round(item.ptWidth * zoom), 24),
         height: inputHeight,
         fontSize: `${fontSize}px`,
@@ -154,6 +161,7 @@ function EditableTextItem({
       onClick={(e) => {
         if (!canEdit) return;
         e.stopPropagation();
+        committedRef.current = false;
         onSelect();
         onStartEdit();
       }}
@@ -164,10 +172,20 @@ function EditableTextItem({
           autoFocus
           value={localText}
           onChange={(e) => setLocalText(e.target.value)}
-          onBlur={() => onCommit(localText)}
+          onClick={(e) => e.stopPropagation()}
+          onBlur={() => {
+            if (!committedRef.current) {
+              committedRef.current = true;
+              onCommit(localText);
+            }
+          }}
           onKeyDown={(e) => {
-            if (e.key === "Enter") onCommit(localText);
+            if (e.key === "Enter") {
+              committedRef.current = true;
+              onCommit(localText);
+            }
             if (e.key === "Escape") {
+              committedRef.current = true;
               setLocalText(item.text);
               onCancel();
             }
@@ -212,6 +230,8 @@ function EditableTextItem({
             fontFamily: item.fontInfo.cssFamily,
             fontWeight: item.fontInfo.isBold ? 700 : 400,
             fontStyle: item.fontInfo.isItalic ? "italic" : "normal",
+            whiteSpace: "pre",
+            boxSizing: "border-box",
           }}
         >
           {item.text}
@@ -386,6 +406,11 @@ function clusterAndMergeTextItems(
   });
 }
 
+interface HistorySnapshot {
+  extractedTexts: Record<number, ExtractedTextItem[]>;
+  annotations: AnnotationItem[];
+}
+
 export default function PdfEditorClient() {
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
   const [docName, setDocName] = useState<string>("document.pdf");
@@ -401,8 +426,19 @@ export default function PdfEditorClient() {
   const [extractedTexts, setExtractedTexts] = useState<Record<number, ExtractedTextItem[]>>({});
   const [pageThumbnails, setPageThumbnails] = useState<Record<number, string>>({});
   const [annotations, setAnnotations] = useState<AnnotationItem[]>([]);
-  const [undoStack, setUndoStack] = useState<AnnotationItem[][]>([]);
-  const [redoStack, setRedoStack] = useState<AnnotationItem[][]>([]);
+  const [undoStack, setUndoStack] = useState<HistorySnapshot[]>([]);
+  const [redoStack, setRedoStack] = useState<HistorySnapshot[]>([]);
+
+  // Refs for stable callbacks
+  const extractedTextsRef = useRef(extractedTexts);
+  useEffect(() => {
+    extractedTextsRef.current = extractedTexts;
+  }, [extractedTexts]);
+
+  const annotationsRef = useRef(annotations);
+  useEffect(() => {
+    annotationsRef.current = annotations;
+  }, [annotations]);
 
   // Selection & Typography Toolbar State
   const [selectedTextId, setSelectedTextId] = useState<string | null>(null);
@@ -862,24 +898,44 @@ export default function PdfEditorClient() {
 
   // Undo / Redo
   const saveStateForUndo = () => {
-    setUndoStack((prev) => [...prev, [...annotations]]);
+    setUndoStack((prev) => [
+      ...prev,
+      {
+        extractedTexts: JSON.parse(JSON.stringify(extractedTextsRef.current)),
+        annotations: [...annotationsRef.current],
+      },
+    ]);
     setRedoStack([]);
   };
 
   const handleUndo = () => {
     if (undoStack.length === 0) return;
     const previous = undoStack[undoStack.length - 1];
-    setRedoStack((prev) => [...prev, [...annotations]]);
+    setRedoStack((prev) => [
+      ...prev,
+      {
+        extractedTexts: JSON.parse(JSON.stringify(extractedTextsRef.current)),
+        annotations: [...annotationsRef.current],
+      },
+    ]);
     setUndoStack((prev) => prev.slice(0, prev.length - 1));
-    setAnnotations(previous);
+    setAnnotations(previous.annotations);
+    setExtractedTexts(previous.extractedTexts);
   };
 
   const handleRedo = () => {
     if (redoStack.length === 0) return;
     const next = redoStack[redoStack.length - 1];
-    setUndoStack((prev) => [...prev, [...annotations]]);
+    setUndoStack((prev) => [
+      ...prev,
+      {
+        extractedTexts: JSON.parse(JSON.stringify(extractedTextsRef.current)),
+        annotations: [...annotationsRef.current],
+      },
+    ]);
     setRedoStack((prev) => prev.slice(0, prev.length - 1));
-    setAnnotations(next);
+    setAnnotations(next.annotations);
+    setExtractedTexts(next.extractedTexts);
   };
 
   // Page rotations & actions
