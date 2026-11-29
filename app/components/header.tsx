@@ -238,6 +238,7 @@ export default function Header({ variant = "mega" }: HeaderProps) {
         href: "/all-tools",
       }}
       sticky={true}
+      className="header-site"
     />
   );
 }
