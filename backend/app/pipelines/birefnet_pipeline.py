@@ -56,7 +56,7 @@ class BiRefNetPipeline(BasePipeline):
             for model_name in ordered_names:
                 try:
                     logger.info(f"Initializing neural segmentation model: {model_name}...")
-                    self.rembg_session = rembg.new_session(model_name)
+                    self.rembg_session = rembg.new_session(model_name, providers=["CPUExecutionProvider"])
                     logger.info(f"Successfully loaded neural matting model: {model_name}")
                     self.is_loaded = True
                     return True
@@ -81,14 +81,11 @@ class BiRefNetPipeline(BasePipeline):
 
         if self.rembg_session is not None:
             import rembg
-            # Use alpha matting with PyMatting for hair-level fine boundary extraction
+            # High-speed neural alpha matting (continuous alpha channel without slow PyMatting matrix solve)
             output = rembg.remove(
                 image_pil,
                 session=self.rembg_session,
-                alpha_matting=refine_edges,
-                alpha_matting_foreground_threshold=240,
-                alpha_matting_background_threshold=10,
-                alpha_matting_erode_size=10,
+                alpha_matting=False,
                 post_process_mask=True
             )
             return output

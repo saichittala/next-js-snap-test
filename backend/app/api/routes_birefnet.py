@@ -3,6 +3,7 @@ import uuid
 import asyncio
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, BackgroundTasks
 from fastapi.responses import FileResponse, JSONResponse
+from starlette.concurrency import run_in_threadpool
 from PIL import Image
 import io
 
@@ -58,7 +59,7 @@ async def remove_background(
     if not async_mode:
         # Synchronous execution
         try:
-            rgba_image = birefnet_pipeline.process(input_image, refine_edges=refine_edges)
+            rgba_image = await run_in_threadpool(birefnet_pipeline.process, input_image, refine_edges=refine_edges)
             if color_tuple:
                 # Composite onto solid color background
                 bg_img = Image.new("RGBA", rgba_image.size, color_tuple + (255,))

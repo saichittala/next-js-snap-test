@@ -132,9 +132,6 @@ export default function StudioWorkspace() {
     <div className="studio-workspace-container" id="studio">
       {/* Left Sidebar / Tab Navigation Rail */}
       <aside className="studio-sidebar" aria-label="Studio Tools Navigation">
-        <div className="studio-sidebar-header">
-          <span className="studio-sidebar-title">Studio Tools</span>
-        </div>
 
         <nav className="studio-tab-list" role="tablist">
           {STUDIO_TABS.map((tab) => {

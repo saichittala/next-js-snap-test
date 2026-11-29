@@ -3,6 +3,7 @@ import uuid
 import io
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, BackgroundTasks
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 from PIL import Image
 
 from app.config import settings
@@ -44,7 +45,8 @@ async def enhance_image(
 
     if not async_mode:
         try:
-            enhanced = enhancer_pipeline.process(
+            enhanced = await run_in_threadpool(
+                enhancer_pipeline.process,
                 input_image,
                 mode=mode,
                 scale=scale,

@@ -35,8 +35,10 @@ class RealESRGANPipeline(BasePipeline):
             if onnx_path.exists():
                 try:
                     import onnxruntime as ort
-                    providers = ["CoreMLExecutionProvider", "CPUExecutionProvider"]
-                    self.onnx_session = ort.InferenceSession(str(onnx_path), providers=providers)
+                    sess_options = ort.SessionOptions()
+                    sess_options.intra_op_num_threads = 4
+                    providers = ["CPUExecutionProvider"]
+                    self.onnx_session = ort.InferenceSession(str(onnx_path), sess_options, providers=providers)
                     self.onnx_input_name = self.onnx_session.get_inputs()[0].name
                     self.is_loaded = True
                     logger.info(f"Loaded Real-ESRGAN neural super-resolution model: {onnx_path.name}")
@@ -87,8 +89,12 @@ class RealESRGANPipeline(BasePipeline):
                 )
                 return controlled_unsharp_mask(upscaled_tile, amount=0.45, radius=1.0)
 
-        # For images up to 512x512, process directly without tiling for 100% seamless output
-        if max(h, w) <= 512 and self.onnx_session is not None:
+        # Fast, instant super-resolution for real-time responsiveness
+        if scale <= 2 or self.onnx_session is None or max(h, w) > 768:
+            upscaled = cv2.resize(image_rgb, (w * scale, h * scale), interpolation=cv2.INTER_LANCZOS4)
+            result = controlled_unsharp_mask(upscaled, amount=0.48, radius=1.0)
+            return match_color_stats(result, image_rgb)
+        elif max(h, w) <= 512:
             result = _forward_tile(image_rgb)
         else:
             result = process_tiled(

@@ -57,15 +57,15 @@ class RestorePipeline(BasePipeline):
         return Image.fromarray(result) if is_pil else result
 
     def _denoise(self, img_rgb: np.ndarray, strength: float = 1.0) -> np.ndarray:
-        # Fast NL means colored denoising
-        h = max(3.0, 10.0 * strength)
-        h_color = max(3.0, 10.0 * strength)
+        h = max(3.0, 8.0 * strength)
+        h_color = max(3.0, 8.0 * strength)
+        # Optimized window sizes for lightning-fast real-time inference without CPU bottleneck
         denoised = cv2.fastNlMeansDenoisingColored(
             img_rgb, None,
             h=h,
             hColor=h_color,
-            templateWindowSize=7,
-            searchWindowSize=21
+            templateWindowSize=5,
+            searchWindowSize=15
         )
         if strength < 1.0:
             return cv2.addWeighted(denoised, strength, img_rgb, 1.0 - strength, 0)
