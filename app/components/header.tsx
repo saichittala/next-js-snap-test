@@ -11,6 +11,9 @@ import {
   Zap,
   FileText,
   FileEdit,
+  Scissors,
+  Layers,
+  Code2,
 } from "lucide-react";
 import {
   SiteHeader,
@@ -31,19 +34,30 @@ export default function Header({ variant = "mega" }: HeaderProps) {
     if (pathname === "/enhance" || pathname === "/removebg") {
       return "ai-tools";
     }
-    if (pathname === "/compressimages") {
-      return "compress";
-    }
-    if (pathname === "/pdf-editor") {
-      return "pdf-editor";
-    }
     if (
+      pathname.startsWith("/image-tools") ||
+      pathname === "/compressimages" ||
       pathname === "/convertpng" ||
       pathname === "/convertjpg" ||
-      pathname === "/convertwebp" ||
+      pathname === "/convertwebp"
+    ) {
+      return "image-tools";
+    }
+    if (
+      pathname.startsWith("/pdf-tools") ||
+      pathname === "/pdf-editor" ||
       pathname === "/convertpdf"
     ) {
-      return "convert";
+      return "pdf-tools";
+    }
+    if (pathname.startsWith("/developer-tools")) {
+      return "developer-tools";
+    }
+    if (pathname.startsWith("/guides")) {
+      return "guides";
+    }
+    if (pathname === "/all-tools") {
+      return "all-tools";
     }
     return "";
   }, [pathname]);
@@ -68,24 +82,20 @@ export default function Header({ variant = "mega" }: HeaderProps) {
       ],
       feature: {
         title: "BiRefNet & 4K AI Neural Engine",
-        description: "Private in-browser & GPU neural models for instant photo upscaling and background removal.",
+        description: "Zero upload private client-side & neural studio models",
         href: "/enhance",
       },
     },
     {
-      value: "compress",
-      label: "Compress Images",
-      href: "/compressimages",
-    },
-    {
-      value: "pdf-editor",
-      label: "PDF Editor",
-      href: "/pdf-editor",
-    },
-    {
-      value: "convert",
-      label: "Convert",
+      value: "image-tools",
+      label: "Image Tools",
       links: [
+        {
+          label: "Compress Images",
+          description: "Reduce JPG, PNG, and WebP up to 80%",
+          icon: <Zap size={18} className="tool-icon-svg" />,
+          href: "/compressimages",
+        },
         {
           label: "Convert to PNG",
           description: "Lossless transparent PNG export",
@@ -94,7 +104,7 @@ export default function Header({ variant = "mega" }: HeaderProps) {
         },
         {
           label: "Convert to JPG",
-          description: "Compact web-optimized JPEG format",
+          description: "Universal lightweight JPEG format",
           icon: <Camera size={18} className="tool-icon-svg" />,
           href: "/convertjpg",
         },
@@ -105,23 +115,98 @@ export default function Header({ variant = "mega" }: HeaderProps) {
           href: "/convertwebp",
         },
         {
-          label: "Image to PDF",
-          description: "Compile multiple images into a clean PDF document",
-          icon: <FileText size={18} className="tool-icon-svg" />,
-          href: "/convertpdf",
+          label: "Image Resizer",
+          description: "Scale dimensions in pixels or percentages",
+          icon: <ImageIcon size={18} className="tool-icon-svg" />,
+          href: "/image-tools/image-resizer",
         },
         {
-          label: "PDF Editor",
-          description: "Edit text with font matching, sign & annotate",
-          icon: <FileEdit size={18} className="tool-icon-svg" />,
-          href: "/pdf-editor",
+          label: "SVG to PNG",
+          description: "Rasterize vector icons up to 8x resolution",
+          icon: <Sparkles size={18} className="tool-icon-svg" />,
+          href: "/image-tools/svg-to-png",
         },
       ],
       feature: {
-        title: "Fast Batch Image Converter",
-        description: "Transform JPG, PNG, and WebP in seconds with zero tracking and full privacy.",
-        href: "/convertpng",
+        title: "Complete Image Suite",
+        description: "Explore all in-browser image optimization utilities",
+        href: "/image-tools",
       },
+    },
+    {
+      value: "pdf-tools",
+      label: "PDF Tools",
+      links: [
+        {
+          label: "PDF Editor",
+          description: "Edit text, match fonts, annotate & digitally sign",
+          icon: <FileEdit size={18} className="tool-icon-svg" />,
+          href: "/pdf-editor",
+        },
+        {
+          label: "Merge PDF",
+          description: "Combine multiple PDF documents into one",
+          icon: <Layers size={18} className="tool-icon-svg" />,
+          href: "/pdf-tools/merge-pdf",
+        },
+        {
+          label: "Split PDF",
+          description: "Extract page ranges or separate all pages",
+          icon: <Scissors size={18} className="tool-icon-svg" />,
+          href: "/pdf-tools/split-pdf",
+        },
+        {
+          label: "PDF to JPG",
+          description: "Rasterize pages to 300 DPI JPG images",
+          icon: <Camera size={18} className="tool-icon-svg" />,
+          href: "/pdf-tools/pdf-to-jpg",
+        },
+        {
+          label: "Image to PDF",
+          description: "Compile photos into a clean PDF document",
+          icon: <FileText size={18} className="tool-icon-svg" />,
+          href: "/convertpdf",
+        },
+      ],
+      feature: {
+        title: "Zero-Knowledge PDF Hub",
+        description: "100% client-side document processing with zero uploads",
+        href: "/pdf-tools",
+      },
+    },
+    {
+      value: "developer-tools",
+      label: "Dev Tools",
+      links: [
+        {
+          label: "JSON Formatter",
+          description: "Beautify, minify, and validate JSON syntax",
+          icon: <Code2 size={18} className="tool-icon-svg" />,
+          href: "/developer-tools/json-formatter",
+        },
+        {
+          label: "Base64 Encoder",
+          description: "Two-way UTF-8 text and binary encoder/decoder",
+          icon: <Code2 size={18} className="tool-icon-svg" />,
+          href: "/developer-tools/base64-encoder",
+        },
+        {
+          label: "Image to Base64",
+          description: "Generate inline Data URIs and HTML img tags",
+          icon: <ImageIcon size={18} className="tool-icon-svg" />,
+          href: "/image-tools/image-to-base64",
+        },
+      ],
+    },
+    {
+      value: "guides",
+      label: "Guides",
+      href: "/guides",
+    },
+    {
+      value: "all-tools",
+      label: "All Tools",
+      href: "/all-tools",
     },
   ];
 
@@ -145,12 +230,12 @@ export default function Header({ variant = "mega" }: HeaderProps) {
       }}
       items={navItems}
       secondaryAction={{
-        label: "Login",
-        href: "#",
+        label: "About",
+        href: "/about",
       }}
       primaryAction={{
-        label: "Sign Up",
-        href: "#",
+        label: "All Tools",
+        href: "/all-tools",
       }}
       sticky={true}
     />
