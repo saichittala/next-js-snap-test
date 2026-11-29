@@ -273,7 +273,7 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                     <h4 className="ai-error-title">AI Processing Failed</h4>
                     <p className="ai-error-desc">{errorMessage}</p>
                     <Button
-                      variant="primary"
+                      variant="secondary"
                       size="sm"
                       onClick={() => file && runBackgroundRemoval(file, bgColor)}
                     >

@@ -13,7 +13,6 @@ import {
   FileText,
   ArrowRight,
   SlidersHorizontal,
-  Loader2,
 } from "lucide-react";
 import {
   WorkflowToolKey,
@@ -23,6 +22,7 @@ import {
   calculateSavings,
 } from "@/lib/imageWorkflowBridge";
 import { Button } from "@/components/arc/button/button";
+import { Badge } from "@/components/arc/badge/badge";
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   FileArchive,
@@ -159,20 +159,22 @@ export function NextActionsPanel({
             </Button>
 
             {inlineCompress && inlineCompress.isAvailable && (
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="md"
                 className={`next-action-inline-toggle ${inlineCompress.isActive ? "is-active" : ""}`}
                 onClick={inlineCompress.onToggle}
               >
                 <SlidersHorizontal size={14} />
                 <span>{inlineCompress.isActive ? "Hide Quick Compress" : "Quick Compress In-Place"}</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
       )}
 
-      {/* Secondary Quick Action Chips */}
+      {/* Secondary Quick Action Buttons */}
       {secondaryActionKeys && secondaryActionKeys.length > 0 && (
         <div className="next-action-secondary-group">
           <span className="secondary-label">Other Tools:</span>
@@ -184,22 +186,36 @@ export function NextActionsPanel({
               const isLoading = navigatingKey === secConfig.key;
 
               return (
-                <button
+                <Button
                   key={secConfig.key}
                   type="button"
-                  className="next-action-chip"
+                  variant="secondary"
+                  size="sm"
+                  loading={isLoading}
                   disabled={navigatingKey !== null}
                   onClick={() => handleAction(secConfig.key)}
                   title={secConfig.description}
+                  className="next-action-secondary-btn"
                 >
-                  {isLoading ? (
-                    <Loader2 size={14} className="animate-spin text-brand" />
-                  ) : (
-                    <SecIcon size={14} />
-                  )}
+                  <SecIcon size={14} />
                   <span>{secConfig.shortLabel}</span>
-                  {secConfig.badge && <span className="chip-micro-badge">{secConfig.badge}</span>}
-                </button>
+                  {secConfig.badge && (
+                    <Badge
+                      size="sm"
+                      pill
+                      tone={
+                        secConfig.badgeTone === "success"
+                          ? "success"
+                          : secConfig.badgeTone === "warning"
+                          ? "warning"
+                          : "neutral"
+                      }
+                      className="ml-1"
+                    >
+                      {secConfig.badge}
+                    </Badge>
+                  )}
+                </Button>
               );
             })}
           </div>

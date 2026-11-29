@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Zap, X } from "lucide-react";
+import { Button } from "@/components/arc/button/button";
 
 interface WorkflowBannerProps {
   sourceToolLabel: string;
@@ -38,14 +39,16 @@ export function WorkflowBanner({
         </div>
       </div>
       <div className="workflow-import-actions">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onDismiss}
           className="workflow-import-dismiss"
           aria-label="Dismiss notification"
         >
           <X size={16} />
-        </button>
+        </Button>
       </div>
     </div>
   );

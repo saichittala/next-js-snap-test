@@ -320,19 +320,30 @@ export default function ImageResizerClient() {
 
               {/* Action Buttons */}
               <div className="flex-col-gap">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={processResize}
-                  loading={isProcessing}
-                  disabled={isProcessing}
-                >
-                  <Crop size={16} className="notice-icon" /> Apply New Size
-                </Button>
-
-                {resizedUrl && (
-                  <Button variant="secondary" size="lg" onClick={handleDownload}>
-                    <Download size={16} className="notice-icon" /> Download Resized Image
+                {resizedUrl ? (
+                  <>
+                    <Button variant="primary" size="lg" onClick={handleDownload}>
+                      <Download size={16} className="notice-icon" /> Download Resized Image
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      onClick={processResize}
+                      loading={isProcessing}
+                      disabled={isProcessing}
+                    >
+                      <Crop size={16} className="notice-icon" /> Re-apply Size
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={processResize}
+                    loading={isProcessing}
+                    disabled={isProcessing}
+                  >
+                    <Crop size={16} className="notice-icon" /> Apply New Size
                   </Button>
                 )}
               </div>

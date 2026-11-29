@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Download, FileArchive, Zap, Crop } from "lucide-react";
+import { Button } from "@/components/arc/button/button";
 import { Tooltip } from "@/components/arc/tooltip/tooltip";
 import { formatFileSize, executeWorkflowHandoff, WorkflowToolKey } from "@/lib/imageWorkflowBridge";
 
@@ -45,8 +46,10 @@ export function PreviewCardAction({
       <span className="preview-card-size-tag">{formatFileSize(size)}</span>
       <div className="preview-card-btns">
         <Tooltip content={`Send to ${primaryAction.label}`}>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             className="preview-card-btn-action"
             onClick={handleQuickNext}
             aria-label={`Send to ${primaryAction.label}`}
@@ -59,13 +62,15 @@ export function PreviewCardAction({
               <FileArchive size={12} />
             )}
             <span>{primaryAction.label}</span>
-          </button>
+          </Button>
         </Tooltip>
 
         {onDownload && (
           <Tooltip content="Download file">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               className="preview-card-btn-icon"
               onClick={(e) => {
                 e.stopPropagation();
@@ -74,7 +79,7 @@ export function PreviewCardAction({
               aria-label="Download image"
             >
               <Download size={13} />
-            </button>
+            </Button>
           </Tooltip>
         )}
       </div>

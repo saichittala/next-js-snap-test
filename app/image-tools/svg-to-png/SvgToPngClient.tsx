@@ -211,19 +211,30 @@ export default function SvgToPngClient() {
               </div>
 
               <div className="flex-col-gap">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={rasterizeSvg}
-                  loading={isProcessing}
-                  disabled={isProcessing}
-                >
-                  <Layers size={16} className="notice-icon" /> Rasterize to PNG
-                </Button>
-
-                {pngUrl && (
-                  <Button variant="secondary" size="lg" onClick={handleDownload}>
-                    <Download size={16} className="notice-icon" /> Download PNG ({width * scale}×{height * scale})
+                {pngUrl ? (
+                  <>
+                    <Button variant="primary" size="lg" onClick={handleDownload}>
+                      <Download size={16} className="notice-icon" /> Download PNG ({width * scale}×{height * scale})
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      onClick={rasterizeSvg}
+                      loading={isProcessing}
+                      disabled={isProcessing}
+                    >
+                      <Layers size={16} className="notice-icon" /> Re-rasterize
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={rasterizeSvg}
+                    loading={isProcessing}
+                    disabled={isProcessing}
+                  >
+                    <Layers size={16} className="notice-icon" /> Rasterize to PNG
                   </Button>
                 )}
               </div>

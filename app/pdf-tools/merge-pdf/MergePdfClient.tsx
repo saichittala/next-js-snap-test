@@ -251,32 +251,35 @@ export default function MergePdfClient() {
                 </div>
 
                 <div className="flex-align-gap-sm">
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     disabled={idx === 0}
                     onClick={() => moveUp(idx)}
-                    className="btn-icon-control"
                     title="Move Up"
                   >
                     <ArrowUp size={16} />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     disabled={idx === pdfList.length - 1}
                     onClick={() => moveDown(idx)}
-                    className="btn-icon-control"
                     title="Move Down"
                   >
                     <ArrowDown size={16} />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="danger"
+                    size="sm"
                     onClick={() => removeItem(item.id)}
-                    className="btn-icon-danger"
                     title="Remove"
                   >
                     <Trash2 size={16} />
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}

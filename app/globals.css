@@ -1505,21 +1505,14 @@ footer,
 }
 
 .workflow-import-dismiss {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 6px;
-  border-radius: var(--radius-99);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all var(--transition-fast);
+  color: var(--text-muted) !important;
+  padding: 0 !important;
+  min-height: 32px !important;
+  min-width: 32px !important;
 }
 
 .workflow-import-dismiss:hover {
-  background: rgba(0, 0, 0, 0.06);
-  color: var(--text-primary);
+  color: var(--foreground) !important;
 }
 
 /* Next Actions Panel */
@@ -1738,12 +1731,12 @@ footer,
   border-color: var(--brand);
 }
 
-/* Secondary Action Chips */
+/* Secondary Action Buttons Group */
 .next-action-secondary-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 4px;
+  gap: var(--space-2, 8px);
+  padding-top: var(--space-2, 8px);
   border-top: 1px solid var(--border);
 }
 
@@ -1758,44 +1751,14 @@ footer,
 .next-action-chips-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-}
-
-.next-action-chip {
-  background: var(--surface-variant);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-99);
-  padding: 6px 12px;
-  display: inline-flex;
+  gap: var(--space-2, 8px);
   align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: all var(--transition-fast);
 }
 
-.next-action-chip:hover:not(:disabled) {
-  background: var(--surface);
-  color: var(--brand);
-  border-color: var(--brand);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-}
-
-.next-action-chip:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.chip-micro-badge {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--brand);
-  background: rgba(84, 74, 253, 0.1);
-  padding: 1px 5px;
-  border-radius: var(--radius-99);
+.next-action-secondary-btn {
+  gap: var(--space-2, 6px);
+  font-size: var(--text-sm, 13px);
+  font-weight: 500;
 }
 
 /* Preview Card Overlay & Actions */
@@ -1805,7 +1768,7 @@ footer,
   left: 0;
   right: 0;
   background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 75%, transparent 100%);
-  padding: 18px 8px 8px 8px;
+  padding: 16px 8px 8px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1824,48 +1787,43 @@ footer,
 .preview-card-btns {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .preview-card-btn-action {
-  background: rgba(255, 255, 255, 0.95);
-  color: var(--text-primary);
-  border: none;
-  border-radius: var(--radius-99);
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  border-radius: var(--radius-18, 18px) !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(8px);
 }
 
-.preview-card-btn-action:hover {
-  background: var(--brand);
-  color: #ffffff;
+.preview-card-btn-action:hover:not(:disabled) {
+  background: #ffffff !important;
+  color: var(--brand) !important;
+  border-color: var(--brand) !important;
 }
 
 .preview-card-btn-icon {
-  background: rgba(255, 255, 255, 0.95);
-  color: var(--text-primary);
-  border: none;
-  border-radius: var(--radius-99);
-  width: 24px;
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  min-height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 8px !important;
+  border-radius: var(--radius-18, 18px) !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(8px);
 }
 
-.preview-card-btn-icon:hover {
-  background: #ffffff;
-  color: var(--brand);
+.preview-card-btn-icon:hover:not(:disabled) {
+  background: #ffffff !important;
+  color: var(--brand) !important;
 }
 
 .preview-card-savings-pill {
