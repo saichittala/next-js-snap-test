@@ -474,6 +474,50 @@ export default function PdfEditorClient() {
     height: 792,
   });
 
+  // Annotation dragging state
+  const [draggingAnnoId, setDraggingAnnoId] = useState<string | null>(null);
+  const dragStartRef = useRef<{
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+    moved: boolean;
+  } | null>(null);
+
+  // Synchronously whiteout canvas text region directly on the canvas without re-rendering PDF.js
+  const whiteoutCanvasItem = useCallback(
+    (item: ExtractedTextItem) => {
+      const canvas = pdfCanvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const dpr = window.devicePixelRatio || 2;
+      ctx.save();
+      if (dpr !== 1) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      const itemX = item.tx * zoom;
+      const itemBaselineY = pageViewport.height - item.ty * zoom;
+      const itemWidth = Math.max(item.ptWidth * zoom, 24);
+      const itemFontSize = Math.round(item.ptFontSize * zoom);
+
+      const clearLeft = Math.max(0, itemX - 3);
+      const clearTop = itemBaselineY - itemFontSize * 1.10;
+      const clearWidth =
+        Math.max(
+          itemWidth,
+          (item.originalText || "").length * (itemFontSize * 0.68),
+          item.text.length * (itemFontSize * 0.68)
+        ) + 8;
+      const clearHeight = itemFontSize * 1.48;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(clearLeft, clearTop, clearWidth, clearHeight);
+      ctx.restore();
+    },
+    [zoom, pageViewport.height]
+  );
+
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -709,7 +753,7 @@ export default function PdfEditorClient() {
             offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
           }
 
-          const currentTexts = extractedTexts[currentPage] || [];
+          const currentTexts = extractedTextsRef.current[currentPage] || [];
           const itemsToProcess = currentTexts.filter(
             (t) => t.isEdited || t.id === activeEditingId
           );
@@ -725,8 +769,8 @@ export default function PdfEditorClient() {
               const clearWidth =
                 Math.max(
                   itemWidth,
-                  (item.originalText || "").length * (itemFontSize * 0.65),
-                  item.text.length * (itemFontSize * 0.65)
+                  (item.originalText || "").length * (itemFontSize * 0.68),
+                  item.text.length * (itemFontSize * 0.68)
                 ) + 8;
               const clearHeight = itemFontSize * 1.48;
 
@@ -851,15 +895,14 @@ export default function PdfEditorClient() {
       if (errObj?.name === "RenderingCancelledException") return;
       console.error("PDF Render Error:", err);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     pdfBytes,
     currentPage,
     zoom,
     pageRotations,
-    extractedTexts,
     pageThumbnails,
     generateThumbnails,
-    activeEditingId,
   ]);
 
   useEffect(() => {
@@ -897,46 +940,56 @@ export default function PdfEditorClient() {
   };
 
   // Undo / Redo
-  const saveStateForUndo = () => {
+  const saveStateForUndo = useCallback(() => {
     setUndoStack((prev) => [
-      ...prev,
+      ...prev.slice(-30),
       {
         extractedTexts: JSON.parse(JSON.stringify(extractedTextsRef.current)),
-        annotations: [...annotationsRef.current],
+        annotations: JSON.parse(JSON.stringify(annotationsRef.current)),
       },
     ]);
     setRedoStack([]);
-  };
+  }, []);
 
-  const handleUndo = () => {
-    if (undoStack.length === 0) return;
-    const previous = undoStack[undoStack.length - 1];
-    setRedoStack((prev) => [
-      ...prev,
-      {
-        extractedTexts: JSON.parse(JSON.stringify(extractedTextsRef.current)),
-        annotations: [...annotationsRef.current],
-      },
-    ]);
-    setUndoStack((prev) => prev.slice(0, prev.length - 1));
-    setAnnotations(previous.annotations);
-    setExtractedTexts(previous.extractedTexts);
-  };
+  const handleUndo = useCallback(() => {
+    setUndoStack((prevUndo) => {
+      if (prevUndo.length === 0) return prevUndo;
+      const previous = prevUndo[prevUndo.length - 1];
+      const newUndo = prevUndo.slice(0, prevUndo.length - 1);
 
-  const handleRedo = () => {
-    if (redoStack.length === 0) return;
-    const next = redoStack[redoStack.length - 1];
-    setUndoStack((prev) => [
-      ...prev,
-      {
-        extractedTexts: JSON.parse(JSON.stringify(extractedTextsRef.current)),
-        annotations: [...annotationsRef.current],
-      },
-    ]);
-    setRedoStack((prev) => prev.slice(0, prev.length - 1));
-    setAnnotations(next.annotations);
-    setExtractedTexts(next.extractedTexts);
-  };
+      setRedoStack((prevRedo) => [
+        ...prevRedo,
+        {
+          extractedTexts: JSON.parse(JSON.stringify(extractedTextsRef.current)),
+          annotations: JSON.parse(JSON.stringify(annotationsRef.current)),
+        },
+      ]);
+
+      setAnnotations(previous.annotations);
+      setExtractedTexts(previous.extractedTexts);
+      return newUndo;
+    });
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    setRedoStack((prevRedo) => {
+      if (prevRedo.length === 0) return prevRedo;
+      const next = prevRedo[prevRedo.length - 1];
+      const newRedo = prevRedo.slice(0, prevRedo.length - 1);
+
+      setUndoStack((prevUndo) => [
+        ...prevUndo,
+        {
+          extractedTexts: JSON.parse(JSON.stringify(extractedTextsRef.current)),
+          annotations: JSON.parse(JSON.stringify(annotationsRef.current)),
+        },
+      ]);
+
+      setAnnotations(next.annotations);
+      setExtractedTexts(next.extractedTexts);
+      return newRedo;
+    });
+  }, []);
 
   // Page rotations & actions
   const rotateCurrentPage = () => {
@@ -1084,6 +1137,70 @@ export default function PdfEditorClient() {
     setCurrentStroke([]);
   };
 
+  // Handle dragging annotations across the document canvas
+  const handleAnnoMouseDown = (e: React.MouseEvent, anno: AnnotationItem) => {
+    e.stopPropagation();
+    setSelectedTextId(anno.id);
+    if (anno.type === "text") {
+      setToolbarFontFamily(anno.fontFamily || "Inter");
+      setToolbarFontSize(anno.fontSize || 16);
+      setToolbarBold(!!anno.isBold);
+      setToolbarItalic(!!anno.isItalic);
+      setToolbarColor(anno.color || "#19191e");
+      setDetectedBadgeText(`Text Element (${anno.fontFamily || "Inter"})`);
+    } else if (anno.type === "shape") {
+      setDetectedBadgeText(`Shape (${anno.shapeType || "rectangle"})`);
+    } else if (anno.type === "signature") {
+      setDetectedBadgeText("Signature");
+    } else if (anno.type === "whiteout") {
+      setDetectedBadgeText("Whiteout Box");
+    }
+
+    if (activeTool === "select" || activeTool === "edit_text") {
+      dragStartRef.current = {
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: anno.x,
+        origY: anno.y,
+        moved: false,
+      };
+      setDraggingAnnoId(anno.id);
+    }
+  };
+
+  useEffect(() => {
+    const handleWindowMouseMove = (e: MouseEvent) => {
+      if (!draggingAnnoId || !dragStartRef.current) return;
+      const dx = e.clientX - dragStartRef.current.startX;
+      const dy = e.clientY - dragStartRef.current.startY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+        dragStartRef.current.moved = true;
+      }
+      const newX = Math.max(0, dragStartRef.current.origX + dx);
+      const newY = Math.max(0, dragStartRef.current.origY + dy);
+      setAnnotations((prev) =>
+        prev.map((a) => (a.id === draggingAnnoId ? { ...a, x: newX, y: newY } : a))
+      );
+    };
+
+    const handleWindowMouseUp = () => {
+      if (draggingAnnoId && dragStartRef.current?.moved) {
+        saveStateForUndo();
+      }
+      setDraggingAnnoId(null);
+      dragStartRef.current = null;
+    };
+
+    if (draggingAnnoId) {
+      window.addEventListener("mousemove", handleWindowMouseMove);
+      window.addEventListener("mouseup", handleWindowMouseUp);
+    }
+    return () => {
+      window.removeEventListener("mousemove", handleWindowMouseMove);
+      window.removeEventListener("mouseup", handleWindowMouseUp);
+    };
+  }, [draggingAnnoId, saveStateForUndo]);
+
   // Select an item and synchronize typography toolbar
   const handleSelectTextItem = (item: ExtractedTextItem) => {
     setSelectedTextId(item.id);
@@ -1103,21 +1220,31 @@ export default function PdfEditorClient() {
 
   // Text In-Place Editing Commit
   const handleUpdateExtractedText = (id: string, newText: string) => {
+    const pageTexts = extractedTextsRef.current[currentPage] || [];
+    const item = pageTexts.find((t) => t.id === id);
+    if (!item) return;
+
+    if (newText !== item.text) {
+      saveStateForUndo();
+    }
+
+    const isChanged = newText.trim() !== item.originalText.trim() || item.isEdited;
+    const updatedItem = { ...item, text: newText, isEdited: isChanged };
+
+    if (isChanged) {
+      whiteoutCanvasItem(updatedItem);
+    }
+
     setExtractedTexts((prev) => {
-      const pageTexts = prev[currentPage] || [];
-      const updated = pageTexts.map((item) => {
-        if (item.id === id) {
-          const isChanged = newText.trim() !== item.originalText.trim() || item.isEdited;
-          return { ...item, text: newText, isEdited: isChanged };
-        }
-        return item;
-      });
+      const currentList = prev[currentPage] || [];
+      const updated = currentList.map((t) => (t.id === id ? updatedItem : t));
       return { ...prev, [currentPage]: updated };
     });
   };
 
   // Typography Toolbar Controls Handler
   const handleToolbarFontFamilyChange = async (newFamily: string) => {
+    saveStateForUndo();
     setToolbarFontFamily(newFamily);
     const matchingOption = AVAILABLE_FONTS.find((f) => f.value === newFamily);
     if (matchingOption?.source === "google") {
@@ -1128,23 +1255,26 @@ export default function PdfEditorClient() {
     }
 
     if (!selectedTextId) return;
+
     setExtractedTexts((prev) => {
       const pageTexts = prev[currentPage] || [];
       const updated = pageTexts.map((item) => {
         if (item.id === selectedTextId) {
           const pdfLibFont = getPdfLibFont(newFamily, item.fontInfo.isBold, item.fontInfo.isItalic);
+          whiteoutCanvasItem(item);
           return {
             ...item,
             fontInfo: {
               ...item.fontInfo,
               family: newFamily,
               source: matchingOption?.source || "google",
-              displayName: `${newFamily}${matchingOption?.source === "google"
-                ? " (Google Font)"
-                : matchingOption?.source === "system"
-                  ? " (System Font)"
-                  : ""
-                }${item.fontInfo.isBold ? " Bold" : ""}`,
+              displayName: `${newFamily}${
+                matchingOption?.source === "google"
+                  ? " (Google Font)"
+                  : matchingOption?.source === "system"
+                    ? " (System Font)"
+                    : ""
+              }${item.fontInfo.isBold ? " Bold" : ""}`,
               cssFamily: matchingOption?.cssFamily || item.fontInfo.cssFamily,
               pdfLibFont,
             },
@@ -1156,21 +1286,24 @@ export default function PdfEditorClient() {
       return { ...prev, [currentPage]: updated };
     });
 
-    if (typeof document !== "undefined" && document.fonts) {
-      document.fonts.ready.then(() => {
-        renderCurrentPage();
-      });
-    }
+    setAnnotations((prev) =>
+      prev.map((anno) =>
+        anno.id === selectedTextId ? { ...anno, fontFamily: newFamily } : anno
+      )
+    );
   };
 
   const handleToolbarFontSizeStep = (step: number) => {
+    saveStateForUndo();
     const newSize = Math.max(6, Math.min(72, toolbarFontSize + step));
     setToolbarFontSize(newSize);
     if (!selectedTextId) return;
+
     setExtractedTexts((prev) => {
       const pageTexts = prev[currentPage] || [];
       const updated = pageTexts.map((item) => {
         if (item.id === selectedTextId) {
+          whiteoutCanvasItem(item);
           return {
             ...item,
             ptFontSize: newSize,
@@ -1182,17 +1315,26 @@ export default function PdfEditorClient() {
       });
       return { ...prev, [currentPage]: updated };
     });
+
+    setAnnotations((prev) =>
+      prev.map((anno) =>
+        anno.id === selectedTextId ? { ...anno, fontSize: newSize } : anno
+      )
+    );
   };
 
   const handleToolbarBoldToggle = () => {
+    saveStateForUndo();
     const nextBold = !toolbarBold;
     setToolbarBold(nextBold);
     if (!selectedTextId) return;
+
     setExtractedTexts((prev) => {
       const pageTexts = prev[currentPage] || [];
       const updated = pageTexts.map((item) => {
         if (item.id === selectedTextId) {
           const pdfLibFont = getPdfLibFont(item.fontInfo.family, nextBold, item.fontInfo.isItalic);
+          whiteoutCanvasItem(item);
           return {
             ...item,
             fontInfo: {
@@ -1208,17 +1350,26 @@ export default function PdfEditorClient() {
       });
       return { ...prev, [currentPage]: updated };
     });
+
+    setAnnotations((prev) =>
+      prev.map((anno) =>
+        anno.id === selectedTextId ? { ...anno, isBold: nextBold } : anno
+      )
+    );
   };
 
   const handleToolbarItalicToggle = () => {
+    saveStateForUndo();
     const nextItalic = !toolbarItalic;
     setToolbarItalic(nextItalic);
     if (!selectedTextId) return;
+
     setExtractedTexts((prev) => {
       const pageTexts = prev[currentPage] || [];
       const updated = pageTexts.map((item) => {
         if (item.id === selectedTextId) {
           const pdfLibFont = getPdfLibFont(item.fontInfo.family, item.fontInfo.isBold, nextItalic);
+          whiteoutCanvasItem(item);
           return {
             ...item,
             fontInfo: {
@@ -1234,15 +1385,24 @@ export default function PdfEditorClient() {
       });
       return { ...prev, [currentPage]: updated };
     });
+
+    setAnnotations((prev) =>
+      prev.map((anno) =>
+        anno.id === selectedTextId ? { ...anno, isItalic: nextItalic } : anno
+      )
+    );
   };
 
   const handleToolbarColorChange = (newColor: string) => {
+    saveStateForUndo();
     setToolbarColor(newColor);
     if (!selectedTextId) return;
+
     setExtractedTexts((prev) => {
       const pageTexts = prev[currentPage] || [];
       const updated = pageTexts.map((item) => {
         if (item.id === selectedTextId) {
+          whiteoutCanvasItem(item);
           return {
             ...item,
             color: newColor,
@@ -1253,23 +1413,132 @@ export default function PdfEditorClient() {
       });
       return { ...prev, [currentPage]: updated };
     });
+
+    setAnnotations((prev) =>
+      prev.map((anno) =>
+        anno.id === selectedTextId ? { ...anno, color: newColor } : anno
+      )
+    );
   };
 
-  const handleDeleteSelectedText = () => {
+  const handleDeleteSelectedText = useCallback(() => {
     if (!selectedTextId) return;
+    saveStateForUndo();
+
     setExtractedTexts((prev) => {
       const pageTexts = prev[currentPage] || [];
       const updated = pageTexts.map((item) => {
         if (item.id === selectedTextId) {
+          whiteoutCanvasItem(item);
           return { ...item, text: "", isEdited: true };
         }
         return item;
       });
       return { ...prev, [currentPage]: updated };
     });
+
+    setAnnotations((prev) => prev.filter((a) => a.id !== selectedTextId));
+
     setSelectedTextId(null);
     setActiveEditingId(null);
-  };
+    setDetectedBadgeText(null);
+  }, [selectedTextId, currentPage, saveStateForUndo, whiteoutCanvasItem]);
+
+  const handleDuplicateSelected = useCallback(() => {
+    if (!selectedTextId) return;
+    saveStateForUndo();
+
+    const existingAnno = annotationsRef.current.find((a) => a.id === selectedTextId);
+    if (existingAnno) {
+      const dupAnno: AnnotationItem = {
+        ...existingAnno,
+        id: `${existingAnno.type}_${Date.now()}`,
+        x: existingAnno.x + 20,
+        y: existingAnno.y + 20,
+      };
+      setAnnotations((prev) => [...prev, dupAnno]);
+      setSelectedTextId(dupAnno.id);
+      return;
+    }
+
+    const pageTexts = extractedTextsRef.current[currentPage] || [];
+    const item = pageTexts.find((t) => t.id === selectedTextId);
+    if (item) {
+      const newAnno: AnnotationItem = {
+        id: `text_${Date.now()}`,
+        page: currentPage,
+        type: "text",
+        x: item.tx * zoom + 20,
+        y: pageViewport.height - item.ty * zoom + 10,
+        width: Math.max(item.ptWidth * zoom, 120),
+        height: Math.max(item.ptHeight * zoom, 30),
+        text: item.text,
+        fontSize: item.ptFontSize,
+        fontFamily: item.fontInfo.family,
+        color: item.color || "#19191e",
+        isBold: item.fontInfo.isBold,
+        isItalic: item.fontInfo.isItalic,
+      };
+      setAnnotations((prev) => [...prev, newAnno]);
+      setSelectedTextId(newAnno.id);
+    }
+  }, [selectedTextId, currentPage, zoom, pageViewport.height, saveStateForUndo]);
+
+  // Global Keyboard Shortcuts (Undo, Redo, Delete, Duplicate, Deselect)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const isCmdOrCtrl = e.metaKey || e.ctrlKey;
+      const target = e.target as HTMLElement | null;
+      const isInputFocused =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable;
+
+      // Undo: Cmd/Ctrl+Z
+      if (isCmdOrCtrl && e.key.toLowerCase() === "z" && !e.shiftKey) {
+        if (!isInputFocused) {
+          e.preventDefault();
+          handleUndo();
+        }
+      }
+
+      // Redo: Cmd/Ctrl+Shift+Z or Cmd/Ctrl+Y
+      if (
+        (isCmdOrCtrl && e.key.toLowerCase() === "z" && e.shiftKey) ||
+        (isCmdOrCtrl && e.key.toLowerCase() === "y")
+      ) {
+        if (!isInputFocused) {
+          e.preventDefault();
+          handleRedo();
+        }
+      }
+
+      // Duplicate: Cmd/Ctrl+D
+      if (isCmdOrCtrl && e.key.toLowerCase() === "d") {
+        if (!isInputFocused && selectedTextId) {
+          e.preventDefault();
+          handleDuplicateSelected();
+        }
+      }
+
+      // Delete: Delete or Backspace
+      if ((e.key === "Delete" || e.key === "Backspace") && !isInputFocused) {
+        if (selectedTextId) {
+          e.preventDefault();
+          handleDeleteSelectedText();
+        }
+      }
+
+      // Escape: Deselect
+      if (e.key === "Escape") {
+        setSelectedTextId(null);
+        setActiveEditingId(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedTextId, handleUndo, handleRedo, handleDuplicateSelected, handleDeleteSelectedText]);
 
   const dataUrlToUint8Array = (dataUrl: string): Uint8Array => {
     const parts = dataUrl.split(",");
@@ -1443,13 +1712,18 @@ export default function PdfEditorClient() {
               });
             }
           } else if (anno.type === "text" && anno.text) {
-            const defaultFont = await getFont(StandardFonts.Helvetica);
-            const cleanText = safeEncodeForPdfFont(sanitizeForPdf(anno.text), defaultFont);
+            const pdfLibFont = getPdfLibFont(
+              anno.fontFamily || "Helvetica",
+              !!anno.isBold,
+              !!anno.isItalic
+            );
+            const font = await getFont(pdfLibFont);
+            const cleanText = safeEncodeForPdfFont(sanitizeForPdf(anno.text), font);
             page.drawText(cleanText, {
               x: pdfX,
               y: pdfY,
               size: (anno.fontSize || 16) / zoom,
-              font: defaultFont,
+              font: font,
               color: hexToPdfRgb(anno.color || "#19191e"),
             });
           } else if (anno.type === "signature" && anno.imageData) {
@@ -1881,11 +2155,25 @@ export default function PdfEditorClient() {
                   size="sm"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleDeleteSelectedText}
-                  title="Clear / Delete Selected Text"
+                  title="Clear / Delete Selected Item (Delete)"
                   style={{ color: "#ef4444" }}
                 >
                   <Trash2 size={13} style={{ marginRight: 4 }} />
                   Delete
+                </Button>
+              )}
+
+              {/* Duplicate Item Button */}
+              {selectedTextId && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={handleDuplicateSelected}
+                  title="Duplicate Selected Item (Ctrl+D)"
+                >
+                  <Plus size={13} style={{ marginRight: 4 }} />
+                  Duplicate
                 </Button>
               )}
 
@@ -1993,12 +2281,19 @@ export default function PdfEditorClient() {
                     return (
                       <div
                         key={anno.id}
-                        className="pdf-whiteout-block"
+                        className={`pdf-whiteout-block ${selectedTextId === anno.id ? "is-selected" : ""}`}
+                        onMouseDown={(e) => handleAnnoMouseDown(e, anno)}
                         style={{
+                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           width: anno.width,
                           height: anno.height,
+                          background: "#ffffff",
+                          cursor: "move",
+                          outline: selectedTextId === anno.id ? "1.5px solid var(--brand, #544AFD)" : "1px dashed #cbd5e1",
+                          boxSizing: "border-box",
+                          zIndex: 10,
                         }}
                       />
                     );
@@ -2007,14 +2302,19 @@ export default function PdfEditorClient() {
                     return (
                       <div
                         key={anno.id}
-                        className="pdf-shape-rect"
+                        className={`pdf-shape-rect ${selectedTextId === anno.id ? "is-selected" : ""}`}
+                        onMouseDown={(e) => handleAnnoMouseDown(e, anno)}
                         style={{
+                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           width: anno.width,
                           height: anno.height,
-                          borderColor: anno.color || "#544AFD",
-                          borderWidth: anno.strokeWidth || 2,
+                          border: `${anno.strokeWidth || 2}px solid ${anno.color || "#544AFD"}`,
+                          cursor: "move",
+                          outline: selectedTextId === anno.id ? "1.5px dashed var(--brand, #544AFD)" : undefined,
+                          boxSizing: "border-box",
+                          zIndex: 10,
                         }}
                       />
                     );
@@ -2023,14 +2323,20 @@ export default function PdfEditorClient() {
                     return (
                       <div
                         key={anno.id}
-                        className="pdf-shape-circle"
+                        className={`pdf-shape-circle ${selectedTextId === anno.id ? "is-selected" : ""}`}
+                        onMouseDown={(e) => handleAnnoMouseDown(e, anno)}
                         style={{
+                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           width: anno.width,
                           height: anno.height,
-                          borderColor: anno.color || "#544AFD",
-                          borderWidth: anno.strokeWidth || 2,
+                          border: `${anno.strokeWidth || 2}px solid ${anno.color || "#544AFD"}`,
+                          borderRadius: "50%",
+                          cursor: "move",
+                          outline: selectedTextId === anno.id ? "1.5px dashed var(--brand, #544AFD)" : undefined,
+                          boxSizing: "border-box",
+                          zIndex: 10,
                         }}
                       />
                     );
@@ -2042,37 +2348,43 @@ export default function PdfEditorClient() {
                         key={anno.id}
                         src={anno.imageData}
                         alt="Signature"
-                        className="pdf-placed-signature"
+                        className={`pdf-placed-signature ${selectedTextId === anno.id ? "is-selected" : ""}`}
+                        onMouseDown={(e) => handleAnnoMouseDown(e, anno)}
                         style={{
+                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           width: anno.width,
                           height: anno.height,
+                          cursor: "move",
+                          outline: selectedTextId === anno.id ? "1.5px solid var(--brand, #544AFD)" : undefined,
+                          zIndex: 15,
                         }}
                       />
                     );
                   }
                   if (anno.type === "text") {
                     const isAnnoEditing = activeEditingId === anno.id;
+                    const isAnnoSelected = selectedTextId === anno.id;
                     return isAnnoEditing ? (
                       <input
                         key={anno.id}
                         type="text"
                         autoFocus
-                        defaultValue={anno.text || ""}
-                        onBlur={(e) => {
-                          const val = e.target.value.trim() || "Text";
+                        value={anno.text || ""}
+                        onChange={(e) => {
+                          const val = e.target.value;
                           setAnnotations((prev) =>
                             prev.map((a) => (a.id === anno.id ? { ...a, text: val } : a))
                           );
+                        }}
+                        onBlur={() => {
+                          saveStateForUndo();
                           setActiveEditingId(null);
                         }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
-                            const val = (e.target as HTMLInputElement).value.trim() || "Text";
-                            setAnnotations((prev) =>
-                              prev.map((a) => (a.id === anno.id ? { ...a, text: val } : a))
-                            );
+                            saveStateForUndo();
                             setActiveEditingId(null);
                           }
                           if (e.key === "Escape") {
@@ -2085,31 +2397,81 @@ export default function PdfEditorClient() {
                           left: anno.x,
                           top: anno.y,
                           fontSize: `${anno.fontSize || 16}px`,
+                          fontFamily: anno.fontFamily || "Inter",
                           color: anno.color || "#19191e",
                           fontWeight: anno.isBold ? 700 : 400,
                           fontStyle: anno.isItalic ? "italic" : "normal",
+                          background: "#ffffff",
+                          border: "1.5px solid var(--brand, #544AFD)",
+                          padding: "0 4px",
+                          borderRadius: "3px",
+                          zIndex: 25,
                         }}
+                        onClick={(e) => e.stopPropagation()}
                       />
                     ) : (
                       <div
                         key={anno.id}
-                        className="pdf-added-text-box"
-                        onClick={(e) => {
+                        className={`pdf-added-text-box ${isAnnoSelected ? "is-selected" : ""}`}
+                        onMouseDown={(e) => handleAnnoMouseDown(e, anno)}
+                        onDoubleClick={(e) => {
                           e.stopPropagation();
+                          setSelectedTextId(anno.id);
                           setActiveEditingId(anno.id);
                         }}
                         style={{
+                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           fontSize: `${anno.fontSize || 16}px`,
+                          fontFamily: anno.fontFamily || "Inter",
                           color: anno.color || "#19191e",
                           fontWeight: anno.isBold ? 700 : 400,
                           fontStyle: anno.isItalic ? "italic" : "normal",
-                          cursor: "pointer",
+                          cursor: "move",
+                          padding: "2px 4px",
+                          outline: isAnnoSelected ? "1.5px solid var(--brand, #544AFD)" : undefined,
+                          background: isAnnoSelected ? "rgba(84, 74, 253, 0.04)" : "transparent",
+                          borderRadius: "2px",
+                          userSelect: "none",
+                          whiteSpace: "pre",
+                          zIndex: 20,
                         }}
                       >
-                        {anno.text}
+                        {anno.text || "Text"}
                       </div>
+                    );
+                  }
+                  if (
+                    (anno.type === "draw" || anno.type === "highlight") &&
+                    anno.points &&
+                    anno.points.length > 1
+                  ) {
+                    const isHighlight = anno.type === "highlight";
+                    return (
+                      <svg
+                        key={anno.id}
+                        className="pdf-drawn-stroke-svg"
+                        style={{
+                          position: "absolute",
+                          left: 0,
+                          top: 0,
+                          width: pageViewport.width,
+                          height: pageViewport.height,
+                          pointerEvents: "none",
+                          zIndex: isHighlight ? 8 : 12,
+                        }}
+                      >
+                        <polyline
+                          fill="none"
+                          stroke={anno.color || (isHighlight ? "rgba(255, 235, 59, 0.45)" : "#19191e")}
+                          strokeWidth={anno.strokeWidth || (isHighlight ? 18 : 2)}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeOpacity={isHighlight ? 0.45 : 1}
+                          points={anno.points.map((p) => `${p.x},${p.y}`).join(" ")}
+                        />
+                      </svg>
                     );
                   }
                   return null;
