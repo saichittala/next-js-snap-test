@@ -238,11 +238,16 @@ header {
   display: inline-flex;
   align-items: center;
   padding: 8px 14px;
-  font-size: 0.875rem;
+  font-size: max(14px, 0.875rem);
   font-weight: 500;
   color: var(--text-muted);
   border-radius: var(--radius-18);
   transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+/* Ensure Navigation Items are at least 14px */
+header [class*="navItem"] {
+  font-size: max(14px, 0.875rem) !important;
 }
 
 .nav-link-item:hover {
