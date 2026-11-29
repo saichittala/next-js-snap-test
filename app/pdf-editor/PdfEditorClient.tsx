@@ -128,15 +128,15 @@ function EditableTextItem({
   const inputHeight = Math.round(fontSize * 1.35);
   const inputTop = Math.round(baselineY - fontSize * 1.05);
 
-  const approxCharWidth = fontSize * 0.58;
-  const displayWidth = Math.max(
-    Math.round(item.ptWidth * zoom),
+  const approxCharWidth = fontSize * 0.54;
+  const editedTextWidth = Math.max(
     Math.round((item.text || "").length * approxCharWidth) + 8,
     24
   );
   const inputWidth = Math.max(
-    displayWidth + 16,
-    Math.round(localText.length * approxCharWidth) + 24
+    Math.round(localText.length * approxCharWidth) + 16,
+    editedTextWidth,
+    48
   );
 
   return (
@@ -146,8 +146,8 @@ function EditableTextItem({
       style={{
         left: x,
         top: inputTop,
-        width: item.isEdited ? `${displayWidth}px` : undefined,
-        minWidth: Math.max(Math.round(item.ptWidth * zoom), 24),
+        width: item.isEdited ? `${editedTextWidth}px` : undefined,
+        minWidth: item.isEdited ? undefined : Math.max(Math.round(item.ptWidth * zoom), 24),
         height: inputHeight,
         fontSize: `${fontSize}px`,
         lineHeight: `${inputHeight}px`,
@@ -203,7 +203,7 @@ function EditableTextItem({
             fontWeight: item.fontInfo.isBold ? 700 : 400,
             fontStyle: item.fontInfo.isItalic ? "italic" : "normal",
             color: item.color || "#19191e",
-            padding: "0 4px",
+            padding: "0 2px",
             margin: 0,
             background: "#ffffff",
             border: "1.5px solid var(--brand, #544AFD)",
@@ -222,7 +222,7 @@ function EditableTextItem({
             width: "100%",
             height: `${inputHeight}px`,
             lineHeight: `${inputHeight}px`,
-            padding: "0 4px",
+            padding: "0 2px",
             background: "#ffffff",
             borderRadius: "2px",
             userSelect: "none",
@@ -1204,18 +1204,24 @@ export default function PdfEditorClient() {
   // Select an item and synchronize typography toolbar
   const handleSelectTextItem = (item: ExtractedTextItem) => {
     setSelectedTextId(item.id);
-    setToolbarFontFamily(item.fontInfo.family);
+    const exactMatch = AVAILABLE_FONTS.find(
+      (f) => f.value.toLowerCase() === (item.fontInfo.family || "").toLowerCase()
+    );
+    const familyToSet = exactMatch
+      ? exactMatch.value
+      : item.fontInfo.pdfLibFont === StandardFonts.TimesRoman ||
+        item.fontInfo.pdfLibFont === StandardFonts.TimesRomanBold
+      ? "Times New Roman"
+      : item.fontInfo.pdfLibFont === StandardFonts.Courier ||
+        item.fontInfo.pdfLibFont === StandardFonts.CourierBold
+      ? "Courier New"
+      : "Inter";
+    setToolbarFontFamily(familyToSet);
     setToolbarFontSize(item.ptFontSize);
     setToolbarBold(item.fontInfo.isBold);
     setToolbarItalic(item.fontInfo.isItalic);
     setToolbarColor(item.color || "#19191e");
-    const sourceLabel =
-      item.fontInfo.source === "google"
-        ? "Google Font"
-        : item.fontInfo.source === "system"
-          ? "System Font"
-          : "Standard";
-    setDetectedBadgeText(`⚡ Auto-Detected: ${item.fontInfo.family} (${sourceLabel})`);
+    setDetectedBadgeText(`⚡ Auto-Detected: ${item.fontInfo.displayName || familyToSet}`);
   };
 
   // Text In-Place Editing Commit

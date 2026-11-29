@@ -1,4 +1,5 @@
-import { StandardFonts, rgb, RGB } from "pdf-lib";
+import { StandardFonts, rgb } from "pdf-lib";
+import type { RGB } from "pdf-lib";
 
 export type FontSource = "google" | "system" | "standard";
 
@@ -520,7 +521,6 @@ export function detectFontProperties(
   isMonospace?: boolean
 ): DetectedFontInfo {
   const clean = cleanFontName(rawFontName);
-  const isSynthetic = isSyntheticFontName(clean);
   const lower = clean.toLowerCase();
 
   const isBold =
@@ -548,30 +548,64 @@ export function detectFontProperties(
   let displayName = "Inter (Google Font)";
   let cssFamily = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 
-  if (isSynthetic) {
-    if (isSerif) {
-      family = "Times New Roman";
-      source = "system";
-      displayName = isBold ? "Times New Roman Bold" : "Times New Roman (Serif)";
-      cssFamily = "'Times New Roman', Times, Georgia, serif";
-    } else if (isMonospace) {
-      family = "Courier New";
-      source = "system";
-      displayName = isBold ? "Courier New Bold" : "Courier New (Monospace)";
-      cssFamily = "'Courier New', Courier, monospace";
-    } else {
-      family = "Inter";
-      source = "google";
-      displayName = isBold ? "Inter Bold (Google Font)" : "Inter (Google Font)";
-      cssFamily = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
-      loadGoogleFont("Inter");
-    }
+  // 1. Direct standard PDF & generic font mappings
+  if (
+    lower.includes("times") ||
+    lower.includes("roman") ||
+    lower === "serif" ||
+    lower.startsWith("serif") ||
+    isSerif
+  ) {
+    family = "Times New Roman";
+    source = "system";
+    displayName = isBold ? "Times New Roman Bold" : "Times New Roman (Classic Serif)";
+    cssFamily = "'Times New Roman', Times, Georgia, serif";
+  } else if (
+    lower.includes("courier") ||
+    lower.includes("monospace") ||
+    lower.includes("mono") ||
+    isMonospace
+  ) {
+    family = "Courier New";
+    source = "system";
+    displayName = isBold ? "Courier New Bold" : "Courier New (Monospace)";
+    cssFamily = "'Courier New', Courier, monospace";
+  } else if (lower.includes("georgia")) {
+    family = "Georgia";
+    source = "system";
+    displayName = isBold ? "Georgia Bold" : "Georgia (Editorial Serif)";
+    cssFamily = "Georgia, 'Times New Roman', serif";
+  } else if (lower.includes("cambria")) {
+    family = "Cambria";
+    source = "system";
+    displayName = isBold ? "Cambria Bold" : "Cambria (Office Serif)";
+    cssFamily = "Cambria, Georgia, serif";
+  } else if (lower.includes("calibri")) {
+    family = "Calibri";
+    source = "system";
+    displayName = isBold ? "Calibri Bold" : "Calibri (Office Sans)";
+    cssFamily = "Calibri, Candara, 'Segoe UI', Arial, sans-serif";
+  } else if (lower.includes("arial")) {
+    family = "Arial";
+    source = "system";
+    displayName = isBold ? "Arial Bold" : "Arial (Standard Sans)";
+    cssFamily = "Arial, Helvetica, sans-serif";
+  } else if (
+    lower.includes("helvetica") ||
+    lower === "sans-serif" ||
+    lower.startsWith("sans-serif")
+  ) {
+    family = "Helvetica";
+    source = "system";
+    displayName = isBold ? "Helvetica Bold" : "Helvetica (Clean Sans)";
+    cssFamily = "'Helvetica Neue', Helvetica, Arial, sans-serif";
   } else {
     // Check against Google Fonts catalog
-    const matchedGoogleFont = GOOGLE_FONTS_LIST.find((gf) =>
-      lower.includes(gf.toLowerCase().replace(/\s+/g, "")) ||
-      lower.includes(gf.toLowerCase())
-    );
+    const matchedGoogleFont = GOOGLE_FONTS_LIST.find((gf) => {
+      const gfNorm = gf.toLowerCase().replace(/\s+/g, "");
+      const lowerNorm = lower.replace(/[\s\-_]/g, "");
+      return lowerNorm.includes(gfNorm) || lower.includes(gf.toLowerCase());
+    });
 
     if (matchedGoogleFont) {
       family = matchedGoogleFont;
@@ -580,42 +614,31 @@ export function detectFontProperties(
       cssFamily = `'${matchedGoogleFont}', -apple-system, BlinkMacSystemFont, sans-serif`;
       loadGoogleFont(matchedGoogleFont);
     } else {
-      // Check against System & Default fonts
-      const matchedSystemFont = SYSTEM_FONTS_LIST.find((sf) =>
-        lower.includes(sf.toLowerCase().replace(/\s+/g, "")) ||
-        lower.includes(sf.toLowerCase())
-      );
+      // Check against System fonts catalog
+      const matchedSystemFont = SYSTEM_FONTS_LIST.find((sf) => {
+        const sfNorm = sf.toLowerCase().replace(/\s+/g, "");
+        const lowerNorm = lower.replace(/[\s\-_]/g, "");
+        return lowerNorm.includes(sfNorm) || lower.includes(sf.toLowerCase());
+      });
 
       if (matchedSystemFont) {
         family = matchedSystemFont;
         source = "system";
         displayName = `${matchedSystemFont} (System Font)`;
-        if (matchedSystemFont === "Calibri") {
-          cssFamily = "Calibri, Candara, 'Segoe UI', Arial, sans-serif";
-        } else if (matchedSystemFont === "Segoe UI") {
-          cssFamily = "'Segoe UI', -apple-system, Arial, sans-serif";
-        } else if (matchedSystemFont === "Times New Roman") {
-          cssFamily = "'Times New Roman', Times, Georgia, serif";
-        } else if (matchedSystemFont === "Georgia") {
-          cssFamily = "Georgia, 'Times New Roman', serif";
-        } else if (matchedSystemFont === "Courier New") {
-          cssFamily = "'Courier New', Courier, monospace";
-        } else if (matchedSystemFont === "Arial") {
-          cssFamily = "Arial, Helvetica, sans-serif";
-        } else {
-          cssFamily = "'Helvetica Neue', Helvetica, Arial, sans-serif";
-        }
+        cssFamily = `'${matchedSystemFont}', -apple-system, Arial, sans-serif`;
       } else {
-        // Clean fallback
-        const base = clean.replace(
-          /-(Bold|Italic|Regular|Roman|BoldItalic|Oblique|Medium|Light|SemiBold|Black|Thin|MT|PSMT).*$/i,
-          ""
-        ).replace(/MT$/i, "").replace(/PS$/i, "") || "Inter";
-
-        family = base;
-        source = "system";
-        displayName = `${base}${isBold ? " Bold" : ""}${isItalic ? " Italic" : ""}`;
-        cssFamily = `'${base}', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif`;
+        family = isSerif ? "Times New Roman" : isMonospace ? "Courier New" : "Inter";
+        source = isSerif || isMonospace ? "system" : "google";
+        displayName = isSerif
+          ? "Times New Roman (Classic Serif)"
+          : isMonospace
+            ? "Courier New (Monospace)"
+            : "Inter (Google Font)";
+        cssFamily = isSerif
+          ? "'Times New Roman', Times, Georgia, serif"
+          : isMonospace
+            ? "'Courier New', Courier, monospace"
+            : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
       }
     }
   }
