@@ -216,7 +216,14 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                 aspectRatio={dimensions ? `${dimensions.w} / ${dimensions.h}` : "4 / 3"}
               />
             ) : (
-              <div className="slider-comparison-container">
+              <div
+                className="slider-comparison-container"
+                style={{
+                  aspectRatio: dimensions ? `${dimensions.w} / ${dimensions.h}` : "4 / 3",
+                  maxHeight: "600px",
+                  width: "100%",
+                }}
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={originalUrl} alt="Original" className="slider-image" />
                 {isProcessing && (
