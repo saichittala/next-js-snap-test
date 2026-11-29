@@ -3,11 +3,11 @@ module.exports = {
     {
       name: "snapimg-frontend",
       script: "npm",
-      args: "run dev",
+      args: "run dev -- -p 3004",
       watch: false,
       env: {
         NODE_ENV: "development",
-        PORT: 3000,
+        PORT: 3004,
       },
     },
     {
