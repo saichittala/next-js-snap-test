@@ -4,7 +4,7 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
-import { Trash2, UploadCloud } from "lucide-react";
+import { Trash2, UploadCloud, AlertCircle } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Progress } from "@/components/arc/progress/progress";
 import { Checkbox } from "@/components/arc/checkbox/checkbox";
@@ -28,32 +28,51 @@ function getOutputName(name: string): string {
   return name.replace(/\.[^/.]+$/, "") + "_converted.pdf";
 }
 
-function loadImage(file: File): Promise<HTMLImageElement> {
+interface ProcessedImageData {
+  dataUrl: string;
+  width: number;
+  height: number;
+}
+
+function processImageToDataUrl(file: File): Promise<ProcessedImageData> {
   return new Promise((resolve, reject) => {
-    const img = new window.Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(img);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onload = () => {
+        const width = img.naturalWidth || img.width || 800;
+        const height = img.naturalHeight || img.height || 600;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas context is unavailable"));
+          return;
+        }
+        // Fill white background for transparent PNG/WebP/GIF
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
+        resolve({ dataUrl, width, height });
+      };
+      img.onerror = () => reject(new Error(`Failed to decode image ${file.name}`));
+      img.src = reader.result as string;
     };
-    img.onerror = (err) => {
-      URL.revokeObjectURL(url);
-      reject(err);
-    };
-    img.src = url;
+    reader.onerror = () => reject(new Error(`Failed to read file ${file.name}`));
+    reader.readAsDataURL(file);
   });
 }
 
-function addImageToPdfPage(pdf: jsPDF, img: HTMLImageElement, fileType: string) {
+function addImageToPdfPage(pdf: jsPDF, imageData: ProcessedImageData) {
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
   const margin = 10;
   const maxWidth = pageWidth - margin * 2;
   const maxHeight = pageHeight - margin * 2;
 
-  const imgWidth = img.width;
-  const imgHeight = img.height;
-  const ratio = imgWidth / imgHeight;
+  const ratio = imageData.width / imageData.height;
 
   let renderWidth = maxWidth;
   let renderHeight = renderWidth / ratio;
@@ -65,9 +84,8 @@ function addImageToPdfPage(pdf: jsPDF, img: HTMLImageElement, fileType: string) 
 
   const x = (pageWidth - renderWidth) / 2;
   const y = (pageHeight - renderHeight) / 2;
-  const format = fileType === "image/png" ? "PNG" : "JPEG";
 
-  pdf.addImage(img, format, x, y, renderWidth, renderHeight);
+  pdf.addImage(imageData.dataUrl, "JPEG", x, y, renderWidth, renderHeight, undefined, "FAST");
 }
 
 interface ConvertPdfClientProps {
@@ -81,6 +99,7 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isProcessed, setIsProcessed] = useState<boolean>(false);
   const [combinePdf, setCombinePdf] = useState<boolean>(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -119,6 +138,7 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
     setProcessedFiles([]);
     setIsProcessed(false);
     setProgress(0);
+    setErrorMessage(null);
   }, []);
 
   const resetState = useCallback(() => {
@@ -127,6 +147,7 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
     setProcessedFiles([]);
     setProgress(0);
     setIsProcessed(false);
+    setErrorMessage(null);
   }, []);
 
   useEffect(() => {
@@ -140,7 +161,8 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
     if (files.length === 0) return;
 
     setIsProcessing(true);
-    setProgress(0);
+    setErrorMessage(null);
+    setProgress(5);
 
     const total = files.length;
 
@@ -149,11 +171,11 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
         const pdf = new jsPDF("p", "mm", "a4");
 
         for (let i = 0; i < total; i++) {
-          const loadedImg = await loadImage(files[i].file);
+          const imgData = await processImageToDataUrl(files[i].file);
           if (i > 0) {
-            pdf.addPage();
+            pdf.addPage("a4", "portrait");
           }
-          addImageToPdfPage(pdf, loadedImg, files[i].file.type);
+          addImageToPdfPage(pdf, imgData);
           setProgress(Math.floor(((i + 1) / total) * 100));
         }
 
@@ -164,8 +186,8 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
 
         for (let i = 0; i < total; i++) {
           const pdf = new jsPDF("p", "mm", "a4");
-          const loadedImg = await loadImage(files[i].file);
-          addImageToPdfPage(pdf, loadedImg, files[i].file.type);
+          const imgData = await processImageToDataUrl(files[i].file);
+          addImageToPdfPage(pdf, imgData);
           const singleBlob = pdf.output("blob");
           results.push({ blob: singleBlob, name: getOutputName(files[i].file.name) });
           setProgress(Math.floor(((i + 1) / total) * 100));
@@ -174,8 +196,9 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
         setProcessedFiles(results);
       }
       setIsProcessed(true);
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("PDF generation failed:", err);
+      setErrorMessage(err instanceof Error ? err.message : "PDF generation failed. Please try again.");
     } finally {
       setIsProcessing(false);
     }
@@ -305,6 +328,15 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
           </div>
 
           <div className="tool-sidebar-panel">
+            {errorMessage && (
+              <div className="sidebar-card" style={{ borderColor: "var(--danger, #ef4444)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--danger, #ef4444)" }}>
+                  <AlertCircle size={20} />
+                  <span style={{ fontWeight: 600 }}>{errorMessage}</span>
+                </div>
+              </div>
+            )}
+
             {isProcessing && (
               <div className="sidebar-card">
                 <h3 className="sidebar-card-title">Progress</h3>

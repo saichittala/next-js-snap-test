@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { saveAs } from "file-saver";
 import { Eraser, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Progress } from "@/components/arc/progress/progress";
@@ -125,14 +126,21 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
     }
   };
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!resultUrl) return;
-    const a = document.createElement("a");
-    a.href = resultUrl;
-    a.download = `snapimg-nobg-${Date.now()}.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    try {
+      const response = await fetch(resultUrl);
+      const blob = await response.blob();
+      saveAs(blob, `snapimg-nobg-${Date.now()}.png`);
+    } catch {
+      const a = document.createElement("a");
+      a.href = resultUrl;
+      a.download = `snapimg-nobg-${Date.now()}.png`;
+      a.target = "_blank";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
   };
 
   return (

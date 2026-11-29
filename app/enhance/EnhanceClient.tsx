@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { saveAs } from "file-saver";
 import { Sparkles, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
@@ -156,14 +157,21 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
     }
   };
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!resultUrl) return;
-    const a = document.createElement("a");
-    a.href = resultUrl;
-    a.download = `snapimg-enhanced-${Date.now()}.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    try {
+      const response = await fetch(resultUrl);
+      const blob = await response.blob();
+      saveAs(blob, `snapimg-enhanced-${Date.now()}.png`);
+    } catch {
+      const a = document.createElement("a");
+      a.href = resultUrl;
+      a.download = `snapimg-enhanced-${Date.now()}.png`;
+      a.target = "_blank";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
   };
 
   return (
