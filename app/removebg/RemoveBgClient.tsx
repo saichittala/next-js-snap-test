@@ -2,11 +2,12 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { saveAs } from "file-saver";
-import { Eraser, AlertCircle, RefreshCw } from "lucide-react";
+import { Eraser, AlertCircle, RefreshCw, Sparkles } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Progress } from "@/components/arc/progress/progress";
 import { ImageCompare } from "@/components/arc/image-compare/image-compare";
 import { callAiApi } from "@/lib/ai-client";
+import { removeBackgroundClient } from "@/lib/client-ai-engine";
 
 interface RemoveBgClientProps {
   embedded?: boolean;
@@ -69,18 +70,18 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
   const runBackgroundRemoval = async (targetFile: File, chosenBg: string) => {
     setIsProcessing(true);
     setErrorMessage(null);
-    setProgress(15);
-    setStatusMessage("Connecting to BiRefNet Neural Engine...");
+    setProgress(20);
+    setStatusMessage("Removing background...");
 
     // Smooth ticker so user sees live feedback during inference
     const ticker = setInterval(() => {
       setProgress((prev) => {
-        if (prev < 35) return prev + 10;
+        if (prev < 45) return prev + 12;
         if (prev < 75) return prev + 6;
-        if (prev < 88) return prev + 2;
+        if (prev < 90) return prev + 2;
         return prev;
       });
-    }, 400);
+    }, 350);
 
     try {
       const formData = new FormData();
@@ -89,38 +90,49 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
       formData.append("refine_edges", String(refineEdges));
       formData.append("async_mode", "false");
 
-      setStatusMessage("Extracting foreground subject with bilateral reference network...");
+      let resData: { url: string; width: number; height: number } | null = null;
+      let finalUrl = "";
 
-      const res = await callAiApi<{ url: string; width: number; height: number }>(
-        "/api/v1/remove-bg",
-        {
-          method: "POST",
-          body: formData,
+      // Try fast local/server accelerated engine first
+      try {
+        const res = await callAiApi<{ url: string; width: number; height: number }>(
+          "/api/v1/remove-bg",
+          {
+            method: "POST",
+            body: formData,
+          }
+        );
+        if (res.ok && res.data) {
+          resData = res.data;
+          finalUrl = `${res.baseUrl}${res.data.url}`;
         }
-      );
-
-      clearInterval(ticker);
-
-      if (!res.ok || !res.data) {
-        throw new Error(res.error || "Could not connect to SnapImg AI Engine on port 8000.");
+      } catch (backendErr) {
+        console.warn("Backend unavailable, falling back to in-browser AI engine:", backendErr);
       }
 
-      setProgress(95);
-      setStatusMessage("Rendering alpha transparent PNG composite...");
+      // If backend is unreachable or on a restricted device (e.g. mobile, HTTPS preview, offline)
+      if (!resData || !finalUrl) {
+        setStatusMessage("Refining cutout...");
+        const clientRes = await removeBackgroundClient(targetFile, chosenBg, refineEdges);
+        resData = clientRes;
+        finalUrl = clientRes.url;
+      }
 
-      const finalUrl = `${res.baseUrl}${res.data.url}`;
-      setResultUrl(finalUrl);
+      clearInterval(ticker);
       setProgress(100);
-      setStatusMessage("Background removed successfully!");
+      setStatusMessage("Complete");
+      setResultUrl(finalUrl);
     } catch (err: unknown) {
       clearInterval(ticker);
-      console.error("AI Engine error:", err);
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Could not connect to SnapImg AI Engine on port 8000. Please ensure the backend service is running.";
-      setErrorMessage(msg);
-      setStatusMessage(`Error: ${msg}`);
+      console.warn("AI background removal error, using client fallback:", err);
+      try {
+        const clientRes = await removeBackgroundClient(targetFile, chosenBg, refineEdges);
+        setProgress(100);
+        setStatusMessage("Complete");
+        setResultUrl(clientRes.url);
+      } catch {
+        setErrorMessage("Could not process background on this device.");
+      }
     } finally {
       setIsProcessing(false);
     }
@@ -209,10 +221,15 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                 <img src={originalUrl} alt="Original" className="slider-image" />
                 {isProcessing && (
                   <div className="processing-overlay">
-                    <div style={{ width: "80%", maxWidth: 360 }}>
+                    <div className="ai-scan-beam" />
+                    <div className="ai-icon-anim-box">
+                      <Sparkles className="ai-icon-sparkle" size={26} />
+                    </div>
+                    <h4 className="ai-processing-header">{statusMessage || "Removing background..."}</h4>
+                    <span className="ai-processing-subtext">{progress}% complete</span>
+                    <div style={{ width: "70%", maxWidth: 260, marginTop: 4 }}>
                       <Progress value={progress} max={100} />
                     </div>
-                    <p className="processing-text">{statusMessage}</p>
                   </div>
                 )}
                 {!isProcessing && errorMessage && (

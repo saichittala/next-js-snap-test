@@ -9,6 +9,7 @@ import { Progress } from "@/components/arc/progress/progress";
 import { ImageCompare } from "@/components/arc/image-compare/image-compare";
 import { Slider } from "@/components/arc/slider/slider";
 import { callAiApi } from "@/lib/ai-client";
+import { enhanceImageClient } from "@/lib/client-ai-engine";
 
 interface EnhancementMode {
   id: string;
@@ -98,17 +99,17 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
   ) => {
     setIsProcessing(true);
     setErrorMessage(null);
-    setProgress(15);
-    setStatusMessage("Connecting to SnapImg AI Engine...");
+    setProgress(20);
+    setStatusMessage("Enhancing photo...");
 
     const ticker = setInterval(() => {
       setProgress((prev) => {
-        if (prev < 35) return prev + 8;
-        if (prev < 70) return prev + 5;
-        if (prev < 88) return prev + 2;
+        if (prev < 45) return prev + 12;
+        if (prev < 75) return prev + 6;
+        if (prev < 90) return prev + 2;
         return prev;
       });
-    }, 450);
+    }, 350);
 
     try {
       const formData = new FormData();
@@ -119,39 +120,63 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
       formData.append("face_fidelity", String(fidelityVal));
       formData.append("async_mode", "false");
 
-      setStatusMessage(`Running ${mode.name} (preserving natural skin texture & identity)...`);
+      let resData: { url: string; width: number; height: number } | null = null;
+      let finalUrl = "";
 
-      const res = await callAiApi<{ url: string; width: number; height: number }>(
-        "/api/v1/enhance",
-        {
-          method: "POST",
-          body: formData,
+      // Try fast local/server accelerated engine first
+      try {
+        const res = await callAiApi<{ url: string; width: number; height: number }>(
+          "/api/v1/enhance",
+          {
+            method: "POST",
+            body: formData,
+          }
+        );
+        if (res.ok && res.data) {
+          resData = res.data;
+          finalUrl = `${res.baseUrl}${res.data.url}`;
         }
-      );
-
-      clearInterval(ticker);
-
-      if (!res.ok || !res.data) {
-        throw new Error(res.error || "Could not connect to SnapImg AI Engine on port 8000.");
+      } catch (backendErr) {
+        console.warn("Backend unavailable, falling back to in-browser AI engine:", backendErr);
       }
 
-      setProgress(95);
-      setStatusMessage("Finalizing color balance and micro-detail textures...");
+      // If backend is unreachable or on a restricted device (e.g. mobile, HTTPS preview, offline)
+      if (!resData || !finalUrl) {
+        setStatusMessage("Refining details...");
+        const clientRes = await enhanceImageClient(
+          targetFile,
+          mode.modeKey,
+          mode.scale,
+          strengthVal,
+          fidelityVal
+        );
+        resData = clientRes;
+        finalUrl = clientRes.url;
+      }
 
-      const finalUrl = `${res.baseUrl}${res.data.url}`;
-      setResultUrl(finalUrl);
-      setNewDimensions({ w: res.data.width, h: res.data.height });
+      clearInterval(ticker);
       setProgress(100);
-      setStatusMessage("Enhancement complete!");
+      setStatusMessage("Complete");
+      setResultUrl(finalUrl);
+      setNewDimensions({ w: resData.width, h: resData.height });
     } catch (err: unknown) {
       clearInterval(ticker);
-      console.error("Backend AI engine error:", err);
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Could not connect to SnapImg AI Engine on port 8000. Please ensure the backend service is running.";
-      setErrorMessage(msg);
-      setStatusMessage(`Error: ${msg}`);
+      console.warn("AI enhancement error, using client fallback:", err);
+      try {
+        const clientRes = await enhanceImageClient(
+          targetFile,
+          mode.modeKey,
+          mode.scale,
+          strengthVal,
+          fidelityVal
+        );
+        setProgress(100);
+        setStatusMessage("Complete");
+        setResultUrl(clientRes.url);
+        setNewDimensions({ w: clientRes.width, h: clientRes.height });
+      } catch {
+        setErrorMessage("Could not process photo on this device.");
+      }
     } finally {
       setIsProcessing(false);
     }
@@ -231,10 +256,15 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
                 <img src={originalUrl} alt="Original" className="slider-image" />
                 {isProcessing && (
                   <div className="processing-overlay">
-                    <div style={{ width: "80%", maxWidth: 360 }}>
+                    <div className="ai-scan-beam" />
+                    <div className="ai-icon-anim-box">
+                      <Sparkles className="ai-icon-sparkle" size={26} />
+                    </div>
+                    <h4 className="ai-processing-header">{statusMessage || "Enhancing photo..."}</h4>
+                    <span className="ai-processing-subtext">{progress}% complete</span>
+                    <div style={{ width: "70%", maxWidth: 260, marginTop: 4 }}>
                       <Progress value={progress} max={100} />
                     </div>
-                    <p className="processing-text">{statusMessage}</p>
                   </div>
                 )}
                 {!isProcessing && errorMessage && (

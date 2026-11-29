@@ -86,7 +86,9 @@ export async function callAiApi<T = unknown>(
     const fullUrl = `${baseUrl}${normalizedEndpoint}`;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 180000); // 3 minutes max for large models
+      // Fast timeout for candidate probing, 20s for active working connection
+      const timeoutMs = cachedWorkingBaseUrl === baseUrl ? 20000 : 3500;
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
       const mergedOptions: RequestInit = {
         ...options,
