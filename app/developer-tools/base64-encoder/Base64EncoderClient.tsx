@@ -2,6 +2,9 @@
 
 import React, { useState, useRef, ChangeEvent } from "react";
 import { Check, Copy, Download, Trash2, ArrowRightLeft, FileUp, AlertCircle } from "lucide-react";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
+import { Button } from "@/components/arc/button/button";
+import { Badge } from "@/components/arc/badge/badge";
 
 export default function Base64EncoderClient() {
   const [activeTab, setActiveTab] = useState<"encode" | "decode" | "file">("encode");
@@ -113,31 +116,15 @@ export default function Base64EncoderClient() {
     <div className="tool-client-card">
       {/* Navigation tabs */}
       <div className="pdf-control-bar">
-        <div className="flex-align-gap-sm">
-          <button
-            type="button"
-            onClick={() => switchTab("encode")}
-            className={`preset-btn ${activeTab === "encode" ? "active" : ""}`}
-          >
-            Encode Text to Base64
-          </button>
-
-          <button
-            type="button"
-            onClick={() => switchTab("decode")}
-            className={`preset-btn ${activeTab === "decode" ? "active" : ""}`}
-          >
-            Decode Base64 to Text
-          </button>
-
-          <button
-            type="button"
-            onClick={() => switchTab("file")}
-            className={`preset-btn ${activeTab === "file" ? "active" : ""}`}
-          >
-            Encode File to Base64
-          </button>
-        </div>
+        <SegmentedControl
+          value={activeTab}
+          onValueChange={(val) => switchTab(val as "encode" | "decode" | "file")}
+          options={[
+            { value: "encode", label: "Encode Text to Base64" },
+            { value: "decode", label: "Decode Base64 to Text" },
+            { value: "file", label: "Encode File to Base64" },
+          ]}
+        />
       </div>
 
       {errorMsg && (
@@ -174,9 +161,9 @@ export default function Base64EncoderClient() {
             <label className="form-label">
               {activeTab === "encode" ? "Enter Plain Text to Encode:" : "Paste Base64 String to Decode:"}
             </label>
-            <button
-              type="button"
-              className="btn-ghost-sm"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setInputText("");
                 setOutputText("");
@@ -184,7 +171,7 @@ export default function Base64EncoderClient() {
               }}
             >
               <Trash2 size={14} /> Clear
-            </button>
+            </Button>
           </div>
           <textarea
             value={inputText}
@@ -194,14 +181,15 @@ export default function Base64EncoderClient() {
             className="code-block-textarea code-editor-box"
           />
           <div className="flex-justify-end">
-            <button
-              type="button"
-              className="btn-primary flex-align-center"
+            <Button
+              variant="primary"
+              size="md"
+              className="flex-align-center"
               onClick={handleProcess}
             >
               <ArrowRightLeft size={16} />
               {activeTab === "encode" ? "Encode to Base64" : "Decode to Plain Text"}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -209,18 +197,25 @@ export default function Base64EncoderClient() {
       {/* Output card */}
       <div>
         <div className="flex-row-between">
-          <span className="text-sm font-semibold text-foreground">
-            Result Output:
-          </span>
+          <div className="flex-align-gap-sm">
+            <span className="text-sm font-semibold text-foreground">
+              Result Output:
+            </span>
+            {outputText && (
+              <Badge tone="info" size="sm" pill>
+                {outputText.length} characters
+              </Badge>
+            )}
+          </div>
           {outputText && (
             <div className="flex-align-center">
-              <button type="button" className="btn-copy-chip" onClick={copyToClipboard}>
+              <Button variant="ghost" size="sm" onClick={copyToClipboard}>
                 {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                 <span>{copied ? "Copied!" : "Copy Result"}</span>
-              </button>
-              <button type="button" className="btn-outline-sm flex-align-center" onClick={downloadText}>
+              </Button>
+              <Button variant="secondary" size="sm" className="flex-align-center" onClick={downloadText}>
                 <Download size={14} /> Save .txt
-              </button>
+              </Button>
             </div>
           )}
         </div>

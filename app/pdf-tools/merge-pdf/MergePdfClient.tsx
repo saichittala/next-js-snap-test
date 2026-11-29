@@ -3,6 +3,8 @@
 import React, { useState, useRef, ChangeEvent } from "react";
 import { Upload, FilePlus, ArrowUp, ArrowDown, Trash2, Download, CheckCircle, AlertCircle, FileText } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { Button } from "@/components/arc/button/button";
+import { Badge } from "@/components/arc/badge/badge";
 
 interface PdfItem {
   id: string;
@@ -170,7 +172,7 @@ export default function MergePdfClient() {
 
       {pdfList.length === 0 ? (
         <div
-          className={`upload-zone ${isDragging ? "dragging" : ""}`}
+          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -184,39 +186,43 @@ export default function MergePdfClient() {
           </div>
           <h2 className="upload-title">Drop PDF files here to merge into one</h2>
           <p className="upload-subtitle">Combine multiple PDF documents in any order. 100% private & client-side.</p>
-          <button type="button" className="btn-primary">
+          <Button variant="primary" size="md">
             Select PDF Files
-          </button>
+          </Button>
         </div>
       ) : (
         <div>
           <div className="flex-row-between flex-wrap-gap">
-            <div>
+            <div className="flex-align-gap-sm flex-wrap-gap">
               <h3 className="hub-card-title">
-                {pdfList.length} Documents Selected ({totalPages} Total Pages)
+                {pdfList.length} Documents Selected
               </h3>
+              <Badge tone="info" size="sm" pill>
+                {totalPages} Total Pages
+              </Badge>
               <p className="text-secondary text-sm">
                 Drag or use arrows to rearrange sequence before combining.
               </p>
             </div>
             <div className="flex-align-gap-sm">
-              <button
-                type="button"
-                className="btn-outline-sm flex-align-center"
+              <Button
+                variant="secondary"
+                size="sm"
+                className="flex-align-center"
                 onClick={() => fileInputRef.current?.click()}
               >
                 <FilePlus size={16} /> Add More PDFs
-              </button>
-              <button
-                type="button"
-                className="btn-ghost-sm"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   setPdfList([]);
                   setMergedBlobUrl(null);
                 }}
               >
                 <Trash2 size={16} /> Clear All
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -233,8 +239,13 @@ export default function MergePdfClient() {
                     <div className="font-semibold text-foreground truncate-text">
                       {item.name}
                     </div>
-                    <div className="text-secondary text-xs">
-                      {formatBytes(item.size)} {item.pageCount ? `• ${item.pageCount} pages` : ""}
+                    <div className="text-secondary text-xs flex-align-gap-sm">
+                      <span>{formatBytes(item.size)}</span>
+                      {item.pageCount ? (
+                        <Badge tone="neutral" size="sm" pill>
+                          {item.pageCount} pages
+                        </Badge>
+                      ) : null}
                     </div>
                   </div>
                 </div>
@@ -279,23 +290,24 @@ export default function MergePdfClient() {
                 <span className="text-success font-semibold flex-align-center">
                   <CheckCircle size={18} /> Merged Successfully!
                 </span>
-                <button
-                  type="button"
-                  className="btn-primary flex-align-center"
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="flex-align-center"
                   onClick={downloadMerged}
                 >
                   <Download size={18} /> Download Merged PDF
-                </button>
+                </Button>
               </div>
             ) : (
-              <button
-                type="button"
-                className="btn-primary"
+              <Button
+                variant="primary"
+                size="md"
                 disabled={isProcessing || pdfList.length < 2}
                 onClick={mergePdfs}
               >
                 {isProcessing ? "Merging in Browser..." : `Merge ${pdfList.length} Documents`}
-              </button>
+              </Button>
             )}
           </div>
         </div>

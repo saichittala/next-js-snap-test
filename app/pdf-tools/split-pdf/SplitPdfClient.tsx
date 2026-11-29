@@ -4,6 +4,9 @@ import React, { useState, useRef, ChangeEvent } from "react";
 import { Upload, Scissors, FileText, Download, CheckCircle, AlertCircle, RefreshCw } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
 import JSZip from "jszip";
+import { Button } from "@/components/arc/button/button";
+import { Badge } from "@/components/arc/badge/badge";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 
 export default function SplitPdfClient() {
   const [file, setFile] = useState<File | null>(null);
@@ -158,7 +161,7 @@ export default function SplitPdfClient() {
 
       {!file ? (
         <div
-          className={`upload-zone ${isDragging ? "dragging" : ""}`}
+          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -172,21 +175,21 @@ export default function SplitPdfClient() {
           </div>
           <h2 className="upload-title">Drop your multi-page PDF here to split</h2>
           <p className="upload-subtitle">Extract custom page ranges or separate all pages into individual files.</p>
-          <button type="button" className="btn-primary">
+          <Button variant="primary" size="md">
             Select PDF File
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="tool-workspace-grid">
           {/* Left panel: File Info */}
           <div className="tool-panel">
             <div className="panel-header">
-              <h3 className="panel-title">
+              <h3 className="panel-title flex-align-center">
                 <FileText size={18} /> Document Details
               </h3>
-              <button type="button" className="btn-ghost-sm" onClick={handleReset}>
+              <Button variant="ghost" size="sm" onClick={handleReset}>
                 <RefreshCw size={15} /> Choose Another
-              </button>
+              </Button>
             </div>
 
             <div className="metadata-strip-box">
@@ -194,8 +197,8 @@ export default function SplitPdfClient() {
                 {file.name}
               </div>
               <div className="flex-align-gap-lg text-secondary text-sm">
-                <span><strong>Pages:</strong> {pageCount}</span>
-                <span><strong>Size:</strong> {(file.size / (1024 * 1024)).toFixed(2)} MB</span>
+                <span><strong>Pages:</strong> <Badge tone="info" size="sm" pill>{pageCount}</Badge></span>
+                <span><strong>Size:</strong> <Badge tone="neutral" size="sm" pill>{(file.size / (1024 * 1024)).toFixed(2)} MB</Badge></span>
               </div>
             </div>
 
@@ -203,40 +206,21 @@ export default function SplitPdfClient() {
               <label className="form-label">
                 Select Splitting Method:
               </label>
-              <div className="flex-col-gap">
-                <label className={`radio-card ${splitMode === "range" ? "active" : ""}`}>
-                  <input
-                    type="radio"
-                    name="splitMode"
-                    checked={splitMode === "range"}
-                    onChange={() => setSplitMode("range")}
-                  />
-                  <div>
-                    <span className="font-semibold text-foreground">Extract Custom Page Range</span>
-                    <span className="text-secondary text-xs">Specify exact pages or intervals (e.g. 1-3, 5)</span>
-                  </div>
-                </label>
-
-                <label className={`radio-card ${splitMode === "all" ? "active" : ""}`}>
-                  <input
-                    type="radio"
-                    name="splitMode"
-                    checked={splitMode === "all"}
-                    onChange={() => setSplitMode("all")}
-                  />
-                  <div>
-                    <span className="font-semibold text-foreground">Separate All Pages into ZIP</span>
-                    <span className="text-secondary text-xs">Extract every single page into its own individual PDF</span>
-                  </div>
-                </label>
-              </div>
+              <SegmentedControl
+                value={splitMode}
+                onValueChange={(val) => setSplitMode(val as "range" | "all")}
+                options={[
+                  { value: "range", label: "Extract Custom Range" },
+                  { value: "all", label: "Separate All Pages (ZIP)" },
+                ]}
+              />
             </div>
           </div>
 
           {/* Right panel: Controls & Action */}
           <div className="tool-panel">
             <div className="panel-header">
-              <h3 className="panel-title">
+              <h3 className="panel-title flex-align-center">
                 <Scissors size={18} /> Split Configuration
               </h3>
             </div>
@@ -276,14 +260,15 @@ export default function SplitPdfClient() {
                 </a>
               </div>
             ) : (
-              <button
-                type="button"
-                className="btn-primary w-full"
+              <Button
+                variant="primary"
+                size="md"
+                className="w-full flex-align-center"
                 disabled={isProcessing}
                 onClick={executeSplit}
               >
                 {isProcessing ? "Extracting Pages..." : splitMode === "range" ? "Extract Selected Pages" : `Split into ${pageCount} PDFs`}
-              </button>
+              </Button>
             )}
           </div>
         </div>

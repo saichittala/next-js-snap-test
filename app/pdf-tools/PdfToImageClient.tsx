@@ -3,6 +3,8 @@
 import React, { useState, useRef, ChangeEvent } from "react";
 import { Upload, Download, AlertCircle, RefreshCw, Layers } from "lucide-react";
 import JSZip from "jszip";
+import { Button } from "@/components/arc/button/button";
+import { Badge } from "@/components/arc/badge/badge";
 
 interface PdfToImageClientProps {
   defaultFormat: "jpg" | "png";
@@ -171,7 +173,7 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
 
       {!file ? (
         <div
-          className={`upload-zone ${isDragging ? "dragging" : ""}`}
+          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -187,9 +189,9 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
           <p className="upload-subtitle">
             Extract every page into crystal-clear {format.toUpperCase()} images. 100% private in-browser rendering.
           </p>
-          <button type="button" className="btn-primary">
+          <Button variant="primary" size="md">
             Select PDF File
-          </button>
+          </Button>
         </div>
       ) : (
         <div>
@@ -197,8 +199,9 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
           <div className="pdf-control-bar">
             <div>
               <div className="font-bold text-foreground">{file.name}</div>
-              <div className="text-secondary text-sm">
-                {pageCount} Pages • Rendered at {scale}x Resolution
+              <div className="text-secondary text-sm flex-align-gap-sm">
+                <Badge tone="info" size="sm" pill>{pageCount} Pages</Badge>
+                <span>Rendered at {scale}x Resolution</span>
               </div>
             </div>
 
@@ -236,13 +239,13 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
                 </select>
               </div>
 
-              <button
-                type="button"
-                className="btn-ghost-sm"
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={handleReset}
               >
                 <RefreshCw size={15} /> New PDF
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -259,17 +262,23 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
           ) : (
             <div>
               <div className="flex-row-between">
-                <span className="font-semibold text-foreground text-sm">
-                  Converted Pages ({pagePreviews.length})
-                </span>
+                <div className="flex-align-gap-sm">
+                  <span className="font-semibold text-foreground text-sm">
+                    Converted Pages
+                  </span>
+                  <Badge tone="neutral" size="sm" pill>
+                    {pagePreviews.length} pages
+                  </Badge>
+                </div>
                 {pagePreviews.length > 1 && (
-                  <button
-                    type="button"
-                    className="btn-primary flex-align-center"
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="flex-align-center"
                     onClick={downloadAllAsZip}
                   >
                     <Download size={16} /> Download All Pages as ZIP
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -289,16 +298,16 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
                     </div>
 
                     <div className="pdf-page-meta">
-                      <span className="text-secondary font-semibold text-xs">
+                      <Badge tone="info" size="sm" pill>
                         {format.toUpperCase()}
-                      </span>
-                      <button
-                        type="button"
+                      </Badge>
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={() => downloadSinglePage(preview)}
-                        className="badge-btn-info"
                       >
                         <Download size={14} /> Download
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}

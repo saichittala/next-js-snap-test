@@ -2,6 +2,8 @@
 
 import React, { useState, useRef, ChangeEvent } from "react";
 import { Upload, Copy, Check, FileText, Image as ImageIcon, Download, Trash2 } from "lucide-react";
+import { Button } from "@/components/arc/button/button";
+import { Badge } from "@/components/arc/badge/badge";
 
 export default function ImageToBase64Client() {
   const [dataUri, setDataUri] = useState<string>("");
@@ -58,7 +60,7 @@ export default function ImageToBase64Client() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${fileName ? fileName.split(".")[0] : "image"}_base64.txt`;
+    link.download = `${fileName ? fileName.split(".")[0] : "image"}-base64.txt`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -68,7 +70,10 @@ export default function ImageToBase64Client() {
     setFileName("");
     setFileSize(0);
     setMimeType("");
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    setCopiedType(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   const formatBytes = (bytes: number) => {
@@ -80,18 +85,18 @@ export default function ImageToBase64Client() {
   };
 
   return (
-    <div className="tool-client-card">
+    <div className="tool-workspace">
       <input
-        ref={fileInputRef}
         type="file"
-        accept="image/*,.svg"
+        ref={fileInputRef}
         onChange={handleFileChange}
+        accept="image/*,.svg"
         hidden
       />
 
       {!dataUri ? (
         <div
-          className={`upload-zone ${isDragging ? "dragging" : ""}`}
+          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -105,26 +110,26 @@ export default function ImageToBase64Client() {
           </div>
           <h2 className="upload-title">Drop your image here to encode into Base64</h2>
           <p className="upload-subtitle">Supports PNG, JPG, WebP, SVG, GIF, BMP, and ICO (Up to 50MB)</p>
-          <button type="button" className="btn-primary">
+          <Button variant="primary" size="md">
             Select Image
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="tool-workspace-grid">
           {/* Left preview card */}
           <div className="tool-panel">
             <div className="panel-header">
-              <h3 className="panel-title">
+              <h3 className="panel-title flex-align-center">
                 <ImageIcon size={18} /> Image Preview
               </h3>
-              <button
-                type="button"
-                className="btn-ghost-sm"
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={handleReset}
                 title="Upload another image"
               >
-                <Trash2 size={16} /> Reset
-              </button>
+                <Trash2 size={15} /> Reset
+              </Button>
             </div>
 
             <div className="tool-preview-stage preview-stage-medium">
@@ -143,15 +148,15 @@ export default function ImageToBase64Client() {
               </div>
               <div className="metadata-row">
                 <span className="metadata-label">Original Size:</span>
-                <span className="metadata-value">{formatBytes(fileSize)}</span>
+                <Badge tone="neutral" size="sm" pill>{formatBytes(fileSize)}</Badge>
               </div>
               <div className="metadata-row">
-                <span className="metadata-label">Base64 String Size:</span>
-                <span className="metadata-value text-brand">{formatBytes(dataUri.length)} (+33% encoding overhead)</span>
+                <span className="metadata-label">Base64 Payload Size:</span>
+                <Badge tone="info" size="sm" pill>{formatBytes(dataUri.length)} (+33% overhead)</Badge>
               </div>
               <div className="metadata-row">
                 <span className="metadata-label">MIME Type:</span>
-                <span className="metadata-value">{mimeType}</span>
+                <Badge tone="info" size="sm" pill>{mimeType}</Badge>
               </div>
             </div>
           </div>
@@ -159,31 +164,31 @@ export default function ImageToBase64Client() {
           {/* Right output card */}
           <div className="tool-panel">
             <div className="panel-header">
-              <h3 className="panel-title">
+              <h3 className="panel-title flex-align-center">
                 <FileText size={18} /> Base64 Formats & Export
               </h3>
-              <button
-                type="button"
-                className="btn-outline-sm"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={downloadTextFile}
                 title="Download text file with full Base64 string"
               >
-                <Download size={15} /> Download .txt
-              </button>
+                <Download size={14} /> Download .txt
+              </Button>
             </div>
 
             {/* Format 1: Full Data URI */}
             <div className="code-block-card">
               <div className="flex-row-between">
                 <span className="text-sm font-semibold text-foreground">Data URI (RFC 2397):</span>
-                <button
-                  type="button"
-                  className="btn-copy-chip"
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => copyToClipboard(dataUri, "datauri")}
                 >
                   {copiedType === "datauri" ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                   <span>{copiedType === "datauri" ? "Copied!" : "Copy Data URI"}</span>
-                </button>
+                </Button>
               </div>
               <textarea
                 readOnly
@@ -197,14 +202,14 @@ export default function ImageToBase64Client() {
             <div className="code-block-card">
               <div className="flex-row-between">
                 <span className="text-sm font-semibold text-foreground">HTML &lt;img&gt; Embed:</span>
-                <button
-                  type="button"
-                  className="btn-copy-chip"
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => copyToClipboard(htmlSnippet, "html")}
                 >
                   {copiedType === "html" ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                   <span>{copiedType === "html" ? "Copied!" : "Copy HTML"}</span>
-                </button>
+                </Button>
               </div>
               <textarea
                 readOnly
@@ -218,14 +223,14 @@ export default function ImageToBase64Client() {
             <div className="code-block-card">
               <div className="flex-row-between">
                 <span className="text-sm font-semibold text-foreground">CSS background-image:</span>
-                <button
-                  type="button"
-                  className="btn-copy-chip"
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => copyToClipboard(cssSnippet, "css")}
                 >
                   {copiedType === "css" ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                   <span>{copiedType === "css" ? "Copied!" : "Copy CSS"}</span>
-                </button>
+                </Button>
               </div>
               <textarea
                 readOnly
@@ -239,14 +244,14 @@ export default function ImageToBase64Client() {
             <div className="code-block-card">
               <div className="flex-row-between">
                 <span className="text-sm font-semibold text-foreground">Raw Base64 (Payload only):</span>
-                <button
-                  type="button"
-                  className="btn-copy-chip"
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => copyToClipboard(rawBase64, "raw")}
                 >
                   {copiedType === "raw" ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                   <span>{copiedType === "raw" ? "Copied!" : "Copy Raw"}</span>
-                </button>
+                </Button>
               </div>
               <textarea
                 readOnly

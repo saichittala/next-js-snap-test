@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { Check, Copy, Download, Trash2, Code2, AlertTriangle, Sparkles, Minimize2 } from "lucide-react";
+import { Button } from "@/components/arc/button/button";
+import { Badge } from "@/components/arc/badge/badge";
 
 const SAMPLE_JSON = `{
   "platform": "SnapImg Developer Suite",
@@ -97,29 +99,32 @@ export default function JsonFormatterClient() {
       {/* Top Toolbar */}
       <div className="pdf-control-bar">
         <div className="flex-align-gap-sm flex-wrap-gap">
-          <button
-            type="button"
-            className="btn-primary flex-align-center"
+          <Button
+            variant="primary"
+            size="sm"
+            className="flex-align-center"
             onClick={() => formatJson(indentSize)}
           >
             <Sparkles size={16} /> Beautify JSON
-          </button>
+          </Button>
 
-          <button
-            type="button"
-            className="btn-outline-sm flex-align-center"
+          <Button
+            variant="secondary"
+            size="sm"
+            className="flex-align-center"
             onClick={minifyJson}
           >
             <Minimize2 size={15} /> Minify / Compact
-          </button>
+          </Button>
 
-          <button
-            type="button"
-            className="btn-outline-sm flex-align-center"
+          <Button
+            variant="secondary"
+            size="sm"
+            className="flex-align-center"
             onClick={validateJson}
           >
             <Code2 size={15} /> Validate
-          </button>
+          </Button>
 
           <select
             value={indentSize}
@@ -136,19 +141,19 @@ export default function JsonFormatterClient() {
         </div>
 
         <div className="flex-align-gap-sm">
-          <button type="button" className="btn-ghost-sm" onClick={loadSample}>
+          <Button variant="ghost" size="sm" onClick={loadSample}>
             Sample Data
-          </button>
-          <button type="button" className="btn-ghost-sm" onClick={copyToClipboard}>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={copyToClipboard}>
             {copied ? <Check size={15} className="text-success" /> : <Copy size={15} />}
             <span>{copied ? "Copied!" : "Copy"}</span>
-          </button>
-          <button type="button" className="btn-outline-sm" onClick={downloadJson}>
+          </Button>
+          <Button variant="secondary" size="sm" onClick={downloadJson}>
             <Download size={15} /> Save .json
-          </button>
-          <button type="button" className="btn-ghost-sm" onClick={clearEditor}>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={clearEditor} title="Clear Editor">
             <Trash2 size={15} />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -173,7 +178,9 @@ export default function JsonFormatterClient() {
           className="json-editor-textarea"
         />
         <div className="editor-char-counter">
-          {inputJson.length} characters • {inputJson.split("\n").length} lines
+          <Badge tone="neutral" size="sm" pill>
+            {inputJson.length} characters • {inputJson.split("\n").length} lines
+          </Badge>
         </div>
       </div>
     </div>
