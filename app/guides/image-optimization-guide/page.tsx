@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Button } from "@/components/arc/button/button";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -110,14 +111,20 @@ export default function ImageOptimizationGuidePage() {
           Fast, browser-based compression and format conversion tools to supercharge your site&apos;s Core Web Vitals:
         </p>
         <div className="wrap-actions-row">
-          <Link href="/compressimages" className="btn-action-primary">
-            Compress Images Online
+          <Link href="/compressimages">
+            <Button variant="primary" size="md">
+              Compress Images Online
+            </Button>
           </Link>
-          <Link href="/convertwebp" className="btn-action-secondary">
-            Convert to WebP
+          <Link href="/convertwebp">
+            <Button variant="secondary" size="md">
+              Convert to WebP
+            </Button>
           </Link>
-          <Link href="/image-tools/image-resizer" className="btn-action-secondary">
-            Resize Image Dimensions
+          <Link href="/image-tools/image-resizer">
+            <Button variant="secondary" size="md">
+              Resize Image Dimensions
+            </Button>
           </Link>
         </div>
       </div>

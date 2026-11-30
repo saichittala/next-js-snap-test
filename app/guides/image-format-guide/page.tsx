@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Button } from "@/components/arc/button/button";
 import { ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -156,17 +157,25 @@ export default function ImageFormatGuidePage() {
           Try our high-speed, zero-upload in-browser converters to optimize your web assets right now:
         </p>
         <div className="wrap-actions-row">
-          <Link href="/convertwebp" className="btn-action-primary">
-            Convert to WebP
+          <Link href="/convertwebp">
+            <Button variant="primary" size="md">
+              Convert to WebP
+            </Button>
           </Link>
-          <Link href="/convertpng" className="btn-action-secondary">
-            Convert to PNG
+          <Link href="/convertpng">
+            <Button variant="secondary" size="md">
+              Convert to PNG
+            </Button>
           </Link>
-          <Link href="/convertjpg" className="btn-action-secondary">
-            Convert to JPG
+          <Link href="/convertjpg">
+            <Button variant="secondary" size="md">
+              Convert to JPG
+            </Button>
           </Link>
-          <Link href="/compressimages" className="btn-action-secondary">
-            Compress Images
+          <Link href="/compressimages">
+            <Button variant="secondary" size="md">
+              Compress Images
+            </Button>
           </Link>
         </div>
       </div>

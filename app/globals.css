@@ -1374,21 +1374,22 @@ footer,
   top: 6px;
   right: 6px;
   z-index: 2;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-99);
-  background: rgba(0, 0, 0, 0.65);
-  color: #ffffff;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color var(--transition-fast);
+  min-height: 28px !important;
+  min-width: 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border-radius: var(--radius-18, 18px) !important;
+  background: rgba(0, 0, 0, 0.65) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(4px);
 }
 
-.preview-delete-btn:hover {
-  background: rgba(220, 38, 38, 0.9);
+.preview-delete-btn:hover:not(:disabled) {
+  background: var(--danger, #dc2626) !important;
+  border-color: var(--danger, #dc2626) !important;
+  color: #ffffff !important;
 }
 
 /* Sidebar Options Panel */
@@ -1990,35 +1991,47 @@ footer,
 }
 
 .btn-action-primary {
-  padding: 10px 18px;
-  border-radius: var(--radius-sm);
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-18, 18px);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  background: var(--brand);
-  color: #ffffff;
-  border: none;
-  transition: background var(--transition-fast);
+  justify-content: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  background: var(--foreground);
+  color: var(--background);
+  border: 1px solid var(--foreground);
+  transition: opacity var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
 
 .btn-action-primary:hover {
-  background: var(--brand-hover);
+  opacity: 0.91;
+  box-shadow: var(--shadow-resting);
 }
 
 .btn-action-secondary {
-  padding: 10px 18px;
-  border-radius: var(--radius-sm);
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-18, 18px);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  border: 1px solid var(--border);
-  color: var(--text-primary);
+  justify-content: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
   background: var(--surface);
-  transition: border-color var(--transition-fast), background var(--transition-fast);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  transition: background var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.btn-action-secondary:hover {
+  background: var(--surface-muted);
+  box-shadow: var(--shadow-resting);
 }
 
 .guide-article-card {
@@ -2616,15 +2629,12 @@ footer,
 }
 
 .ratio-toggle-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  padding: var(--space-1) 0;
+  font-size: var(--text-sm, 13px);
+  font-weight: 500;
+  padding: 0 var(--space-2);
 }
 
 .preset-grid-4 {
@@ -2640,20 +2650,10 @@ footer,
 }
 
 .preset-btn {
-  padding: var(--space-2) 0;
-  font-size: var(--font-size-sm-compact);
-  font-weight: 600;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: border-color var(--transition-fast), background var(--transition-fast);
-  text-align: center;
-}
-
-.preset-btn:hover {
-  border-color: var(--brand);
+  font-size: var(--text-sm, 13px) !important;
+  font-weight: 500 !important;
+  border-radius: var(--radius-18, 18px) !important;
+  min-height: var(--control-height-sm, 32px) !important;
 }
 
 .json-editor-textarea {

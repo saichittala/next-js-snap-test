@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/arc/badge/badge";
+import { Button } from "@/components/arc/button/button";
 import { ShieldCheck, Cpu, Lock, Sparkles, Zap, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -109,11 +110,15 @@ export default function AboutPage() {
           We believe transparency is the bedrock of digital safety. Our file handling operations are documented in our <Link href="/security" className="text-link">Security & Privacy Architecture</Link> and <Link href="/privacy-policy" className="text-link">Privacy Policy</Link>.
         </p>
         <div className="wrap-actions-row">
-          <Link href="/all-tools" className="btn-action-primary">
-            Explore All Tools <ArrowRight size={16} />
+          <Link href="/all-tools">
+            <Button variant="primary" size="md">
+              Explore All Tools <ArrowRight size={16} />
+            </Button>
           </Link>
-          <Link href="/contact" className="btn-action-secondary">
-            Contact Support
+          <Link href="/contact">
+            <Button variant="secondary" size="md">
+              Contact Support
+            </Button>
           </Link>
         </div>
       </section>

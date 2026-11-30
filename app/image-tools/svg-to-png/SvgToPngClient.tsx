@@ -199,14 +199,16 @@ export default function SvgToPngClient() {
 
               <div className="preset-grid-4">
                 {[1, 2, 4, 8].map((s) => (
-                  <button
+                  <Button
                     key={s}
                     type="button"
+                    variant={scale === s ? "primary" : "secondary"}
+                    size="sm"
                     onClick={() => setScale(s)}
                     className={`preset-btn ${scale === s ? "active" : ""}`}
                   >
                     {s}×
-                  </button>
+                  </Button>
                 ))}
               </div>
 

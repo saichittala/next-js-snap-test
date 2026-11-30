@@ -251,13 +251,19 @@ export default function SplitPdfClient() {
               <div className="notice-box notice-success notice-success-centered">
                 <CheckCircle size={32} className="text-success" />
                 <h4 className="font-bold text-success">Splitting Complete!</h4>
-                <a
-                  href={downloadUrl}
-                  download={downloadFilename}
-                  className="btn-primary flex-align-center"
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="flex-align-center"
+                  onClick={() => {
+                    const link = document.createElement("a");
+                    link.href = downloadUrl;
+                    link.download = downloadFilename;
+                    link.click();
+                  }}
                 >
                   <Download size={18} /> Download {downloadFilename}
-                </a>
+                </Button>
               </div>
             ) : (
               <Button

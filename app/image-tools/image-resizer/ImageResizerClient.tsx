@@ -270,14 +270,16 @@ export default function ImageResizerClient() {
                   />
                 </div>
 
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setLockRatio(!lockRatio)}
                   className={`ratio-toggle-btn ${lockRatio ? "text-brand" : "text-secondary"}`}
                 >
                   {lockRatio ? <Lock size={16} /> : <Unlock size={16} />}
-                  {lockRatio ? "Aspect ratio locked" : "Aspect ratio unlocked"}
-                </button>
+                  <span>{lockRatio ? "Aspect ratio locked" : "Aspect ratio unlocked"}</span>
+                </Button>
               </div>
 
               {/* Percentage Presets */}
@@ -287,14 +289,16 @@ export default function ImageResizerClient() {
                 </span>
                 <div className="preset-grid-4">
                   {[25, 50, 75, 200].map((pct) => (
-                    <button
+                    <Button
                       key={pct}
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => setScalePreset(pct)}
                       className="preset-btn"
                     >
                       {pct}%
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -306,14 +310,16 @@ export default function ImageResizerClient() {
                 </span>
                 <div className="preset-grid-3">
                   {(["png", "jpeg", "webp"] as const).map((fmt) => (
-                    <button
+                    <Button
                       key={fmt}
                       type="button"
+                      variant={format === fmt ? "primary" : "secondary"}
+                      size="sm"
                       onClick={() => setFormat(fmt)}
                       className={`preset-btn ${format === fmt ? "active" : ""}`}
                     >
                       {fmt === "jpeg" ? "JPG" : fmt.toUpperCase()}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>

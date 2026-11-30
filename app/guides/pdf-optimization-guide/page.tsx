@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Button } from "@/components/arc/button/button";
 import { ArrowLeft, Shield, FileCheck, Lock } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -107,17 +108,25 @@ export default function PdfOptimizationGuidePage() {
           Manage your PDF files securely with zero uploads and zero compromise:
         </p>
         <div className="wrap-actions-row">
-          <Link href="/pdf-tools/merge-pdf" className="btn-action-primary">
-            Merge PDF Files
+          <Link href="/pdf-tools/merge-pdf">
+            <Button variant="primary" size="md">
+              Merge PDF Files
+            </Button>
           </Link>
-          <Link href="/pdf-tools/split-pdf" className="btn-action-secondary">
-            Split PDF Pages
+          <Link href="/pdf-tools/split-pdf">
+            <Button variant="secondary" size="md">
+              Split PDF Pages
+            </Button>
           </Link>
-          <Link href="/pdf-tools/pdf-to-jpg" className="btn-action-secondary">
-            PDF to JPG
+          <Link href="/pdf-tools/pdf-to-jpg">
+            <Button variant="secondary" size="md">
+              PDF to JPG
+            </Button>
           </Link>
-          <Link href="/pdf-editor" className="btn-action-secondary">
-            Open PDF Editor
+          <Link href="/pdf-editor">
+            <Button variant="secondary" size="md">
+              Open PDF Editor
+            </Button>
           </Link>
         </div>
       </div>

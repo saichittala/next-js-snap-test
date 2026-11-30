@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/arc/badge/badge";
+import { Button } from "@/components/arc/button/button";
 import { Cpu, CheckCircle2, XCircle, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -147,11 +148,15 @@ export default function HowItWorksPage() {
           SnapImg operates seamlessly across all major modern desktop and mobile browsers supporting ECMAScript 2020 and HTML5 Canvas standards, including Google Chrome, Apple Safari (iOS & macOS), Mozilla Firefox, Microsoft Edge, and Opera.
         </p>
         <div className="wrap-actions-row">
-          <Link href="/all-tools" className="btn-action-primary">
-            Start Using SnapImg <ArrowRight size={16} />
+          <Link href="/all-tools">
+            <Button variant="primary" size="md">
+              Start Using SnapImg <ArrowRight size={16} />
+            </Button>
           </Link>
-          <Link href="/security" className="btn-action-secondary">
-            Read Security Whitepaper
+          <Link href="/security">
+            <Button variant="secondary" size="md">
+              Read Security Whitepaper
+            </Button>
           </Link>
         </div>
       </section>

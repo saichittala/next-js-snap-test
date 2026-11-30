@@ -330,14 +330,16 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
                       className="preview-thumb"
                     />
                     <Tooltip content="Remove file">
-                      <button
+                      <Button
                         type="button"
+                        variant="danger"
+                        size="sm"
                         className="preview-delete-btn"
                         onClick={() => deleteFile(index)}
                         aria-label={`Remove ${item.file.name}`}
                       >
                         <Trash2 width={14} height={14} />
-                      </button>
+                      </Button>
                     </Tooltip>
                   </div>
                 ))}

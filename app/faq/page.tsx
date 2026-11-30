@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/arc/badge/badge";
+import { Button } from "@/components/arc/button/button";
 import { HelpCircle, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -116,11 +117,15 @@ export default function FaqPage() {
             Our technical support team is always available to help you troubleshoot file formatting issues or discuss privacy compliance.
           </p>
           <div className="flex-align-gap">
-            <Link href="/contact" className="btn-action-primary">
-              Contact Support <ArrowRight size={16} />
+            <Link href="/contact">
+              <Button variant="primary" size="md">
+                Contact Support <ArrowRight size={16} />
+              </Button>
             </Link>
-            <Link href="/how-it-works" className="btn-action-secondary">
-              How SnapImg Works
+            <Link href="/how-it-works">
+              <Button variant="secondary" size="md">
+                How SnapImg Works
+              </Button>
             </Link>
           </div>
         </section>
