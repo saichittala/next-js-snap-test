@@ -760,6 +760,26 @@ header.header-site,
   -webkit-backdrop-filter: blur(12px);
 }
 
+.header-site [class*="action"] {
+  height: 34px !important;
+  padding: 0 16px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border-radius: var(--radius-18, 18px) !important;
+  letter-spacing: normal !important;
+}
+
+.header-site [class*="action"][class*="primary"] {
+  background: var(--brand) !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(84, 74, 253, 0.25);
+}
+
+.header-site [class*="action"][class*="primary"]:hover {
+  opacity: 0.92;
+  box-shadow: 0 2px 6px rgba(84, 74, 253, 0.35);
+}
+
 /* Explicit Reset: In-page headers must never stick or overlap site header */
 header.doc-header,
 .doc-header,
@@ -1300,7 +1320,7 @@ footer,
   border-radius: var(--radius-18);
   background: var(--brand-subtle);
   border: none;
-  color: var(--brand);
+  color: var(--text-primary);
   margin-bottom: 16px;
   transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
 }

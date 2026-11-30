@@ -69,17 +69,20 @@ export default function Header({ variant = "mega" }: HeaderProps) {
       links: [
         {
           label: "AI Photo Enhancer",
+          description: "Studio-grade 4K face restoration & clarity",
           icon: <Sparkles size={18} className="tool-icon-svg" />,
           href: "/enhance",
         },
         {
           label: "Remove Background",
+          description: "Hair-level cutout with transparent PNG",
           icon: <Eraser size={18} className="tool-icon-svg" />,
           href: "/removebg",
         },
       ],
       feature: {
         title: "Precision AI Vision Engine",
+        description: "Neural studio processing",
         href: "/enhance",
       },
     },
@@ -200,11 +203,6 @@ export default function Header({ variant = "mega" }: HeaderProps) {
       label: "Guides",
       href: "/guides",
     },
-    {
-      value: "all-tools",
-      label: "All Tools",
-      href: "/all-tools",
-    },
   ];
 
   return (
@@ -226,10 +224,7 @@ export default function Header({ variant = "mega" }: HeaderProps) {
         ),
       }}
       items={navItems}
-      secondaryAction={{
-        label: "About",
-        href: "/about",
-      }}
+      secondaryAction={null}
       primaryAction={{
         label: "All Tools",
         href: "/all-tools",
