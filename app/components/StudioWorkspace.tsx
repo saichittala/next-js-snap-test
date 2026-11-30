@@ -9,10 +9,7 @@ import {
   Camera,
   Zap,
   FileText,
-  FileEdit,
 } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/arc/button/button";
 import EnhanceClient from "@/app/enhance/EnhanceClient";
 import RemoveBgClient from "@/app/removebg/RemoveBgClient";
 import CompressImagesClient from "@/app/compressimages/CompressImagesClient";
@@ -21,7 +18,7 @@ import ConvertJpgClient from "@/app/convertjpg/ConvertJpgClient";
 import ConvertWebpClient from "@/app/convertwebp/ConvertWebpClient";
 import ConvertPdfClient from "@/app/convertpdf/ConvertPdfClient";
 
-export type StudioTabKey = "enhance" | "removebg" | "compress" | "png" | "jpg" | "webp" | "pdf" | "pdfeditor";
+export type StudioTabKey = "enhance" | "removebg" | "compress" | "png" | "jpg" | "webp" | "pdf";
 
 interface StudioToolTab {
   key: StudioTabKey;
@@ -91,14 +88,6 @@ const STUDIO_TABS: StudioToolTab[] = [
     desc: "Combine multiple photos into a crisp A4 PDF or separate page files.",
     icon: FileText,
     badge: { text: "Multi-page", tone: "neutral" },
-  },
-  {
-    key: "pdfeditor",
-    label: "PDF Editor",
-    tagline: "Edit Text, Detect Fonts & Sign",
-    desc: "Full-featured PDF editor: click any text to edit with auto-detected fonts, annotate, redact, and sign.",
-    icon: FileEdit,
-    badge: { text: "Pro Editor", tone: "info" },
   },
 ];
 
@@ -180,24 +169,6 @@ export default function StudioWorkspace() {
           {activeTab === "jpg" && <ConvertJpgClient embedded />}
           {activeTab === "webp" && <ConvertWebpClient embedded />}
           {activeTab === "pdf" && <ConvertPdfClient embedded />}
-          {activeTab === "pdfeditor" && (
-            <div className="pdf-editor-preview-card">
-              <div className="dropzone-container" onClick={() => (window.location.href = "/pdf-editor")}>
-                <div className="dropzone-icon-box">
-                  <FileEdit width={32} height={32} strokeWidth={1.75} />
-                </div>
-                <h3 className="dropzone-heading">Open Full-Screen PDF Editor</h3>
-                <p className="dropzone-hint">
-                  Edit existing text with automatic font detection, sign documents, redact, and draw shapes
-                </p>
-                <Link href="/pdf-editor">
-                  <Button variant="primary" size="lg" className="btn-mt-lg">
-                    Launch PDF Editor Workspace →
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          )}
         </div>
       </main>
     </div>

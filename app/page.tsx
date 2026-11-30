@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CheckCircle2, UploadCloud, Sliders, Download } from "lucide-react";
 import StudioWorkspace from "./components/StudioWorkspace";
+import BentoToolsGrid from "./components/BentoToolsGrid";
 
 export const metadata: Metadata = {
   title: "Free Online Image Compressor, Converter & AI Photo Enhancer | SnapIMG",
@@ -108,6 +109,9 @@ export default function Home() {
           {/* Unified Left-Rail Studio Workspace */}
           <StudioWorkspace />
         </section>
+
+        {/* Bento Grid: All Tools Directory */}
+        <BentoToolsGrid />
 
         {/* Why Choose SnapIMG */}
         <section className="section-container">
