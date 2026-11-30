@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import {
   Sparkles,
   Eraser,
@@ -10,6 +10,7 @@ import {
   Zap,
   FileText,
 } from "lucide-react";
+import { StageSkeleton } from "@/components/arc/skeleton/skeleton";
 import EnhanceClient from "@/app/enhance/EnhanceClient";
 import RemoveBgClient from "@/app/removebg/RemoveBgClient";
 import CompressImagesClient from "@/app/compressimages/CompressImagesClient";
@@ -162,13 +163,15 @@ export default function StudioWorkspace() {
       {/* Right Stage: Active Tool Workspace */}
       <main className="studio-main-stage" role="tabpanel" aria-label={activeTool.label}>
         <div className="studio-stage-content">
-          {activeTab === "enhance" && <EnhanceClient embedded />}
-          {activeTab === "removebg" && <RemoveBgClient embedded />}
-          {activeTab === "compress" && <CompressImagesClient embedded />}
-          {activeTab === "png" && <ConvertPngClient embedded />}
-          {activeTab === "jpg" && <ConvertJpgClient embedded />}
-          {activeTab === "webp" && <ConvertWebpClient embedded />}
-          {activeTab === "pdf" && <ConvertPdfClient embedded />}
+          <Suspense fallback={<StageSkeleton />}>
+            {activeTab === "enhance" && <EnhanceClient embedded />}
+            {activeTab === "removebg" && <RemoveBgClient embedded />}
+            {activeTab === "compress" && <CompressImagesClient embedded />}
+            {activeTab === "png" && <ConvertPngClient embedded />}
+            {activeTab === "jpg" && <ConvertJpgClient embedded />}
+            {activeTab === "webp" && <ConvertWebpClient embedded />}
+            {activeTab === "pdf" && <ConvertPdfClient embedded />}
+          </Suspense>
         </div>
       </main>
     </div>

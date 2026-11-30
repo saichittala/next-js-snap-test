@@ -93,3 +93,157 @@
   gap: 12px;
   background: var(--surface-muted);
 }
+
+/* --------------------------------------------------------------------------
+   Full Page & Tool Skeletons
+   -------------------------------------------------------------------------- */
+.pageSkeleton {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  animation: pageFadeIn 0.25s ease-out;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0.6;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pageHeroSkeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 0 12px;
+}
+
+.workspaceSkeletonCard {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 440px;
+}
+
+.workspaceSkeletonDropzone {
+  flex: 1;
+  min-height: 280px;
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 20px;
+}
+
+.workspaceSkeletonToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle, #f1f5f9);
+}
+
+.cardsGridSkeleton {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+@media (max-width: 840px) {
+  .cardsGridSkeleton {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cardSkeletonItem {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* PDF Editor Full Screen Skeleton */
+.pdfEditorSkeleton {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-muted, #f8fafc);
+  overflow: hidden;
+}
+
+.pdfEditorSkeletonHeader {
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  gap: 16px;
+}
+
+.pdfEditorSkeletonBody {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.pdfEditorSkeletonSidebar {
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pdfEditorSkeletonCanvas {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.pdfEditorSkeletonPage {
+  width: 540px;
+  height: 720px;
+  max-width: 90%;
+  max-height: 90%;
+  background: var(--surface);
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
