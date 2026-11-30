@@ -111,6 +111,13 @@ const IMAGE_TOOLS: ToolCard[] = [
     icon: <Layers size={20} className="tool-icon-svg" />,
   },
   {
+    title: "Image to SVG Vectorizer",
+    desc: "Convert PNG, JPG, and WebP into crisp scalable SVG vectors with smooth Bézier curves and sharp corners.",
+    href: "/image-tools/image-to-svg",
+    badge: "Vector AI",
+    icon: <Sparkles size={20} className="tool-icon-svg" />,
+  },
+  {
     title: "Image Resizer",
     desc: "Quickly scale image width and height with aspect ratio lock and high-quality interpolation.",
     href: "/image-tools/image-resizer",

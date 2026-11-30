@@ -126,6 +126,12 @@ export default function Header({ variant = "mega" }: HeaderProps) {
           icon: <Sparkles size={18} className="tool-icon-svg" />,
           href: "/image-tools/svg-to-png",
         },
+        {
+          label: "Image to SVG",
+          description: "Trace raster into scalable vector curves",
+          icon: <Sparkles size={18} className="tool-icon-svg" />,
+          href: "/image-tools/image-to-svg",
+        },
       ],
       feature: {
         title: "Complete Image Suite",

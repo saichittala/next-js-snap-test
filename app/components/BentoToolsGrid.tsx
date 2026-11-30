@@ -49,6 +49,7 @@ const TOOL_GROUPS: ToolGroup[] = [
       { name: "Convert to JPG", href: "/convertjpg", icon: Camera },
       { name: "Image Resizer", href: "/image-tools/image-resizer", icon: Crop },
       { name: "SVG to PNG", href: "/image-tools/svg-to-png", icon: Sparkles },
+      { name: "Image to SVG", href: "/image-tools/image-to-svg", icon: Sparkles },
     ],
   },
   {

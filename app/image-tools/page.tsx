@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/arc/badge/badge";
-import { ImageIcon, Camera, Zap, Crop, Layers, Minimize2, ArrowRight } from "lucide-react";
+import { ImageIcon, Camera, Zap, Crop, Layers, Minimize2, ArrowRight, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Free Online Image Tools & Converters | SnapImg",
@@ -69,6 +69,13 @@ const TOOLS = [
     desc: "Render XML-based SVG vector graphics into pixel-crisp PNG images at customizable dimensions.",
     href: "/image-tools/svg-to-png",
     icon: <Layers size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "Image to SVG Vectorizer",
+    desc: "Convert PNG, JPG, and WebP into crisp scalable SVG vectors with smooth Bézier curves and sharp corners.",
+    href: "/image-tools/image-to-svg",
+    badge: "Vector AI",
+    icon: <Sparkles size={20} className="tool-icon-svg" />,
   },
   {
     title: "Image Resizer",

@@ -23,6 +23,7 @@
     "@radix-ui/react-tooltip": "^1.4.1",
     "@svgr/webpack": "^8.1.0",
     "file-saver": "^2.0.5",
+    "imagetracerjs": "^1.2.6",
     "jspdf": "^3.0.0",
     "jszip": "^3.10.1",
     "lucide-react": "^1.81.0",
