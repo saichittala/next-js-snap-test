@@ -197,8 +197,10 @@ export function NextActionsPanel({
                   title={secConfig.description}
                   className="next-action-secondary-btn"
                 >
-                  <SecIcon size={14} />
-                  <span>{secConfig.shortLabel}</span>
+                  <span className="next-action-btn-left">
+                    <SecIcon size={15} />
+                    <span>{secConfig.shortLabel}</span>
+                  </span>
                   {secConfig.badge && (
                     <Badge
                       size="sm"
@@ -210,7 +212,7 @@ export function NextActionsPanel({
                           ? "warning"
                           : "neutral"
                       }
-                      className="ml-1"
+                      className="next-action-badge"
                     >
                       {secConfig.badge}
                     </Badge>

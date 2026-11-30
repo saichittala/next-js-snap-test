@@ -69,20 +69,17 @@ export default function Header({ variant = "mega" }: HeaderProps) {
       links: [
         {
           label: "AI Photo Enhancer",
-          description: "Studio-grade 4K face restoration & clarity",
           icon: <Sparkles size={18} className="tool-icon-svg" />,
           href: "/enhance",
         },
         {
           label: "Remove Background",
-          description: "Hair-level cutout with transparent PNG",
           icon: <Eraser size={18} className="tool-icon-svg" />,
           href: "/removebg",
         },
       ],
       feature: {
         title: "Precision AI Vision Engine",
-        description: "Zero upload private client-side & neural studio processing",
         href: "/enhance",
       },
     },
