@@ -1,0 +1,97 @@
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[2]!./node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[3]!./components/arc/accordion/accordion.module.css ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************/
+.accordion_accordion__AZk_z { width: 100%; border-top: 1px solid var(--border); }
+.accordion_item__7yGvX { border-bottom: 1px solid var(--border); }
+.accordion_header__KbkSH { margin: 0; }
+.accordion_trigger__OD2Lm { display: flex; width: 100%; min-height: var(--control-height-lg); align-items: center; justify-content: space-between; gap: var(--space-5); padding: var(--space-2) 0; border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .accordion_trigger__OD2Lm:hover { color: var(--text-secondary); } .accordion_trigger__OD2Lm:hover .accordion_icon__n96gr { color: var(--foreground); } }
+/* Rotation is driven by a spring in accordion.tsx; CSS only handles color. */
+.accordion_icon__n96gr { display: inline-flex; flex: 0 0 auto; color: var(--text-muted); transition: color var(--duration-fast) var(--ease-standard); }
+.accordion_trigger__OD2Lm[data-state="open"] .accordion_icon__n96gr { color: var(--foreground); }
+.accordion_panel__53L_e { overflow: hidden; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
+.accordion_panelInner__T_2GN { overflow-wrap: anywhere; padding: 0 var(--space-8) var(--space-5) 0; }
+.accordion_lg__WOdXX .accordion_trigger__OD2Lm { min-height: 76px; gap: var(--space-8); padding-block: var(--space-5); font-size: var(--text-lg); letter-spacing: var(--tracking-body); }
+.accordion_lg__WOdXX .accordion_panel__53L_e { font-size: var(--text-base); line-height: 1.65; }
+.accordion_lg__WOdXX .accordion_panelInner__T_2GN { max-width: 62ch; padding: 0 var(--space-12) var(--space-6) 0; }
+@media (max-width: 520px) { .accordion_lg__WOdXX .accordion_trigger__OD2Lm { min-height: 68px; font-size: var(--text-base); } .accordion_lg__WOdXX .accordion_panel__53L_e { font-size: var(--text-sm); } .accordion_lg__WOdXX .accordion_panelInner__T_2GN { padding-right: var(--space-6); } }
+@media (prefers-reduced-motion: reduce) { .accordion_trigger__OD2Lm, .accordion_icon__n96gr { transition: none; } }
+
+/*!***********************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[2]!./node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[3]!./components/arc/button/button.module.css ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************/
+.button_button___EXD3 { position: relative; display: inline-flex; min-height: var(--control-height-md); align-items: center; justify-content: center; gap: var(--space-2); border: 1px solid transparent; border-radius: var(--radius-control); padding: 0 var(--space-4); font: inherit; font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), transform 80ms cubic-bezier(0.16, 1, 0.3, 1); }
+.button_button___EXD3:disabled { cursor: not-allowed; opacity: .52; }
+.button_button___EXD3[aria-busy="true"] { cursor: progress; }
+/* Anchors of floating layers never scale: Radix opens on pointerdown and would measure a shrunken trigger. */
+.button_button___EXD3:is([aria-haspopup]:not([aria-haspopup="false"]), [data-state], [role="combobox"]) { transform: none !important; }
+/* The slot's width follows the incoming label on a spring. The label stays centered and may overflow evenly while the slot catches up;
+   the outgoing label pops out of flow against the slot itself, so it keeps its place instead of following the new content box. */
+.button_labelSlot__k6tu3 { position: relative; display: inline-flex; min-width: 0; align-items: center; justify-content: center; transition: opacity var(--duration-fast) var(--ease-standard); }
+.button_labelSlot__k6tu3[data-morphing] { -webkit-clip-path: inset(-50% calc(var(--space-3) * -1)); clip-path: inset(-50% calc(var(--space-3) * -1)); }
+.button_labelContent__aomTc { display: inline-flex; flex: none; align-items: center; }
+.button_labelPhase__q3mAY { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); white-space: nowrap; }
+.button_labelPhase__q3mAY svg { flex: none; }
+.button_primary__1f_en { color: var(--background); background: var(--foreground); border-color: var(--foreground); }
+.button_secondary__LlW_z { color: var(--foreground); background: var(--surface); border-color: var(--border); }
+.button_ghost__3zTXq { color: var(--text-secondary); background: transparent; border-color: transparent; }
+.button_danger__my4nu { color: var(--danger); background: var(--surface); border-color: var(--border); }
+/* A disabled outlined button keeps its shape and fades only its label, so it still reads as a button that is off, not as plain text. */
+.button_secondary__LlW_z:disabled, .button_danger__my4nu:disabled { opacity: 1; color: var(--text-muted); background: var(--surface-muted); border-color: var(--border); }
+.button_danger__my4nu:disabled { color: color-mix(in oklab, var(--danger) 55%, var(--surface-muted)); }
+.button_ghost__3zTXq:disabled { opacity: 1; color: var(--text-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .button_primary__1f_en:hover:not(:disabled) { opacity: .91; box-shadow: var(--shadow-resting); }
+  .button_secondary__LlW_z:hover:not(:disabled) { background: var(--surface-muted); box-shadow: var(--shadow-resting); }
+  .button_ghost__3zTXq:hover:not(:disabled) { color: var(--foreground); background: var(--surface-muted); }
+  .button_danger__my4nu:hover:not(:disabled) { border-color: var(--danger); background: var(--surface-muted); }
+}
+/* Color and tactile scale feedback on press, so touch and menu triggers still answer the finger. */
+.button_button___EXD3:active:not(:disabled):not([aria-haspopup]):not([data-state]):not([role="combobox"]) { transform: scale(0.98); }
+.button_primary__1f_en:active:not(:disabled) { opacity: .84; }
+.button_secondary__LlW_z:active:not(:disabled), .button_ghost__3zTXq:active:not(:disabled) { color: var(--foreground); background: var(--surface-muted); }
+.button_danger__my4nu:active:not(:disabled) { border-color: var(--danger); background: var(--surface-muted); }
+.button_sm__FMuTd { min-height: var(--control-height-sm); border-radius: var(--radius-18, 18px); padding-inline: var(--space-3); font-size: var(--text-sm); }
+.button_md__gakQb { min-height: var(--control-height-md); border-radius: var(--radius-18, 18px); }
+.button_lg__obLy8 { min-height: var(--control-height-lg); border-radius: var(--radius-18, 18px); padding-inline: var(--space-5); font-size: var(--text-sm); }
+/* On touch screens small buttons keep a 44px tap target without growing visually. */
+@media (pointer: coarse) { .button_sm__FMuTd::after { position: absolute; inset: calc((44px - var(--control-height-sm)) / -2) 0; content: ""; } }
+.button_loader__sdjGE { position: absolute; left: 50%; top: 50%; display: grid; width: var(--space-4); height: var(--space-4); margin: calc(var(--space-4) / -2); }
+.button_spinner__rdIGe { border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: button_spin__Cb0Ej .7s linear infinite; } /* motion: continuous spinner loop */
+.button_loadingLabel__3HJVR { opacity: 0; }
+@keyframes button_spin__Cb0Ej { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .button_button___EXD3 { transition: none; } .button_labelSlot__k6tu3 { transition: opacity var(--duration-instant) linear; } .button_spinner__rdIGe { animation-duration: .01ms; animation-iteration-count: 1; } }
+
+/*!***************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[2]!./node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[3]!./components/arc/progress/progress.module.css ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************/
+.progress_progress__pXZV1 { width: 100%; color: var(--text-secondary); font-size: var(--text-sm); } .progress_meta__iVJlo { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; line-height: var(--leading-body); } .progress_label__ddZKd { position: relative; min-width: 0; } .progress_line__q4lE_ { display: block; } .progress_value__aJBVu { display: inline-flex; flex: none; align-items: center; gap: 4px; color: var(--text-muted); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; } .progress_count__MqNke { display: inline-grid; justify-items: end; } /* A hidden "100%" row reserves the widest count, so the check never shifts as the number gains a digit. */ .progress_count__MqNke::before { content: "100%"; height: 0; overflow: hidden; visibility: hidden; } .progress_done__dAi_6 { display: grid; place-items: center; color: var(--success); } .progress_track__T1owC { height: 7px; overflow: hidden; border: 1px solid var(--border); border-radius: 99px; background: var(--surface-muted); } .progress_fill__fz0wa { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--accent); transition: background-color var(--duration-standard) var(--ease-standard); } .progress_progress__pXZV1[data-complete] .progress_fill__fz0wa { background: var(--success); transition-delay: var(--duration-standard); } @media (prefers-reduced-motion: reduce) { .progress_fill__fz0wa, .progress_progress__pXZV1[data-complete] .progress_fill__fz0wa { transition: none; } }
+
+/*!*************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[2]!./node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[3]!./components/arc/image-compare/image-compare.module.css ***!
+  \*************************************************************************************************************************************************************************************************************************************************************************************************/
+.image-compare_root__fvN84 { position: relative; display: block; width: 100%; overflow: clip; container-type: size; isolation: isolate; border-radius: var(--radius-panel); background: var(--surface-muted); cursor: ew-resize; touch-action: pan-y; -moz-user-select: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.image-compare_root__fvN84[data-orientation="vertical"] { cursor: ns-resize; touch-action: pan-x; }
+/* A hairline keeps light photos from bleeding into the page. */
+.image-compare_root__fvN84::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent); pointer-events: none; }
+.image-compare_layer__hoHvq { position: absolute; inset: 0; }
+.image-compare_layer__hoHvq :where(img, picture, video) { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+/* Captions sit on a frosted chip so they read over any photo, below the divider. */
+.image-compare_chip__mqtg3 { position: absolute; z-index: 1; top: var(--space-3); left: var(--space-3); padding: 3px 10px; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--background) 74%, transparent); color: var(--foreground); font-size: var(--text-xs); font-weight: 500; line-height: var(--leading-body); letter-spacing: var(--tracking-body); pointer-events: none; -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); }
+.image-compare_chip__mqtg3[data-place="end"] { right: var(--space-3); left: auto; }
+.image-compare_chip__mqtg3[data-place="bottom"] { top: auto; bottom: var(--space-3); }
+/* The pivot is a frame-sized layer moved by a percentage of itself; its top-left corner is the divider's center. */
+.image-compare_pivot__07OdM { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.image-compare_rotor__NP7gw { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.image-compare_line__H5a3g { position: absolute; top: calc((100cqw + 100cqh) * -1); left: -1px; width: 2px; height: calc((100cqw + 100cqh) * 2); background: var(--surface-raised); box-shadow: 0 0 0 .5px oklch(0% 0 0 / .14); }
+/* The line sits on photography, not on the theme, so it stays light in dark mode too. */
+:root[data-theme="dark"] .image-compare_line__H5a3g { background: var(--foreground); }
+.image-compare_handleSlot__DM5WL { position: absolute; top: 0; left: 0; }
+/* Centered with the translate property; Motion only animates its width and height, so the shape morphs without scaling the icons. */
+.image-compare_handle__WdWHH { position: absolute; top: 0; left: 0; display: grid; box-sizing: border-box; width: 40px; height: 40px; place-items: center; translate: -50% -50%; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: var(--shadow-raised); color: var(--foreground); pointer-events: auto; outline: 0 solid transparent; transition: border-color var(--duration-fast) var(--ease-standard); }
+.image-compare_handle__WdWHH::after { content: ""; position: absolute; inset: -8px; border-radius: inherit; }
+@media (hover: hover) and (pointer: fine) { .image-compare_root__fvN84:hover .image-compare_handle__WdWHH { border-color: var(--border-strong); } }
+.image-compare_chevrons__CTFJn { display: flex; align-items: center; }
+.image-compare_chevron__CNCcb { display: grid; margin-inline: -2.5px; place-items: center; }
+@media (prefers-reduced-motion: reduce) { .image-compare_handle__WdWHH { transition: none; } }
+
