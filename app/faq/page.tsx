@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
+import { Accordion } from "@/components/arc/accordion/accordion";
 import { HelpCircle, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -97,18 +98,18 @@ export default function FaqPage() {
         </header>
 
         <section className="doc-section">
-          <div className="flex-col-gap-md">
-            {FAQ_ITEMS.map((item, idx) => (
-              <div key={idx} className="faq-card-item">
-                <h3 className="hub-card-title">
-                  {item.q}
-                </h3>
-                <p className="contact-desc">
+          <Accordion
+            size="lg"
+            defaultOpen={0}
+            items={FAQ_ITEMS.map((item) => ({
+              title: item.q,
+              content: (
+                <p className="contact-desc" style={{ margin: 0, lineHeight: 1.65 }}>
                   {item.a}
                 </p>
-              </div>
-            ))}
-          </div>
+              ),
+            }))}
+          />
         </section>
 
         <section className="doc-section doc-section-divided">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CheckCircle2, UploadCloud, Sliders, Download } from "lucide-react";
 import StudioWorkspace from "./components/StudioWorkspace";
 import BentoToolsGrid from "./components/BentoToolsGrid";
+import { Accordion } from "@/components/arc/accordion/accordion";
 
 export const metadata: Metadata = {
   title: "Free Online Image Compressor, Converter & AI Photo Enhancer | SnapIMG",
@@ -86,6 +87,25 @@ const howToSteps = [
   },
 ];
 
+const HOME_FAQS = [
+  {
+    q: "Is SnapIMG truly 100% private and client-side?",
+    a: "Yes. Unlike traditional cloud converters, all core image compression, format transcoding, and PDF editing execute entirely in your local browser sandbox via WebAssembly and HTML5 Canvas. Your files never leave your device.",
+  },
+  {
+    q: "Are there any file size limits or hidden subscription paywalls?",
+    a: "SnapIMG is completely free with no subscription tiers, no watermarks, and no mandatory account sign-ups. You can process images up to 30MB per batch without restrictions.",
+  },
+  {
+    q: "How does the AI Photo Enhancer upscale photos to 4K?",
+    a: "SnapIMG uses neural super-resolution and facial restoration models to synthesize authentic micro-textures, skin details, and sharp boundaries rather than simply stretching pixels.",
+  },
+  {
+    q: "Can I batch convert multiple files at once?",
+    a: "Yes. Batch processing is built into all compression and conversion tools. You can drop multiple JPG, PNG, or WebP files and download them individually or as a single consolidated ZIP archive.",
+  },
+];
+
 export default function Home() {
   return (
     <div>
@@ -166,6 +186,26 @@ export default function Home() {
               </p>
             </div>
           </div>
+        </section>
+
+        {/* Frequently Asked Questions */}
+        <section className="section-container" style={{ maxWidth: 840, margin: "0 auto 64px" }}>
+          <h2 className="section-title">Frequently Asked Questions</h2>
+          <p style={{ textAlign: "center", marginBottom: 32, color: "var(--text-secondary)", fontSize: "var(--font-size-sm, 14px)" }}>
+            Everything you need to know about private, in-browser image optimization and AI tools.
+          </p>
+          <Accordion
+            size="lg"
+            defaultOpen={0}
+            items={HOME_FAQS.map((faq) => ({
+              title: faq.q,
+              content: (
+                <p style={{ margin: 0, lineHeight: 1.65, color: "var(--text-secondary)" }}>
+                  {faq.a}
+                </p>
+              ),
+            }))}
+          />
         </section>
       </main>
     </div>

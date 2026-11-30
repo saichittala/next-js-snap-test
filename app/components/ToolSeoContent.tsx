@@ -1,15 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import {
-  ChevronDown,
-  ChevronUp,
   ShieldCheck,
   ArrowRight,
   Sparkles,
   Wrench,
 } from "lucide-react";
+import { Accordion } from "@/components/arc/accordion/accordion";
 
 export type ToolFeatureInput = string | { title: string; description?: string; desc?: string; icon?: React.ReactNode };
 export type ToolUseCaseInput = { title: string; description?: string; desc?: string };
@@ -55,12 +54,6 @@ export default function ToolSeoContent({
   troubleshootingTips,
   proTips,
 }: ToolSeoContentProps) {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
-  const toggleFaq = (idx: number) => {
-    setOpenFaq(openFaq === idx ? null : idx);
-  };
-
   const normalizedFeatures = features.map((f, i) => {
     if (typeof f === "string") {
       return { title: `Feature ${i + 1}`, description: f, icon: undefined };
@@ -216,28 +209,14 @@ export default function ToolSeoContent({
       {allFaqs.length > 0 && (
         <div className="tool-faq-box">
           <h2>Frequently Asked Questions</h2>
-          <div className="flex-col-gap">
-            {allFaqs.map((faq, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div key={idx} className="tool-faq-item">
-                  <button
-                    type="button"
-                    onClick={() => toggleFaq(idx)}
-                    className="tool-faq-btn"
-                  >
-                    <span>{faq.q}</span>
-                    {isOpen ? <ChevronUp size={18} color="var(--brand)" /> : <ChevronDown size={18} color="var(--text-muted)" />}
-                  </button>
-                  {isOpen && (
-                    <div className="tool-faq-content">
-                      <p>{faq.a}</p>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <Accordion
+            size="md"
+            defaultOpen={0}
+            items={allFaqs.map((faq) => ({
+              title: faq.q,
+              content: <p style={{ margin: 0 }}>{faq.a}</p>,
+            }))}
+          />
         </div>
       )}
 
