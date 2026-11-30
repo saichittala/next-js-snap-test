@@ -25,6 +25,7 @@ import { saveAs } from "file-saver";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
 import { Tooltip } from "@/components/arc/tooltip/tooltip";
+import { DropdownMenu } from "@/components/arc/dropdown-menu/dropdown-menu";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { Dialog, DialogContent, DialogClose } from "@/components/arc/dialog/dialog";
 import {
@@ -2072,26 +2073,23 @@ export default function PdfEditorClient() {
               {/* Font Family Selector */}
               <div className="flex-align-gap-sm">
                 <Type size={14} className="text-secondary" />
-                <select
-                  value={toolbarFontFamily}
-                  onChange={(e) => handleToolbarFontFamilyChange(e.target.value)}
-                  className="pdf-font-select"
-                >
-                  <optgroup label="Google Fonts">
-                    {AVAILABLE_FONTS.filter((f) => f.group === "Google Fonts").map((font) => (
-                      <option key={font.value} value={font.value}>
-                        {font.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="System & Default Fonts">
-                    {AVAILABLE_FONTS.filter((f) => f.group === "System & Default Fonts").map((font) => (
-                      <option key={font.value} value={font.value}>
-                        {font.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
+                <DropdownMenu
+                  label={AVAILABLE_FONTS.find((f) => f.value === toolbarFontFamily)?.label || toolbarFontFamily}
+                  align="start"
+                  items={[
+                    ...AVAILABLE_FONTS.filter((f) => f.group === "Google Fonts").map((font) => ({
+                      label: font.label,
+                      selected: toolbarFontFamily === font.value,
+                      onSelect: () => handleToolbarFontFamilyChange(font.value),
+                    })),
+                    ...AVAILABLE_FONTS.filter((f) => f.group === "System & Default Fonts").map((font, idx) => ({
+                      label: font.label,
+                      selected: toolbarFontFamily === font.value,
+                      separatorBefore: idx === 0,
+                      onSelect: () => handleToolbarFontFamilyChange(font.value),
+                    })),
+                  ]}
+                />
               </div>
 
               {/* Font Size Stepper */}

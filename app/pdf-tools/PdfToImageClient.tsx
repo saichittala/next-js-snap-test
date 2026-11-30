@@ -5,6 +5,7 @@ import { Upload, Download, AlertCircle, RefreshCw, Layers, FileArchive } from "l
 import JSZip from "jszip";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
+import { DropdownMenu } from "@/components/arc/dropdown-menu/dropdown-menu";
 import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
 import { executeWorkflowHandoff } from "@/lib/imageWorkflowBridge";
 
@@ -222,37 +223,70 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
             </div>
 
             <div className="flex-align-gap-sm flex-wrap-gap">
-              <div className="flex-align-center">
+              <div className="flex-align-center" style={{ gap: "8px" }}>
                 <span className="text-secondary text-sm font-semibold">Format:</span>
-                <select
-                  value={format}
-                  onChange={(e) => {
-                    const nextFmt = e.target.value as "jpg" | "png";
-                    setFormat(nextFmt);
-                    if (file) handleFile(file);
-                  }}
-                  className="control-select"
-                >
-                  <option value="jpg">JPG (Compact)</option>
-                  <option value="png">PNG (Lossless)</option>
-                </select>
+                <DropdownMenu
+                  label={format === "jpg" ? "JPG (Compact)" : "PNG (Lossless)"}
+                  align="start"
+                  items={[
+                    {
+                      label: "JPG (Compact)",
+                      selected: format === "jpg",
+                      onSelect: () => {
+                        setFormat("jpg");
+                        if (file) handleFile(file);
+                      },
+                    },
+                    {
+                      label: "PNG (Lossless)",
+                      selected: format === "png",
+                      onSelect: () => {
+                        setFormat("png");
+                        if (file) handleFile(file);
+                      },
+                    },
+                  ]}
+                />
               </div>
 
-              <div className="flex-align-center">
+              <div className="flex-align-center" style={{ gap: "8px" }}>
                 <span className="text-secondary text-sm font-semibold">Quality:</span>
-                <select
-                  value={scale}
-                  onChange={(e) => {
-                    const nextScale = Number(e.target.value);
-                    setScale(nextScale);
-                    if (file) handleFile(file);
-                  }}
-                  className="control-select"
-                >
-                  <option value={1}>1x (Standard 72 DPI)</option>
-                  <option value={2}>2x (Retina 150 DPI)</option>
-                  <option value={3}>3x (Ultra HD 300 DPI)</option>
-                </select>
+                <DropdownMenu
+                  label={
+                    scale === 1
+                      ? "1x (72 DPI)"
+                      : scale === 2
+                      ? "2x (150 DPI)"
+                      : "3x (300 DPI)"
+                  }
+                  align="start"
+                  items={[
+                    {
+                      label: "1x (Standard 72 DPI)",
+                      selected: scale === 1,
+                      onSelect: () => {
+                        setScale(1);
+                        if (file) handleFile(file);
+                      },
+                    },
+                    {
+                      label: "2x (Retina 150 DPI)",
+                      selected: scale === 2,
+                      onSelect: () => {
+                        setScale(2);
+                        if (file) handleFile(file);
+                      },
+                    },
+                    {
+                      label: "3x (Ultra HD 300 DPI)",
+                      selected: scale === 3,
+                      onSelect: () => {
+                        setScale(3);
+                        if (file) handleFile(file);
+                      },
+                    },
+                  ]}
+                />
               </div>
 
               <Button

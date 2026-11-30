@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Check, Copy, Download, Trash2, Code2, AlertTriangle, Sparkles, Minimize2 } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
+import { DropdownMenu } from "@/components/arc/dropdown-menu/dropdown-menu";
 
 const SAMPLE_JSON = `{
   "platform": "SnapImg Developer Suite",
@@ -126,18 +127,28 @@ export default function JsonFormatterClient() {
             <Code2 size={15} /> Validate
           </Button>
 
-          <select
-            value={indentSize}
-            onChange={(e) => {
-              const sz = Number(e.target.value);
-              setIndentSize(sz);
-              formatJson(sz);
-            }}
-            className="control-select"
-          >
-            <option value={2}>2 Spaces</option>
-            <option value={4}>4 Spaces</option>
-          </select>
+          <DropdownMenu
+            label={`${indentSize} Spaces`}
+            align="start"
+            items={[
+              {
+                label: "2 Spaces",
+                selected: indentSize === 2,
+                onSelect: () => {
+                  setIndentSize(2);
+                  formatJson(2);
+                },
+              },
+              {
+                label: "4 Spaces",
+                selected: indentSize === 4,
+                onSelect: () => {
+                  setIndentSize(4);
+                  formatJson(4);
+                },
+              },
+            ]}
+          />
         </div>
 
         <div className="flex-align-gap-sm">
