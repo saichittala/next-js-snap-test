@@ -19,9 +19,10 @@ export interface DropdownItem {
 }
 
 export interface DropdownMenuProps {
-  label: string;
+  label?: string;
   items: DropdownItem[];
   icon?: ReactNode;
+  trigger?: ReactNode;
   className?: string;
   menuClassName?: string;
   align?: "start" | "center" | "end";
@@ -58,9 +59,10 @@ function TriggerLabel({ text }: { text: string }) {
 }
 
 export function DropdownMenu({
-  label,
+  label = "",
   items,
   icon,
+  trigger,
   className,
   menuClassName,
   align = "start",
@@ -88,11 +90,17 @@ export function DropdownMenu({
   }
   return (
     <DropdownPrimitive.Root onOpenChange={open => { if (open) { window.clearTimeout(clearTimer.current); setHighlight(null); } }}>
-      <DropdownPrimitive.Trigger className={[styles.trigger, className].filter(Boolean).join(" ")} type="button">
-        {icon && <span className={styles.triggerIcon} aria-hidden="true">{icon}</span>}
-        <TriggerLabel text={label} />
-        <ChevronDown className={styles.chevron} size={15} strokeWidth={1.8} aria-hidden="true" />
-      </DropdownPrimitive.Trigger>
+      {trigger ? (
+        <DropdownPrimitive.Trigger asChild className={className}>
+          {trigger}
+        </DropdownPrimitive.Trigger>
+      ) : (
+        <DropdownPrimitive.Trigger className={[styles.trigger, className].filter(Boolean).join(" ")} type="button">
+          {icon && <span className={styles.triggerIcon} aria-hidden="true">{icon}</span>}
+          <TriggerLabel text={label} />
+          <ChevronDown className={styles.chevron} size={15} strokeWidth={1.8} aria-hidden="true" />
+        </DropdownPrimitive.Trigger>
+      )}
       <DropdownPrimitive.Portal>
         <DropdownPrimitive.Content
           className={[styles.menu, menuClassName].filter(Boolean).join(" ")}
@@ -117,7 +125,7 @@ export function DropdownMenu({
             }}
           />
           {items.map((item, index) => (
-            <Fragment key={item.label}>
+            <Fragment key={`${item.label}-${index}`}>
               {item.separatorBefore && <DropdownPrimitive.Separator className={styles.separator} />}
               <DropdownPrimitive.Item
                 className={[styles.item, item.destructive ? styles.destructive : ""].filter(Boolean).join(" ")}

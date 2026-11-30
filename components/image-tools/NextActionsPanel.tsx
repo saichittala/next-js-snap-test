@@ -22,6 +22,7 @@ import {
   calculateSavings,
 } from "@/lib/imageWorkflowBridge";
 import { Button } from "@/components/arc/button/button";
+import { Badge } from "@/components/arc/badge/badge";
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   FileArchive,
@@ -115,18 +116,25 @@ export function NextActionsPanel({
       {/* Primary Recommendation Row */}
       {primaryConfig && (
         <div className="next-action-hero-card">
-          <div className="next-action-hero-left">
-            <div className="next-action-hero-icon-box">
-              <PrimaryIcon size={17} />
+          <div className="next-action-hero-header">
+            <div className="next-action-hero-left">
+              <div className="next-action-hero-icon-box">
+                <PrimaryIcon size={17} />
+              </div>
+              <div className="next-action-hero-info">
+                <span className="next-action-hero-label">{primaryConfig.label}</span>
+              </div>
             </div>
-            <div className="next-action-hero-info">
-              <span className="next-action-hero-label">{primaryConfig.label}</span>
-              {primaryConfig.badge && (
-                <span className="next-action-hero-badge">
-                  {primaryConfig.badge}
-                </span>
-              )}
-            </div>
+            {primaryConfig.badge && (
+              <Badge
+                tone={primaryConfig.badgeTone || "success"}
+                size="sm"
+                pill
+                className="next-action-hero-badge"
+              >
+                {primaryConfig.badge}
+              </Badge>
+            )}
           </div>
 
           {/* Quick Action Buttons */}

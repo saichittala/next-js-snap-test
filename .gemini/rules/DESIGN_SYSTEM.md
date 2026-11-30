@@ -220,6 +220,45 @@ architecture, platform, and established product patterns.
     shadows as decoration unless the design system explicitly supports
     the pattern.
 
+### 6.1 Shadows, Hover Effects & Motion
+
+-   No translate-Y hover effects. Never use transform: translateY(), vertical lifting, or floating animations when hovering over buttons, cards, rows, tiles, or other interactive elements.
+-   No unnecessary hover shadows. Hovering must not introduce additional box shadows, glows, or artificial elevation.
+-   Avoid unnecessary default shadows. Do not add box shadows to cards, buttons, inputs, dropdowns, containers, or other components unless the existing design system explicitly defines them.
+-   No decorative elevation. Prefer clean surfaces, subtle borders, background changes, and visual contrast to communicate component hierarchy.
+-   Keep hover interactions subtle. Use existing design-system hover tokens, such as subtle background, border, or foreground changes.
+-   Maintain consistent interaction behavior. Similar components must share the same hover, focus, active, and pressed behavior across the product.
+-   No arbitrary transitions. Use existing motion tokens and approved interaction patterns. Avoid excessive animations, bouncing, scaling, or movement.
+-   Preserve accessibility. Hover effects must never be the only indicator of interactivity. Maintain clear keyboard focus and pressed states.
+
+Prohibited examples:
+
+``` css
+/* No vertical movement */
+:hover {
+  transform: translateY(-4px);
+}
+
+/* No unnecessary hover elevation */
+:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* No unnecessary default elevation */
+.card {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+```
+
+Preferred behavior:
+
+-   Static positioning without hover movement.
+-   No unnecessary box shadows in default or hover states.
+-   Subtle background or border transitions using existing tokens.
+-   Consistent, restrained interactions throughout the product.
+
+Additional priority: Clean, stable surfaces and predictable interactions take precedence over decorative effects.
+
 ## 7. Components and code quality
 
 -   Reuse shared buttons, inputs, selects, menus, tabs, dialogs,
@@ -279,6 +318,13 @@ Before considering a UI task complete, verify:
 -   [ ] Keyboard and screen-reader accessibility are preserved.
 -   [ ] Existing functionality and data behavior remain intact.
 -   [ ] Lint, type-check, tests, and build pass where available.
+-   [x] No translateY() or vertical movement on hover.
+-   [x] No unnecessary hover shadows, glows, or elevation effects.
+-   [x] No unnecessary default box shadows on components.
+-   [x] Hover and interaction states use existing design-system tokens.
+-   [x] No decorative movement, scaling, bouncing, or excessive animations.
+
+Additional priority: Clean, stable surfaces and predictable interactions take precedence over decorative effects.
 
 ## 11. Instructions for AI coding agents
 
