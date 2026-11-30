@@ -11,7 +11,6 @@ import {
   ZoomOut,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
   ArrowLeft,
   Undo2,
   Redo2,
@@ -129,14 +128,19 @@ function EditableTextItem({
   const inputHeight = Math.round(fontSize * 1.35);
   const inputTop = Math.round(baselineY - fontSize * 1.05);
 
-  const approxCharWidth = fontSize * 0.54;
+  const approxCharWidth = fontSize * 0.65;
+  const originalMeasuredWidth = Math.round(item.ptWidth * zoom);
+  const textLenRatio = item.originalText.length > 0 ? (item.text || "").length / item.originalText.length : 1;
   const editedTextWidth = Math.max(
-    Math.round((item.text || "").length * approxCharWidth) + 8,
+    Math.round(originalMeasuredWidth * textLenRatio) + 12,
+    Math.round((item.text || "").length * approxCharWidth) + 16,
+    originalMeasuredWidth,
     24
   );
   const inputWidth = Math.max(
-    Math.round(localText.length * approxCharWidth) + 16,
+    Math.round(localText.length * approxCharWidth) + 24,
     editedTextWidth,
+    originalMeasuredWidth + 16,
     48
   );
 
@@ -148,7 +152,7 @@ function EditableTextItem({
         left: x,
         top: inputTop,
         width: item.isEdited ? `${editedTextWidth}px` : undefined,
-        minWidth: item.isEdited ? undefined : Math.max(Math.round(item.ptWidth * zoom), 24),
+        minWidth: Math.max(originalMeasuredWidth, 24),
         height: inputHeight,
         fontSize: `${fontSize}px`,
         lineHeight: `${inputHeight}px`,
@@ -502,15 +506,16 @@ export default function PdfEditorClient() {
       const itemWidth = Math.max(item.ptWidth * zoom, 24);
       const itemFontSize = Math.round(item.ptFontSize * zoom);
 
-      const clearLeft = Math.max(0, itemX - 3);
-      const clearTop = itemBaselineY - itemFontSize * 1.10;
+      const clearLeft = Math.max(0, itemX - 4);
+      const clearTop = itemBaselineY - itemFontSize * 1.15;
+      const textLenRatio = item.originalText.length > 0 ? (item.text || "").length / item.originalText.length : 1;
       const clearWidth =
         Math.max(
-          itemWidth,
-          (item.originalText || "").length * (itemFontSize * 0.68),
-          item.text.length * (itemFontSize * 0.68)
-        ) + 8;
-      const clearHeight = itemFontSize * 1.48;
+          itemWidth * Math.max(1, textLenRatio),
+          (item.originalText || "").length * (itemFontSize * 0.72),
+          item.text.length * (itemFontSize * 0.72)
+        ) + 16;
+      const clearHeight = itemFontSize * 1.55;
 
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(clearLeft, clearTop, clearWidth, clearHeight);
@@ -765,15 +770,16 @@ export default function PdfEditorClient() {
               const itemWidth = Math.max(item.ptWidth * zoom, 24);
               const itemFontSize = Math.round(item.ptFontSize * zoom);
 
-              const clearLeft = Math.max(0, itemX - 3);
-              const clearTop = itemBaselineY - itemFontSize * 1.10;
+              const clearLeft = Math.max(0, itemX - 4);
+              const clearTop = itemBaselineY - itemFontSize * 1.15;
+              const textLenRatio = item.originalText.length > 0 ? (item.text || "").length / item.originalText.length : 1;
               const clearWidth =
                 Math.max(
-                  itemWidth,
-                  (item.originalText || "").length * (itemFontSize * 0.68),
-                  item.text.length * (itemFontSize * 0.68)
-                ) + 8;
-              const clearHeight = itemFontSize * 1.48;
+                  itemWidth * Math.max(1, textLenRatio),
+                  (item.originalText || "").length * (itemFontSize * 0.72),
+                  item.text.length * (itemFontSize * 0.72)
+                ) + 16;
+              const clearHeight = itemFontSize * 1.55;
 
               // Whiteout original canvas text cleanly in CSS coordinates
               offCtx.fillStyle = "#ffffff";
@@ -2183,8 +2189,8 @@ export default function PdfEditorClient() {
 
               {/* Detected Font Match Badge */}
               {detectedBadgeText && (
-                <Badge tone="info" size="sm" pill icon={<Sparkles size={12} />}>
-                  {detectedBadgeText}
+                <Badge tone="neutral" size="sm" pill>
+                  {detectedBadgeText.replace("⚡ Auto-Detected: ", "Auto: ")}
                 </Badge>
               )}
             </div>

@@ -3917,13 +3917,13 @@ input[type="range"] {
 }
 
 .pdf-text-extract-box.is-hoverable:hover {
-  background: rgba(84, 74, 253, 0.06) !important;
-  outline: 1.5px dashed var(--brand) !important;
+  background: var(--surface-hover) !important;
+  outline: 1.5px dashed var(--primary) !important;
 }
 
 .pdf-text-extract-box.is-edited {
-  background: #ffffff !important;
-  color: #19191e;
+  background: var(--surface) !important;
+  color: var(--foreground);
   z-index: 20;
 }
 
@@ -4291,14 +4291,14 @@ input[type="range"] {
 .pdf-tool-palette-arc {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.95);
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--surface);
   backdrop-filter: blur(12px);
-  border: 1px solid var(--border-light);
-  border-radius: 9999px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 10px;
   z-index: 10;
 }
 
@@ -4320,14 +4320,14 @@ input[type="range"] {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 6px 14px;
-  background: rgba(255, 255, 255, 0.96);
+  gap: 8px;
+  padding: 4px 12px;
+  background: var(--surface);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--border-light);
-  border-radius: 9999px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
   margin-bottom: 10px;
   z-index: 15;
   animation: fadeIn 0.15s ease-out;
