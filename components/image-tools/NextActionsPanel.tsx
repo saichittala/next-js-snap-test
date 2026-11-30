@@ -22,7 +22,6 @@ import {
   calculateSavings,
 } from "@/lib/imageWorkflowBridge";
 import { Button } from "@/components/arc/button/button";
-import { Badge } from "@/components/arc/badge/badge";
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   FileArchive,
@@ -95,20 +94,14 @@ export function NextActionsPanel({
 
   return (
     <div className={`next-actions-panel ${className}`}>
-      {/* Header with workflow indicator */}
+      {/* Minimal Header */}
       <div className="next-actions-header">
-        <div className="next-actions-title-wrap">
-          <div className="next-actions-sparkle-pill">
-            <Zap size={13} className="next-actions-zap" />
-            <span>Fast-Track Workflow</span>
-          </div>
-          <h4 className="next-actions-heading">
-            Next Action with {count === 1 ? "this image" : `these ${count} images`}
-          </h4>
-        </div>
+        <h4 className="next-actions-heading">
+          Next Action
+        </h4>
         {processedBytes && processedBytes > 0 && (
           <div className="next-actions-stat-badge">
-            <span className="stat-label">Output Size:</span>
+            <span className="stat-label">Size:</span>
             <span className="stat-value">{formatFileSize(processedBytes)}</span>
             {savings && savings.percent !== 0 && (
               <span className={`stat-pill ${savings.isSmaller ? "is-smaller" : "is-larger"}`}>
@@ -119,35 +112,40 @@ export function NextActionsPanel({
         )}
       </div>
 
-      <p className="next-actions-subtitle">
-        Continue editing immediately without downloading and re-uploading.
-      </p>
-
-      {/* Prominent Primary Recommendation Card */}
+      {/* Primary Recommendation Row */}
       {primaryConfig && (
         <div className="next-action-hero-card">
-          <div className="next-action-hero-top">
+          <div className="next-action-hero-left">
             <div className="next-action-hero-icon-box">
-              <PrimaryIcon size={22} />
+              <PrimaryIcon size={17} />
             </div>
             <div className="next-action-hero-info">
-              <div className="next-action-hero-title-row">
-                <span className="next-action-hero-label">{primaryConfig.label}</span>
-                {primaryConfig.badge && (
-                  <span className={`hero-badge badge-${primaryConfig.badgeTone || "info"}`}>
-                    {primaryConfig.badge}
-                  </span>
-                )}
-              </div>
-              <p className="next-action-hero-desc">{primaryConfig.description}</p>
+              <span className="next-action-hero-label">{primaryConfig.label}</span>
+              {primaryConfig.badge && (
+                <span className="next-action-hero-badge">
+                  {primaryConfig.badge}
+                </span>
+              )}
             </div>
           </div>
 
           {/* Quick Action Buttons */}
-          <div className="next-action-hero-buttons">
+          <div className="next-action-hero-actions">
+            {inlineCompress && inlineCompress.isAvailable && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className={`next-action-inline-toggle ${inlineCompress.isActive ? "is-active" : ""}`}
+                onClick={inlineCompress.onToggle}
+              >
+                <SlidersHorizontal size={14} />
+                <span>{inlineCompress.isActive ? "Hide" : "In-Place"}</span>
+              </Button>
+            )}
             <Button
               variant="primary"
-              size="md"
+              size="sm"
               type="button"
               className="next-action-primary-btn"
               loading={navigatingKey === primaryConfig.key}
@@ -155,21 +153,8 @@ export function NextActionsPanel({
               onClick={() => handleAction(primaryConfig.key)}
             >
               <span>{count > 1 ? `${primaryConfig.label} (${count})` : primaryConfig.label}</span>
-              <ArrowRight size={16} />
+              <ArrowRight size={14} />
             </Button>
-
-            {inlineCompress && inlineCompress.isAvailable && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="md"
-                className={`next-action-inline-toggle ${inlineCompress.isActive ? "is-active" : ""}`}
-                onClick={inlineCompress.onToggle}
-              >
-                <SlidersHorizontal size={14} />
-                <span>{inlineCompress.isActive ? "Hide Quick Compress" : "Quick Compress In-Place"}</span>
-              </Button>
-            )}
           </div>
         </div>
       )}
@@ -177,7 +162,6 @@ export function NextActionsPanel({
       {/* Secondary Quick Action Buttons */}
       {secondaryActionKeys && secondaryActionKeys.length > 0 && (
         <div className="next-action-secondary-group">
-          <span className="secondary-label">Other Tools:</span>
           <div className="next-action-chips-list">
             {secondaryActionKeys.map((secKey) => {
               const secConfig = WORKFLOW_TOOLS_CONFIG[secKey];
@@ -197,26 +181,8 @@ export function NextActionsPanel({
                   title={secConfig.description}
                   className="next-action-secondary-btn"
                 >
-                  <span className="next-action-btn-left">
-                    <SecIcon size={15} />
-                    <span>{secConfig.shortLabel}</span>
-                  </span>
-                  {secConfig.badge && (
-                    <Badge
-                      size="sm"
-                      pill
-                      tone={
-                        secConfig.badgeTone === "success"
-                          ? "success"
-                          : secConfig.badgeTone === "warning"
-                          ? "warning"
-                          : "neutral"
-                      }
-                      className="next-action-badge"
-                    >
-                      {secConfig.badge}
-                    </Badge>
-                  )}
+                  <SecIcon size={14} />
+                  <span>{secConfig.shortLabel}</span>
                 </Button>
               );
             })}
