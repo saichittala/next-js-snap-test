@@ -128,20 +128,18 @@ function EditableTextItem({
   const inputHeight = Math.round(fontSize * 1.35);
   const inputTop = Math.round(baselineY - fontSize * 1.05);
 
-  const approxCharWidth = fontSize * 0.65;
+  const approxCharWidth = fontSize * 0.58;
   const originalMeasuredWidth = Math.round(item.ptWidth * zoom);
-  const textLenRatio = item.originalText.length > 0 ? (item.text || "").length / item.originalText.length : 1;
   const editedTextWidth = Math.max(
-    Math.round(originalMeasuredWidth * textLenRatio) + 12,
-    Math.round((item.text || "").length * approxCharWidth) + 16,
     originalMeasuredWidth,
-    24
+    Math.round((item.text || "").length * approxCharWidth) + 4,
+    16
   );
   const inputWidth = Math.max(
-    Math.round(localText.length * approxCharWidth) + 24,
+    Math.round(localText.length * approxCharWidth) + 16,
     editedTextWidth,
-    originalMeasuredWidth + 16,
-    48
+    originalMeasuredWidth + 8,
+    32
   );
 
   return (
@@ -258,11 +256,23 @@ function EditableTextItem({
   );
 }
 
+function isNumberOrAmount(s: string): boolean {
+  if (!s) return false;
+  const t = s.trim();
+  // Matches "1", "18,635.60", "₹18,635.60", "$50.00", "9%", "10.5", "3,354.40", "22,990.00", etc.
+  return /^[$€£¥₹Rs\.]*\s*[\d,]+(\.\d+)?%?$/i.test(t);
+}
+
+function isCurrencySymbol(s: string): boolean {
+  if (!s) return false;
+  const t = s.trim();
+  return /^[$€£¥₹]|^(Rs\.?)$/i.test(t);
+}
+
 /**
  * Robust line and phrase clustering algorithm.
- * Groups fragments on the same baseline into unified lines/phrases
- * (e.g. "https://" + "saichittala" + ".space/" becomes "https://saichittala.space/"),
- * with adaptive baseline matching and punctuation preservation.
+ * Groups fragments on the same baseline into unified words/phrases
+ * while strictly respecting table columns, tabs, numbers, and layout boundaries.
  */
 function clusterAndMergeTextItems(
   rawItems: {
@@ -282,17 +292,17 @@ function clusterAndMergeTextItems(
 
   // Sort items top-to-bottom, then left-to-right
   const sorted = [...rawItems].sort((a, b) => {
-    if (Math.abs(b.ty - a.ty) > 3) {
+    if (Math.abs(b.ty - a.ty) > 2.5) {
       return b.ty - a.ty;
     }
     return a.tx - b.tx;
   });
 
-  // Group into lines using running baseline average
+  // Group into lines using strict baseline matching
   const lines: { baseTy: number; items: typeof rawItems }[] = [];
 
   for (const it of sorted) {
-    const tolerance = Math.max(3.2, it.ptFontSize * 0.36);
+    const tolerance = Math.max(1.8, Math.min(3.2, it.ptFontSize * 0.25));
     let matchedLine = lines.find((l) => {
       const lineAvgY = l.items.reduce((acc, cur) => acc + cur.ty, 0) / l.items.length;
       return Math.abs(lineAvgY - it.ty) <= tolerance;
@@ -322,11 +332,51 @@ function clusterAndMergeTextItems(
       const prevEndX = prev.tx + prev.ptWidth;
       const gap = curr.tx - prevEndX;
 
-      // Group fragments that are adjacent words or parts of the same phrase.
-      // Gap must not exceed inter-column / margin distance.
-      const maxInlineGap = Math.max(22, curr.ptFontSize * 2.2);
+      const prevTrim = prev.str.trim();
+      const currTrim = curr.str.trim();
 
-      if (gap >= -15 && gap <= maxInlineGap) {
+      let shouldMerge = false;
+
+      // Only consider merging if items are sequentially arranged with no backwards overlap
+      if (gap >= -4) {
+        const sameFont =
+          prev.fontInfo.family === curr.fontInfo.family &&
+          prev.fontInfo.isBold === curr.fontInfo.isBold &&
+          Math.abs(prev.ptFontSize - curr.ptFontSize) <= 1.5;
+
+        const prevIsCurrency = isCurrencySymbol(prevTrim);
+        const currIsCurrency = isCurrencySymbol(currTrim);
+        const prevIsNum = isNumberOrAmount(prevTrim);
+        const currIsNum = isNumberOrAmount(currTrim);
+
+        if (prevIsCurrency && currIsNum) {
+          // Currency symbol immediately before an amount (e.g. "₹" + "18,635.60" -> "₹18,635.60")
+          shouldMerge = gap <= Math.max(3.5, curr.ptFontSize * 0.35);
+        } else if (prevIsNum && currIsNum) {
+          // Two separate numbers/amounts (e.g. Unit Price and Qty, or Tax Amount and Total Amount)
+          // Table columns! NEVER merge across columns!
+          // Only merge if kerning split inside the exact same number without a space
+          shouldMerge = gap <= 0.8;
+        } else if (prevIsNum && currIsCurrency) {
+          // Number followed by a new currency symbol (e.g. "1" followed by "₹") -> NEVER merge!
+          shouldMerge = false;
+        } else if (
+          (prevIsNum && /^[A-Z]{2,}/.test(currTrim)) ||
+          (/^[A-Z]{2,}/.test(prevTrim) && currIsNum)
+        ) {
+          // Boundary between number and table header/type (e.g. "9%" and "CGST", or "CGST" and "1,677.20")
+          shouldMerge = false;
+        } else if (prevTrim.endsWith(":") || currTrim.startsWith(":")) {
+          // Form field boundary (e.g. "Order Number:" and "402-...")
+          shouldMerge = false;
+        } else if (sameFont) {
+          // Words in flowing sentence or phrase: gap must not exceed normal single word space (~0.36 * fontSize)
+          const maxWordGap = Math.max(2.0, Math.min(4.2, curr.ptFontSize * 0.36));
+          shouldMerge = gap <= maxWordGap;
+        }
+      }
+
+      if (shouldMerge) {
         currentCluster.push(curr);
       } else {
         finalClusters.push(currentCluster);
@@ -352,15 +402,20 @@ function clusterAndMergeTextItems(
         const prevItem = cluster[cIdx - 1];
         const gap = item.tx - (prevItem.tx + prevItem.ptWidth);
         const needsSpace =
-          gap > Math.max(1.8, item.ptFontSize * 0.20) &&
+          gap > Math.max(1.5, item.ptFontSize * 0.18) &&
           !prevItem.str.endsWith(" ") &&
           !item.str.startsWith(" ") &&
+          !prevItem.str.endsWith("₹") &&
+          !prevItem.str.endsWith("$") &&
+          !prevItem.str.endsWith("€") &&
+          !prevItem.str.endsWith("£") &&
+          !item.str.startsWith(",") &&
+          !item.str.startsWith(".") &&
           !prevItem.str.endsWith("/") &&
           !item.str.startsWith("/") &&
           !prevItem.str.endsWith(":") &&
           !item.str.startsWith(":") &&
           !prevItem.str.endsWith(".") &&
-          !item.str.startsWith(".") &&
           !prevItem.str.endsWith("-") &&
           !item.str.startsWith("-") &&
           !prevItem.str.endsWith("@") &&
@@ -385,8 +440,8 @@ function clusterAndMergeTextItems(
 
     const x = Math.round(tx * zoom);
     const baselineY = viewportHeight - ty * zoom;
-    const width = Math.max(Math.round(ptWidth * zoom), 24);
-    const height = Math.max(Math.round(ptHeight * zoom), 16);
+    const width = Math.max(Math.round(ptWidth * zoom), 16);
+    const height = Math.max(Math.round(ptHeight * zoom), 14);
     const y = baselineY - height * 0.82;
 
     return {
@@ -503,19 +558,13 @@ export default function PdfEditorClient() {
       }
       const itemX = item.tx * zoom;
       const itemBaselineY = pageViewport.height - item.ty * zoom;
-      const itemWidth = Math.max(item.ptWidth * zoom, 24);
+      const itemWidth = Math.max(item.ptWidth * zoom, 16);
       const itemFontSize = Math.round(item.ptFontSize * zoom);
 
-      const clearLeft = Math.max(0, itemX - 4);
-      const clearTop = itemBaselineY - itemFontSize * 1.15;
-      const textLenRatio = item.originalText.length > 0 ? (item.text || "").length / item.originalText.length : 1;
-      const clearWidth =
-        Math.max(
-          itemWidth * Math.max(1, textLenRatio),
-          (item.originalText || "").length * (itemFontSize * 0.72),
-          item.text.length * (itemFontSize * 0.72)
-        ) + 16;
-      const clearHeight = itemFontSize * 1.55;
+      const clearLeft = Math.max(0, itemX - 2);
+      const clearTop = itemBaselineY - itemFontSize * 1.05;
+      const clearWidth = Math.max(itemWidth + 3, (item.originalText || "").length * (itemFontSize * 0.58) + 3);
+      const clearHeight = itemFontSize * 1.32;
 
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(clearLeft, clearTop, clearWidth, clearHeight);
@@ -767,19 +816,13 @@ export default function PdfEditorClient() {
             itemsToProcess.forEach((item) => {
               const itemX = item.tx * zoom;
               const itemBaselineY = viewport.height - item.ty * zoom;
-              const itemWidth = Math.max(item.ptWidth * zoom, 24);
+              const itemWidth = Math.max(item.ptWidth * zoom, 16);
               const itemFontSize = Math.round(item.ptFontSize * zoom);
 
-              const clearLeft = Math.max(0, itemX - 4);
-              const clearTop = itemBaselineY - itemFontSize * 1.15;
-              const textLenRatio = item.originalText.length > 0 ? (item.text || "").length / item.originalText.length : 1;
-              const clearWidth =
-                Math.max(
-                  itemWidth * Math.max(1, textLenRatio),
-                  (item.originalText || "").length * (itemFontSize * 0.72),
-                  item.text.length * (itemFontSize * 0.72)
-                ) + 16;
-              const clearHeight = itemFontSize * 1.55;
+              const clearLeft = Math.max(0, itemX - 2);
+              const clearTop = itemBaselineY - itemFontSize * 1.05;
+              const clearWidth = Math.max(itemWidth + 3, (item.originalText || "").length * (itemFontSize * 0.58) + 3);
+              const clearHeight = itemFontSize * 1.32;
 
               // Whiteout original canvas text cleanly in CSS coordinates
               offCtx.fillStyle = "#ffffff";
@@ -1567,6 +1610,7 @@ export default function PdfEditorClient() {
   const sanitizeForPdf = (text: string): string => {
     if (!text) return "";
     return text
+      .replace(/₹\s*/g, "Rs. ")
       .replace(/[\u2018\u2019]/g, "'")
       .replace(/[\u201C\u201D]/g, '"')
       .replace(/\u2014/g, "--")
@@ -1587,10 +1631,10 @@ export default function PdfEditorClient() {
         font.encodeText(ch);
         out += ch;
       } catch {
-        if (ch === "₹") out += "Rs.";
-        else if (ch === "€") out += "EUR";
-        else if (ch === "£") out += "GBP";
-        else if (ch === "¥") out += "YEN";
+        if (ch === "₹") out += "Rs. ";
+        else if (ch === "€") out += "EUR ";
+        else if (ch === "£") out += "GBP ";
+        else if (ch === "¥") out += "YEN ";
         else if (ch === "→") out += "->";
         else if (ch === "←") out += "<-";
         else if (ch === "✓") out += "v";
@@ -1642,16 +1686,11 @@ export default function PdfEditorClient() {
             const pdfW = item.ptWidth;
             const pdfSize = item.ptFontSize;
 
-            // Generous whiteout rectangle to completely eliminate original vector text
-            const clearLeft = Math.max(0, pdfX - 3);
-            const clearBottom = Math.max(0, pdfY - pdfSize * 0.38);
-            const clearWidth =
-              Math.max(
-                pdfW,
-                (item.originalText || "").length * (pdfSize * 0.68),
-                item.text.length * (pdfSize * 0.68)
-              ) + 8;
-            const clearHeight = pdfSize * 1.48;
+            // Precise whiteout rectangle to eliminate original vector text without bleeding into adjacent columns or grid lines
+            const clearLeft = Math.max(0, pdfX - 1.5);
+            const clearBottom = Math.max(0, pdfY - pdfSize * 0.28);
+            const clearWidth = Math.max(pdfW + 2.5, (item.originalText || "").length * (pdfSize * 0.58) + 2.5);
+            const clearHeight = pdfSize * 1.30;
 
             page.drawRectangle({
               x: clearLeft,
