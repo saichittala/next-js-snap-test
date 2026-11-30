@@ -214,7 +214,7 @@ export default function ToolSeoContent({
             defaultOpen={0}
             items={allFaqs.map((faq) => ({
               title: faq.q,
-              content: <p style={{ margin: 0 }}>{faq.a}</p>,
+              content: <p className="m-0 leading-relaxed text-muted-foreground">{faq.a}</p>,
             }))}
           />
         </div>

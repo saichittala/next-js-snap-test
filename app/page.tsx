@@ -189,9 +189,9 @@ export default function Home() {
         </section>
 
         {/* Frequently Asked Questions */}
-        <section className="section-container" style={{ maxWidth: 840, margin: "0 auto 64px" }}>
+        <section className="section-container max-w-3xl mx-auto mb-16">
           <h2 className="section-title">Frequently Asked Questions</h2>
-          <p style={{ textAlign: "center", marginBottom: 32, color: "var(--text-secondary)", fontSize: "var(--font-size-sm, 14px)" }}>
+          <p className="text-center mb-8 text-secondary text-sm">
             Everything you need to know about private, in-browser image optimization and AI tools.
           </p>
           <Accordion
@@ -200,7 +200,7 @@ export default function Home() {
             items={HOME_FAQS.map((faq) => ({
               title: faq.q,
               content: (
-                <p style={{ margin: 0, lineHeight: 1.65, color: "var(--text-secondary)" }}>
+                <p className="m-0 leading-relaxed text-secondary">
                   {faq.a}
                 </p>
               ),

@@ -223,7 +223,7 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
             </div>
 
             <div className="flex-align-gap-sm flex-wrap-gap">
-              <div className="flex-align-center" style={{ gap: "8px" }}>
+              <div className="flex-align-center gap-2">
                 <span className="text-secondary text-sm font-semibold">Format:</span>
                 <DropdownMenu
                   label={format === "jpg" ? "JPG (Compact)" : "PNG (Lossless)"}
@@ -249,7 +249,7 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
                 />
               </div>
 
-              <div className="flex-align-center" style={{ gap: "8px" }}>
+              <div className="flex-align-center gap-2">
                 <span className="text-secondary text-sm font-semibold">Quality:</span>
                 <DropdownMenu
                   label={
@@ -384,7 +384,7 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
               </div>
 
               {renderedBlobs.length > 0 && (
-                <div style={{ marginTop: 24 }}>
+                <div className="mt-6">
                   <NextActionsPanel
                     files={renderedBlobs}
                     sourceTool="pdftoimg"
