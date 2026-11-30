@@ -12,7 +12,11 @@ import {
   Sparkles, 
   Sliders, 
   Layers, 
-  Eye 
+  Eye,
+  ChevronDown,
+  ChevronUp,
+  Settings2,
+  Wand2
 } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
@@ -28,12 +32,16 @@ export default function ImageToSvgClient() {
   const [copied, setCopied] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<"vector" | "original">("vector");
 
+  // Presets & Active mode
+  const [preset, setPreset] = useState<"logo" | "illustration" | "silhouette">("logo");
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+
   // Vectorizer settings
   const [mode, setMode] = useState<"color" | "monochrome">("color");
   const [colors, setColors] = useState<number>(16);
-  const [cornerThreshold, setCornerThreshold] = useState<number>(5);
-  const [curveFitting, setCurveFitting] = useState<number>(1.0);
-  const [noiseFilter, setNoiseFilter] = useState<number>(4);
+  const [cornerThreshold, setCornerThreshold] = useState<number>(8); // Sharp 8/10 for logos
+  const [curveFitting, setCurveFitting] = useState<number>(0.8);     // High precision curves
+  const [noiseFilter, setNoiseFilter] = useState<number>(2);
 
   // Metadata
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
@@ -48,6 +56,55 @@ export default function ImageToSvgClient() {
       if (imageSrc) URL.revokeObjectURL(imageSrc);
     };
   }, [imageSrc]);
+
+  // Apply predefined preset
+  const handleSelectPreset = (p: "logo" | "illustration" | "silhouette") => {
+    setPreset(p);
+    let nextMode: "color" | "monochrome" = "color";
+    let nextColors = 16;
+    let nextCorner = 8;
+    let nextCurve = 0.8;
+    let nextNoise = 2;
+
+    if (p === "logo") {
+      nextMode = "color";
+      nextColors = 8;
+      nextCorner = 9; // Ultra-sharp orthogonal corners
+      nextCurve = 0.6; // High fidelity sub-pixel Bézier curves
+      nextNoise = 4;
+    } else if (p === "illustration") {
+      nextMode = "color";
+      nextColors = 24;
+      nextCorner = 4; // Smooth organic corners
+      nextCurve = 1.0;
+      nextNoise = 2;
+    } else if (p === "silhouette") {
+      nextMode = "monochrome";
+      nextColors = 2;
+      nextCorner = 8;
+      nextCurve = 0.8;
+      nextNoise = 2;
+    }
+
+    setMode(nextMode);
+    setColors(nextColors);
+    setCornerThreshold(nextCorner);
+    setCurveFitting(nextCurve);
+    setNoiseFilter(nextNoise);
+
+    if (activeImgRef.current) {
+      runVectorization(activeImgRef.current, {
+        mode: nextMode,
+        colors: nextColors,
+        cornerThreshold: nextCorner,
+        curveFitting: nextCurve,
+        noiseFilter: nextNoise,
+        strokeWidth: 0,
+        blurRadius: 0,
+        viewBox: true,
+      });
+    }
+  };
 
   // Handle image upload
   const handleFileSelect = (selectedFile: File) => {
@@ -272,23 +329,69 @@ export default function ImageToSvgClient() {
           <div className={styles.settingsPanel}>
             <div className={styles.settingsHeader}>
               <div className="flex items-center gap-2">
-                <Sliders size={18} />
+                <Sliders size={17} />
                 <span className={styles.settingsTitle}>Vector Settings</span>
               </div>
               <Badge outline>
-                {mode === "color" ? "Full Color" : "B&W Silhouette"}
+                {mode === "color" ? `${colors} Colors` : "Silhouette"}
               </Badge>
             </div>
 
-            {/* Mode Selection */}
+            {/* Quick Presets */}
             <div className={styles.controlGroup}>
-              <label className={styles.controlLabel}>Trace Mode</label>
+              <div className={styles.controlLabelRow}>
+                <label className={styles.controlLabel}>Smart Presets</label>
+                <Wand2 size={13} className="text-muted-foreground" />
+              </div>
+              <div className={styles.presetGrid}>
+                <button
+                  type="button"
+                  className={`${styles.presetBtn} ${preset === "logo" ? styles.active : ""}`}
+                  onClick={() => handleSelectPreset("logo")}
+                >
+                  <span>Logo & Icon</span>
+                  <span className="text-[10px] text-muted-foreground">Sharp corners</span>
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.presetBtn} ${preset === "illustration" ? styles.active : ""}`}
+                  onClick={() => handleSelectPreset("illustration")}
+                >
+                  <span>Illustration</span>
+                  <span className="text-[10px] text-muted-foreground">Smooth curves</span>
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.presetBtn} ${preset === "silhouette" ? styles.active : ""}`}
+                  onClick={() => handleSelectPreset("silhouette")}
+                >
+                  <span>Silhouette</span>
+                  <span className="text-[10px] text-muted-foreground">Laser / B&W</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Primary Mode Toggle */}
+            <div className={styles.controlGroup}>
+              <label className={styles.controlLabel}>Trace Style</label>
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   variant={mode === "color" ? "primary" : "secondary"}
                   size="sm"
                   onClick={() => {
                     setMode("color");
+                    if (activeImgRef.current) {
+                      runVectorization(activeImgRef.current, {
+                        mode: "color",
+                        colors,
+                        cornerThreshold,
+                        curveFitting,
+                        noiseFilter,
+                        strokeWidth: 0,
+                        blurRadius: 0,
+                        viewBox: true,
+                      });
+                    }
                   }}
                 >
                   <Layers size={14} className="mr-1.5" />
@@ -299,6 +402,18 @@ export default function ImageToSvgClient() {
                   size="sm"
                   onClick={() => {
                     setMode("monochrome");
+                    if (activeImgRef.current) {
+                      runVectorization(activeImgRef.current, {
+                        mode: "monochrome",
+                        colors: 2,
+                        cornerThreshold,
+                        curveFitting,
+                        noiseFilter,
+                        strokeWidth: 0,
+                        blurRadius: 0,
+                        viewBox: true,
+                      });
+                    }
                   }}
                 >
                   Silhouette
@@ -306,90 +421,110 @@ export default function ImageToSvgClient() {
               </div>
             </div>
 
-            {/* Color count (if color mode) */}
-            {mode === "color" && (
-              <div className={styles.controlGroup}>
-                <div className={styles.controlLabelRow}>
-                  <label className={styles.controlLabel}>Color Layers</label>
-                  <span className={styles.controlValue}>{colors} colors</span>
+            {/* Collapsible Advanced Settings Panel */}
+            <div className={styles.collapseBox}>
+              <button
+                type="button"
+                className={styles.collapseTrigger}
+                onClick={() => setShowAdvanced(!showAdvanced)}
+                aria-expanded={showAdvanced}
+              >
+                <div className="flex items-center gap-1.5">
+                  <Settings2 size={14} />
+                  <span>Advanced Curve & Edge Settings</span>
                 </div>
-                <input
-                  type="range"
-                  min="2"
-                  max="48"
-                  step="2"
-                  value={colors}
-                  onChange={(e) => setColors(parseInt(e.target.value, 10))}
-                  className="w-full accent-primary cursor-pointer"
-                />
-                <span className={styles.controlHelp}>Higher values preserve photographic shading; lower values produce flat posterized vector art.</span>
-              </div>
-            )}
+                {showAdvanced ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
 
-            {/* Corner Smoothness / Threshold */}
-            <div className={styles.controlGroup}>
-              <div className={styles.controlLabelRow}>
-                <label className={styles.controlLabel}>Corner Sharpness</label>
-                <span className={styles.controlValue}>{cornerThreshold}/10</span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="10"
-                step="1"
-                value={cornerThreshold}
-                onChange={(e) => setCornerThreshold(parseInt(e.target.value, 10))}
-                className="w-full accent-primary cursor-pointer"
-              />
-              <span className={styles.controlHelp}>10 keeps sharp orthogonal corners (for icons/logos); 0 smooths all corners into organic curves.</span>
+              {showAdvanced && (
+                <div className={styles.collapseContent}>
+                  {/* Color count (if color mode) */}
+                  {mode === "color" && (
+                    <div className={styles.controlGroup}>
+                      <div className={styles.controlLabelRow}>
+                        <label className={styles.controlLabel}>Color Layers</label>
+                        <span className={styles.controlValue}>{colors} colors</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="2"
+                        max="48"
+                        step="2"
+                        value={colors}
+                        onChange={(e) => setColors(parseInt(e.target.value, 10))}
+                        className="w-full accent-primary cursor-pointer"
+                      />
+                      <span className={styles.controlHelp}>Higher values preserve shading; lower values produce flat posterized vector art.</span>
+                    </div>
+                  )}
+
+                  {/* Corner Smoothness / Threshold */}
+                  <div className={styles.controlGroup}>
+                    <div className={styles.controlLabelRow}>
+                      <label className={styles.controlLabel}>Corner Sharpness</label>
+                      <span className={styles.controlValue}>{cornerThreshold}/10</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="10"
+                      step="1"
+                      value={cornerThreshold}
+                      onChange={(e) => setCornerThreshold(parseInt(e.target.value, 10))}
+                      className="w-full accent-primary cursor-pointer"
+                    />
+                    <span className={styles.controlHelp}>10 keeps sharp orthogonal corners; 0 smooths all corners into organic curves.</span>
+                  </div>
+
+                  {/* Curve Simplification / Fitting */}
+                  <div className={styles.controlGroup}>
+                    <div className={styles.controlLabelRow}>
+                      <label className={styles.controlLabel}>Curve Simplification</label>
+                      <span className={styles.controlValue}>{curveFitting.toFixed(1)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0.2"
+                      max="3.0"
+                      step="0.2"
+                      value={curveFitting}
+                      onChange={(e) => setCurveFitting(parseFloat(e.target.value))}
+                      className="w-full accent-primary cursor-pointer"
+                    />
+                    <span className={styles.controlHelp}>Smaller values retain micro-curves; higher values produce smoother simplified paths.</span>
+                  </div>
+
+                  {/* Noise Despeckle Filter */}
+                  <div className={styles.controlGroup}>
+                    <div className={styles.controlLabelRow}>
+                      <label className={styles.controlLabel}>Noise Despeckle</label>
+                      <span className={styles.controlValue}>{noiseFilter} px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="25"
+                      step="1"
+                      value={noiseFilter}
+                      onChange={(e) => setNoiseFilter(parseInt(e.target.value, 10))}
+                      className="w-full accent-primary cursor-pointer"
+                    />
+                    <span className={styles.controlHelp}>Ignores tiny pixel artifacts below this threshold.</span>
+                  </div>
+
+                  {/* Re-trace Action */}
+                  <Button
+                    variant="secondary"
+                    onClick={handleApplySettings}
+                    disabled={isProcessing}
+                    className="w-full"
+                  >
+                    <RefreshCw size={15} className={`mr-2 ${isProcessing ? "animate-spin" : ""}`} />
+                    Apply Custom Settings
+                  </Button>
+                </div>
+              )}
             </div>
-
-            {/* Curve Simplification / Fitting */}
-            <div className={styles.controlGroup}>
-              <div className={styles.controlLabelRow}>
-                <label className={styles.controlLabel}>Curve Simplification</label>
-                <span className={styles.controlValue}>{curveFitting.toFixed(1)}</span>
-              </div>
-              <input
-                type="range"
-                min="0.2"
-                max="3.0"
-                step="0.2"
-                value={curveFitting}
-                onChange={(e) => setCurveFitting(parseFloat(e.target.value))}
-                className="w-full accent-primary cursor-pointer"
-              />
-              <span className={styles.controlHelp}>Adjusts Bézier curve approximation. Smaller values retain micro-curves.</span>
-            </div>
-
-            {/* Noise Despeckle Filter */}
-            <div className={styles.controlGroup}>
-              <div className={styles.controlLabelRow}>
-                <label className={styles.controlLabel}>Noise Despeckle</label>
-                <span className={styles.controlValue}>{noiseFilter} px</span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="25"
-                step="1"
-                value={noiseFilter}
-                onChange={(e) => setNoiseFilter(parseInt(e.target.value, 10))}
-                className="w-full accent-primary cursor-pointer"
-              />
-              <span className={styles.controlHelp}>Ignores tiny pixel artifacts below this threshold.</span>
-            </div>
-
-            {/* Re-trace Action */}
-            <Button
-              variant="secondary"
-              onClick={handleApplySettings}
-              disabled={isProcessing}
-              className="w-full"
-            >
-              <RefreshCw size={16} className={`mr-2 ${isProcessing ? "animate-spin" : ""}`} />
-              Update Vector Output
-            </Button>
 
             {/* Export Actions */}
             <div className={styles.actionStack}>

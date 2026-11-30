@@ -191,9 +191,6 @@ export default function Home() {
         {/* Frequently Asked Questions */}
         <section className="section-container max-w-3xl mx-auto mb-16">
           <h2 className="section-title">Frequently Asked Questions</h2>
-          <p className="text-center mb-8 text-secondary text-sm">
-            Everything you need to know about private, in-browser image optimization and AI tools.
-          </p>
           <Accordion
             size="lg"
             defaultOpen={0}

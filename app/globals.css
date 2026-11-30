@@ -1678,9 +1678,11 @@ footer,
     align-items: stretch;
     gap: 10px;
   }
+
   .next-action-hero-actions {
     width: 100%;
   }
+
   .next-action-hero-actions button {
     flex: 1;
   }
@@ -3267,7 +3269,6 @@ footer,
 
 .studio-tab-item:hover .studio-tab-icon-wrap {
   background-color: var(--surface);
-  color: var(--brand);
 }
 
 /* Active Tab Inner Icon: NO border, elevated white floating pill */
@@ -3275,7 +3276,6 @@ footer,
   background-color: var(--surface) !important;
   border: none !important;
   border-color: transparent !important;
-  color: var(--brand) !important;
   box-shadow: 0 1px 4px rgba(84, 74, 253, 0.14);
 }
 
@@ -3384,6 +3384,7 @@ footer,
     opacity: 0.65;
     transform: translateY(2px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
