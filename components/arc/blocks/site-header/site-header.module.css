@@ -26,7 +26,7 @@
 .navItem:has(.chevron) .indicator { right: calc(var(--space-3) + 18px); }
 .header[data-variant="centered"] .indicator { z-index: -1; inset: 0; height: auto; border: 1px solid var(--border); border-radius: inherit; background: var(--surface); box-shadow: var(--shadow-resting); }
 
-.actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+.actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .header[data-variant="centered"] .actions { justify-self: end; }
 .actionLink { display: inline-flex; align-items: center; border-radius: var(--radius-18, 18px); text-decoration: none; }
 .actionButton { flex: none; }

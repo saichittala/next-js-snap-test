@@ -93,11 +93,7 @@ export default function ImageToSvgClient() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const activeImgRef = useRef<HTMLImageElement | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const imageSrcRef = useRef<string | null>(null);
-  const svgPreviewUrlRef = useRef<string | null>(null);
-
-  imageSrcRef.current = imageSrc;
-  svgPreviewUrlRef.current = svgPreviewUrl;
+  const loadIdRef = useRef<number>(0);
 
   const cancelActiveTrace = useCallback(() => {
     if (abortControllerRef.current) {
@@ -109,10 +105,20 @@ export default function ImageToSvgClient() {
   useEffect(() => {
     return () => {
       cancelActiveTrace();
-      if (imageSrcRef.current) URL.revokeObjectURL(imageSrcRef.current);
-      if (svgPreviewUrlRef.current) URL.revokeObjectURL(svgPreviewUrlRef.current);
     };
   }, [cancelActiveTrace]);
+
+  useEffect(() => {
+    return () => {
+      if (imageSrc) URL.revokeObjectURL(imageSrc);
+    };
+  }, [imageSrc]);
+
+  useEffect(() => {
+    return () => {
+      if (svgPreviewUrl) URL.revokeObjectURL(svgPreviewUrl);
+    };
+  }, [svgPreviewUrl]);
 
   const runVectorization = useCallback(
     async (img: HTMLImageElement, options: Partial<VectorizeOptions>) => {
@@ -135,10 +141,6 @@ export default function ImageToSvgClient() {
         const nextSvgUrl = URL.createObjectURL(
           new Blob([result.svg], { type: "image/svg+xml;charset=utf-8" })
         );
-
-        if (svgPreviewUrlRef.current) {
-          URL.revokeObjectURL(svgPreviewUrlRef.current);
-        }
 
         setProgress(100);
         setSvgOutput(result.svg);
@@ -222,9 +224,8 @@ export default function ImageToSvgClient() {
     }
 
     cancelActiveTrace();
+    const loadId = ++loadIdRef.current;
     setErrorMessage(null);
-    if (imageSrcRef.current) URL.revokeObjectURL(imageSrcRef.current);
-    if (svgPreviewUrlRef.current) URL.revokeObjectURL(svgPreviewUrlRef.current);
 
     const url = URL.createObjectURL(selectedFile);
     setFile(selectedFile);
@@ -235,6 +236,7 @@ export default function ImageToSvgClient() {
 
     const img = new Image();
     img.onload = () => {
+      if (loadIdRef.current !== loadId) return;
       activeImgRef.current = img;
       setDimensions({ width: img.naturalWidth, height: img.naturalHeight });
       runVectorization(img, {
@@ -249,7 +251,7 @@ export default function ImageToSvgClient() {
       });
     };
     img.onerror = () => {
-      URL.revokeObjectURL(url);
+      if (loadIdRef.current !== loadId) return;
       setImageSrc(null);
       setFile(null);
       activeImgRef.current = null;
@@ -293,9 +295,8 @@ export default function ImageToSvgClient() {
   };
 
   const handleReset = () => {
+    loadIdRef.current += 1;
     cancelActiveTrace();
-    if (imageSrcRef.current) URL.revokeObjectURL(imageSrcRef.current);
-    if (svgPreviewUrlRef.current) URL.revokeObjectURL(svgPreviewUrlRef.current);
     setFile(null);
     setImageSrc(null);
     setSvgOutput(null);

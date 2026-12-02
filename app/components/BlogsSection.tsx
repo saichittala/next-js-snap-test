@@ -12,8 +12,8 @@ export default function BlogsSection() {
 
   const displayedPosts =
     activeCategory === "Featured"
-      ? ALL_BLOGS.slice(0, 6)
-      : ALL_BLOGS.filter((p) => p.category === activeCategory).slice(0, 6);
+      ? ALL_BLOGS.slice(0, 3)
+      : ALL_BLOGS.filter((p) => p.category === activeCategory).slice(0, 3);
 
   return (
     <section className="section-container" aria-labelledby="home-blogs-heading">
@@ -26,8 +26,8 @@ export default function BlogsSection() {
             {t("blogs.title", "Latest Guides & Deep Dives")}
           </h2>
         </div>
-        <Link href="/blog" className="hub-card-launch guide-card-cta">
-          {t("blogs.viewAll", `Explore all ${ALL_BLOGS.length} articles`)} <ArrowRight size={16} />
+        <Link href="/blogs" className="hub-card-launch guide-card-cta">
+          {t("blogs.viewAll", "View All Blogs")} <ArrowRight size={16} />
         </Link>
       </div>
 
@@ -59,7 +59,7 @@ export default function BlogsSection() {
         {displayedPosts.map((post) => (
           <article key={post.slug} className="guide-article-card">
             <div className="guide-card-top">
-              <span className="guide-category-tag" style={{ marginBottom: 0 }}>
+              <span className="guide-category-tag">
                 {post.category}
               </span>
               <span className="contact-badge">{post.readTime}</span>
@@ -76,6 +76,12 @@ export default function BlogsSection() {
             </Link>
           </article>
         ))}
+      </div>
+
+      <div className="blogs-view-all-row">
+        <Link href="/blogs" className="btn-action-primary">
+          {t("blogs.viewAllCount", `View All Blogs (${ALL_BLOGS.length})`)} <ArrowRight size={16} />
+        </Link>
       </div>
     </section>
   );

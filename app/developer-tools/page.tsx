@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Code2, Braces } from "lucide-react";
+import { Code2, Braces, SlidersHorizontal } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Free Online Developer Tools & Code Utilities | SnapImg",
@@ -42,6 +42,12 @@ const TOOLS = [
     desc: "Parse multi-page PDF documents into structured JSON with reading-order text, coordinates, fonts, and metadata.",
     href: "/pdf-tools/pdf-to-json",
     icon: <Braces size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "CSS Filter Generator",
+    desc: "Visual CSS filter studio with presets, before/after split preview, CSS/Tailwind code copy, and local image export.",
+    href: "/image-tools/css-filter-generator",
+    icon: <SlidersHorizontal size={20} className="tool-icon-svg" />,
   },
 ];
 

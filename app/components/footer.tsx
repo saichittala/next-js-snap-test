@@ -56,6 +56,7 @@ export default function Footer() {
               <li><Link href="/image-tools/watermark-image" className="footer-link">Watermark Image</Link></li>
               <li><Link href="/image-tools/blur-image" className="footer-link">Blur &amp; Pixelate Image</Link></li>
               <li><Link href="/image-tools/color-picker" className="footer-link">Image Color Picker</Link></li>
+              <li><Link href="/image-tools/css-filter-generator" className="footer-link">CSS Filter Generator</Link></li>
               <li><Link href="/image-tools" className="footer-link footer-highlight-link">{t("footer.allImageTools", "All Image Tools")}</Link></li>
             </ul>
           </div>
@@ -85,7 +86,8 @@ export default function Footer() {
               <BookOpen size={16} className="text-success" /> {t("footer.resources", "Resources & Guides")}
             </h4>
             <ul className="footer-links-list">
-              <li><Link href="/blog" className="footer-link footer-highlight-link">{t("footer.blog", "Engineering & SEO Blog (52+)")}</Link></li>
+              <li><Link href="/blogs" className="footer-link footer-highlight-link">{t("footer.blog", "Engineering & SEO Blog (52+)")}</Link></li>
+              <li><Link href="/guides" className="footer-link">{t("nav.guides", "Guides")}</Link></li>
               <li><Link href="/guides/image-format-guide" className="footer-link">JPG vs PNG vs WebP Guide</Link></li>
               <li><Link href="/guides/image-optimization-guide" className="footer-link">Core Web Vitals SEO Guide</Link></li>
               <li><Link href="/guides/pdf-optimization-guide" className="footer-link">Zero-Knowledge PDF Guide</Link></li>

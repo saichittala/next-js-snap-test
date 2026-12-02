@@ -23,6 +23,7 @@ import {
   EyeOff,
   Pipette,
   RotateCw,
+  SlidersHorizontal,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -207,6 +208,12 @@ const IMAGE_TOOLS: ToolCard[] = [
     desc: "Sample exact pixel HEX, RGB, and HSL codes and extract dominant color palettes from any image.",
     href: "/image-tools/color-picker",
     icon: <Pipette size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "CSS Filter Generator",
+    desc: "Adjust all 10 CSS filter functions with live preview, presets, copyable CSS/Tailwind code, and image export.",
+    href: "/image-tools/css-filter-generator",
+    icon: <SlidersHorizontal size={20} className="tool-icon-svg" />,
   },
 ];
 

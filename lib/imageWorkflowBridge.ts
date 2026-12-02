@@ -16,6 +16,7 @@ export type WorkflowToolKey =
   | "base64"
   | "favicon"
   | "svgtopng"
+  | "cssfilter"
   | "pdf";
 
 export interface WorkflowActionConfig {
@@ -146,6 +147,16 @@ export const WORKFLOW_TOOLS_CONFIG: Record<WorkflowToolKey, WorkflowActionConfig
     description: "Rasterize SVG vector graphics into crisp high-DPI PNG images.",
     iconName: "Layers",
     route: "/image-tools/svg-to-png",
+  },
+  cssfilter: {
+    key: "cssfilter",
+    label: "CSS Filter Studio",
+    shortLabel: "CSS Filters",
+    badge: "Live CSS",
+    badgeTone: "info",
+    description: "Tune brightness, contrast, blur, and color filters with CSS code export.",
+    iconName: "SlidersHorizontal",
+    route: "/image-tools/css-filter-generator",
   },
   pdf: {
     key: "pdf",

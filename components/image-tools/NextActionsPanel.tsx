@@ -38,6 +38,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
   FileText,
   Globe,
   Layers,
+  SlidersHorizontal,
 };
 
 interface NextActionsPanelProps {

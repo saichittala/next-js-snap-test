@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ImageIcon, Camera, Zap, Crop, Layers, Minimize2, Sparkles, Smartphone, Globe } from "lucide-react";
+import { ImageIcon, Camera, Zap, Crop, Layers, Minimize2, Sparkles, Smartphone, Globe, SlidersHorizontal } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Free Online Image Tools & Converters | SnapImg",
@@ -138,6 +138,12 @@ const TOOLS = [
     desc: "Encode your image into a Data URI base64 string for direct inline embedding in HTML/CSS.",
     href: "/image-tools/image-to-base64",
     icon: <ImageIcon size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "CSS Filter Generator",
+    desc: "Tune brightness, contrast, saturate, blur, sepia, and drop-shadow with live preview and CSS/Tailwind export.",
+    href: "/image-tools/css-filter-generator",
+    icon: <SlidersHorizontal size={20} className="tool-icon-svg" />,
   },
 ];
 

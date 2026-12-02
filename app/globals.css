@@ -1404,6 +1404,53 @@ footer.site-footer,
   border-radius: var(--radius-24);
   padding: 24px;
   box-shadow: var(--app-shadow);
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.preview-panel.is-dragover {
+  background-color: var(--brand-subtle);
+  box-shadow: 0 0 0 2px var(--brand);
+}
+
+.color-swatch-input {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.hex-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .hex-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hex-swatch-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.hex-swatch-canvas {
+  width: 100%;
+  height: 180px;
+  display: block;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
 }
 
 .preview-panel-header {
@@ -2069,12 +2116,12 @@ footer.site-footer,
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .guide-article-card:hover {
   background: var(--surface);
-  box-shadow: var(--app-shadow-hover);
+  border-color: var(--border-strong);
 }
 
 .guide-icon-box {
@@ -2113,6 +2160,58 @@ footer.site-footer,
   font-size: var(--font-size-sm-sub);
   font-weight: 700;
   margin-bottom: var(--space-2);
+}
+
+.guide-card-top .guide-category-tag,
+.blog-meta-row .guide-pill-badge {
+  margin-bottom: 0;
+}
+
+.blogs-view-all-row {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-8);
+}
+
+.blogs-seo-divider {
+  margin-top: var(--space-12);
+  padding-top: var(--space-10);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.blogs-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.blogs-pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
+}
+
+.blogs-pillar-card h3 {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.blogs-pillar-card p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  flex: 1;
 }
 
 .blogs-section-header {

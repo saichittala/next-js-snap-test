@@ -62,7 +62,7 @@ export default async function BlogArticlePage({
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: "https://snapimg.site" },
-          { "@type": "ListItem", position: 2, name: "Blog", item: "https://snapimg.site/blog" },
+          { "@type": "ListItem", position: 2, name: "Blogs", item: "https://snapimg.site/blogs" },
           {
             "@type": "ListItem",
             position: 3,
@@ -111,14 +111,14 @@ export default async function BlogArticlePage({
       <nav className="blog-breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span>/</span>
-        <Link href="/blog">Blog</Link>
+        <Link href="/blogs">Blogs</Link>
         <span>/</span>
         <span>{post.category}</span>
       </nav>
 
       <header className="doc-header">
         <div className="blog-meta-row">
-          <span className="guide-pill-badge" style={{ marginBottom: 0 }}>
+          <span className="guide-pill-badge">
             <Tag size={14} /> {post.category}
           </span>
           <span className="blog-meta-item">
@@ -197,8 +197,8 @@ export default async function BlogArticlePage({
       <section className="blog-related-section">
         <div className="blog-related-header">
           <h2>Related Engineering Guides</h2>
-          <Link href="/blog" className="hub-card-launch guide-card-cta">
-            <ArrowLeft size={16} /> All {ALL_BLOGS.length} Articles
+          <Link href="/blogs" className="hub-card-launch guide-card-cta">
+            <ArrowLeft size={16} /> View All Blogs ({ALL_BLOGS.length})
           </Link>
         </div>
         <div className="how-to-grid">

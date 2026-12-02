@@ -26,6 +26,7 @@ import {
   EyeOff,
   Pipette,
   RotateCw,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   SiteHeader,
@@ -67,9 +68,6 @@ export default function Header({ variant = "mega" }: HeaderProps) {
     }
     if (pathname.startsWith("/developer-tools")) {
       return "developer-tools";
-    }
-    if (pathname.startsWith("/guides")) {
-      return "guides";
     }
     if (pathname === "/all-tools") {
       return "all-tools";
@@ -191,6 +189,12 @@ export default function Header({ variant = "mega" }: HeaderProps) {
           icon: <Pipette size={18} className="tool-icon-svg" />,
           href: "/image-tools/color-picker",
         },
+        {
+          label: t("tool.cssFilterGenerator", "CSS Filter Generator"),
+          description: "Live image filters & CSS/Tailwind export",
+          icon: <SlidersHorizontal size={18} className="tool-icon-svg" />,
+          href: "/image-tools/css-filter-generator",
+        },
       ],
       feature: {
         title: "Complete Image Suite",
@@ -301,11 +305,6 @@ export default function Header({ variant = "mega" }: HeaderProps) {
         icon: <Code2 size={17} />,
         compact: true,
       },
-    },
-    {
-      value: "guides",
-      label: t("nav.guides", "Guides"),
-      href: "/guides",
     },
   ];
 

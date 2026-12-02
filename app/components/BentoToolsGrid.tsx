@@ -27,6 +27,7 @@ import {
   EyeOff,
   Pipette,
   RotateCw,
+  SlidersHorizontal,
 } from "lucide-react";
 
 interface ToolItem {
@@ -82,6 +83,7 @@ const TOOL_GROUPS: ToolGroup[] = [
       { name: "Watermark Image", href: "/image-tools/watermark-image", icon: Stamp },
       { name: "Blur & Pixelate", href: "/image-tools/blur-image", icon: EyeOff },
       { name: "Color Picker", href: "/image-tools/color-picker", icon: Pipette },
+      { name: "CSS Filter Generator", href: "/image-tools/css-filter-generator", icon: SlidersHorizontal },
     ],
   },
   {
@@ -141,6 +143,7 @@ export default function BentoToolsGrid() {
     "Watermark Image": t("tool.watermarkImage", "Watermark Image"),
     "Blur & Pixelate": t("tool.blurPixelate", "Blur & Pixelate"),
     "Color Picker": t("tool.colorPicker", "Color Picker"),
+    "CSS Filter Generator": t("tool.cssFilterGenerator", "CSS Filter Generator"),
     "PDF Editor": t("tool.pdfEditor", "PDF Editor"),
     "Compress PDF": t("tool.compressPdf", "Compress PDF"),
     "Merge PDF": t("tool.mergePdf", "Merge PDF"),

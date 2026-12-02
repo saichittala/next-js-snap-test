@@ -89,7 +89,7 @@ export default function BlogHubClient() {
           {filteredBlogs.map((post) => (
             <article key={post.slug} className="guide-article-card">
               <div className="guide-card-top">
-                <span className="guide-category-tag" style={{ marginBottom: 0 }}>
+                <span className="guide-category-tag">
                   {post.category}
                 </span>
                 <span className="contact-badge">{post.readTime}</span>
