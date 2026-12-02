@@ -2926,7 +2926,9 @@ footer.site-footer,
 }
 
 @media (max-width: 768px) {
-  h1 {
+  h1,
+  .tool-hero-title,
+  .tool-header-title {
     font-size: 24px;
     line-height: 1.25;
   }
@@ -3309,7 +3311,6 @@ footer.site-footer,
 .studio-tab-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
 .studio-tab-item {
@@ -3597,7 +3598,9 @@ input[type="range"] {
 }
 
 @media (max-width: 640px) {
-  h1 {
+  h1,
+  .tool-hero-title,
+  .tool-header-title {
     font-size: 21px;
     line-height: 1.25;
   }
@@ -5032,7 +5035,7 @@ input[type="range"] {
 }
 
 .tool-hero-title {
-  font-size: var(--font-size-6xl) !important;
+  font-size: var(--font-size-5xl);
   font-weight: 800;
   color: var(--text-primary);
   line-height: 1.2;
