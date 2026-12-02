@@ -2930,12 +2930,12 @@ footer.site-footer,
   h1,
   .tool-hero-title,
   .tool-header-title {
-    font-size: 24px;
+    font-size: var(--font-size-3xl);
     line-height: 1.25;
   }
 
   .hero-title {
-    font-size: 26px;
+    font-size: var(--font-size-4xl);
     line-height: 1.22;
   }
 
@@ -3533,16 +3533,16 @@ input[type="range"] {
 @media (max-width: 960px) {
   .studio-workspace-container {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    margin-top: 20px;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
   }
 
   .studio-sidebar {
     min-width: 0;
     width: 100%;
     max-width: 100%;
-    border-radius: var(--radius-20, 20px);
-    padding: 8px;
+    border-radius: var(--radius-24);
+    padding: var(--space-2);
     overflow: hidden;
   }
 
@@ -3550,7 +3550,7 @@ input[type="range"] {
     flex-direction: row;
     overflow-x: auto;
     padding-bottom: 0;
-    gap: 6px;
+    gap: var(--space-2);
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
@@ -3563,7 +3563,7 @@ input[type="range"] {
     flex-shrink: 0;
     width: auto;
     min-width: 0;
-    padding: 8px 12px;
+    padding: var(--space-2) var(--space-3);
   }
 
   .studio-tab-tagline {
@@ -3594,7 +3594,7 @@ input[type="range"] {
     max-width: 100%;
     min-width: 0;
     min-height: 280px;
-    padding: 32px 16px;
+    padding: var(--space-8) var(--space-4);
     border-radius: var(--radius-24);
   }
 }
@@ -3604,25 +3604,25 @@ input[type="range"] {
   h1,
   .tool-hero-title,
   .tool-header-title {
-    font-size: 21px;
+    font-size: var(--font-size-2xl);
     line-height: 1.25;
   }
 
   .hero-section {
-    padding: 24px 12px 14px;
+    padding: var(--space-6) var(--space-3) var(--space-4);
   }
 
   .hero-title {
-    font-size: clamp(20px, 5.5vw, 24px);
+    font-size: var(--font-size-3xl);
     line-height: 1.22;
-    margin-bottom: 10px;
+    margin-bottom: var(--space-3);
   }
 
   .dropzone-container,
   .tool-embedded-wrapper .dropzone-container,
   .tool-root-container.embedded-mode .dropzone-container {
     min-height: 240px;
-    padding: 24px 14px;
+    padding: var(--space-6) var(--space-4);
   }
 }
 
@@ -4340,13 +4340,13 @@ input[type="range"] {
 /* Status & Error Toasts (UI Arc Toast container) */
 .pdf-toast-stack {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: var(--space-6);
+  right: var(--space-6);
   z-index: 1000;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 10px;
+  gap: var(--space-3);
   max-width: 26rem;
   pointer-events: none;
 }
@@ -4626,8 +4626,8 @@ input[type="range"] {
 @media (max-width: 1024px) {
   .pdf-editor-header {
     flex-wrap: wrap;
-    padding: 10px 16px;
-    gap: 10px;
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
   }
 
   .pdf-header-left {
@@ -4645,8 +4645,8 @@ input[type="range"] {
     justify-content: space-between;
     overflow-x: auto;
     scrollbar-width: none;
-    padding-top: 6px;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border-subtle);
   }
 
   .pdf-header-center::-webkit-scrollbar {
@@ -4666,8 +4666,8 @@ input[type="range"] {
 
 @media (max-width: 768px) {
   .pdf-editor-header {
-    padding: 8px 12px;
-    gap: 8px;
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
   }
 
   .pdf-file-subtext {
@@ -4679,7 +4679,7 @@ input[type="range"] {
   }
 
   .pdf-header-right {
-    gap: 6px;
+    gap: var(--space-2);
     flex-shrink: 0;
   }
 
@@ -4691,35 +4691,35 @@ input[type="range"] {
     width: 100%;
     height: auto;
     border-right: none;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    border-bottom: 1px solid var(--border);
   }
 
   .pdf-sidebar-title-row {
-    padding: 8px 12px;
+    padding: var(--space-2) var(--space-3);
   }
 
   .pdf-thumbnail-list {
     flex-direction: row;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 8px 12px;
-    gap: 8px;
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
     scrollbar-width: thin;
   }
 
   .pdf-thumbnail-card {
     flex: 0 0 68px;
-    padding: 6px;
-    gap: 4px;
-    border-radius: 8px;
+    padding: var(--space-2);
+    gap: var(--space-1);
+    border-radius: var(--radius-sm);
   }
 
   .pdf-thumbnail-label {
-    font-size: 10px;
+    font-size: var(--font-size-2xs);
   }
 
   .pdf-main-editor-stage {
-    padding: 8px 10px 0;
+    padding: var(--space-2) var(--space-3) 0;
   }
 
   .pdf-tool-palette-arc {
@@ -4727,9 +4727,9 @@ input[type="range"] {
     overflow-x: auto;
     scrollbar-width: none;
     justify-content: flex-start;
-    border-radius: 14px;
-    padding: 4px 6px;
-    margin-bottom: 8px;
+    border-radius: var(--radius-lg);
+    padding: var(--space-1) var(--space-2);
+    margin-bottom: var(--space-2);
     flex-shrink: 0;
   }
 
@@ -4739,10 +4739,10 @@ input[type="range"] {
 
   .pdf-typography-toolbar {
     width: 100%;
-    border-radius: 14px;
-    padding: 6px 10px;
-    gap: 6px;
-    margin-bottom: 8px;
+    border-radius: var(--radius-lg);
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
@@ -4755,22 +4755,22 @@ input[type="range"] {
 
   .pdf-tool-subbar-arc {
     width: 100%;
-    border-radius: 14px;
-    padding: 6px 10px;
-    gap: 10px;
+    border-radius: var(--radius-lg);
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-3);
     flex-wrap: wrap;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2);
     flex-shrink: 0;
   }
 
   .pdf-canvas-container {
-    padding: 8px 8px 40px;
+    padding: var(--space-2) var(--space-2) var(--space-10);
   }
 
   .pdf-toast-stack {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
     max-width: none;
     align-items: stretch;
   }
@@ -4786,7 +4786,7 @@ input[type="range"] {
   }
 
   .pdf-header-center {
-    gap: 6px;
+    gap: var(--space-2);
   }
 }
 
@@ -4824,15 +4824,15 @@ input[type="range"] {
 @media (max-width: 640px) {
   .faq-section-narrow {
     margin-bottom: var(--space-8);
-    padding-top: 32px;
-    padding-bottom: 32px;
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-8);
   }
 
   .faq-accordion h3>button {
-    font-size: 15px;
+    font-size: var(--font-size-md);
     line-height: 1.45;
-    gap: 12px;
-    padding: 14px 0;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
   }
 
   .faq-accordion .faq-answer-text,
@@ -5301,7 +5301,7 @@ button:active:not(:disabled):not([aria-haspopup]):not([data-state]):not([role="c
   display: flex;
   flex-direction: column;
   background: var(--surface, #ffffff);
-  border-radius: 22px;
+  border-radius: var(--radius-24);
   padding: 24px;
   box-shadow: 0 4px 24px rgba(15, 23, 42, 0.03), 0 1px 3px rgba(15, 23, 42, 0.02);
 }
