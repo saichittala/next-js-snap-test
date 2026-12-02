@@ -25,7 +25,13 @@ interface ProcessedFile {
   processedSize: number;
 }
 
-const SUPPORTED_TYPES = ["image/png", "image/webp", "image/gif", "image/jpeg"];
+const SUPPORTED_TYPES = ["image/png", "image/webp", "image/gif", "image/jpeg", "image/avif", "image/bmp", "image/svg+xml"];
+
+function isSupportedImage(file: File): boolean {
+  if (SUPPORTED_TYPES.includes(file.type)) return true;
+  const lower = file.name.toLowerCase();
+  return [".png", ".webp", ".gif", ".jpg", ".jpeg", ".avif", ".bmp", ".svg"].some((ext) => lower.endsWith(ext));
+}
 
 function getOutputName(name: string): string {
   return name.replace(/\.[^/.]+$/, "") + "_converted.webp";
@@ -55,7 +61,7 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
   filesRef.current = files;
 
   const addFiles = useCallback((newFiles: File[]) => {
-    const valid = newFiles.filter((f) => SUPPORTED_TYPES.includes(f.type));
+    const valid = newFiles.filter(isSupportedImage);
     if (valid.length === 0) return;
 
     const uploadedList: UploadedFile[] = valid.map((file) => ({
@@ -126,8 +132,8 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
       img.onload = () => {
         URL.revokeObjectURL(url);
         const canvas = document.createElement("canvas");
-        canvas.width = img.width;
-        canvas.height = img.height;
+        canvas.width = img.naturalWidth || img.width || 800;
+        canvas.height = img.naturalHeight || img.height || 800;
         const ctx = canvas.getContext("2d");
         if (!ctx) {
           reject(new Error("Canvas context is null"));
@@ -283,7 +289,7 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
             ref={fileInputRef}
             multiple
             onChange={handleFileInputChange}
-            accept=".png,.webp,.gif,.jpeg,.jpg"
+            accept=".png,.webp,.gif,.jpeg,.jpg,.avif,.bmp"
             hidden
           />
           <div className="dropzone-icon-box">
@@ -291,7 +297,7 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
           </div>
           <h3 className="dropzone-heading">Drop images to convert to WebP</h3>
           <p className="dropzone-hint">
-            Supports PNG, JPG, and GIF
+            Supports PNG, JPG, AVIF, BMP, and GIF
           </p>
         </div>
       ) : (
@@ -313,7 +319,7 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
                   ref={fileInputRef}
                   multiple
                   onChange={handleFileInputChange}
-                  accept=".png,.webp,.gif,.jpeg,.jpg"
+                  accept=".png,.webp,.gif,.jpeg,.jpg,.avif,.bmp"
                   hidden
                 />
               </div>
@@ -421,7 +427,7 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
                 sourceTool="convertwebp"
                 sourceToolLabel="Convert to WebP"
                 primaryActionKey="compress"
-                secondaryActionKeys={["resize", "png", "jpg", "pdf", "enhance"]}
+                secondaryActionKeys={["resize", "crop", "png", "jpg", "pdf", "enhance"]}
                 originalBytes={totalOriginalBytes}
                 processedBytes={totalProcessedBytes}
               />

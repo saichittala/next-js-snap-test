@@ -13,6 +13,7 @@ export default function Base64EncoderClient() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // UTF-8 safe encode
@@ -144,7 +145,36 @@ export default function Base64EncoderClient() {
           />
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="tool-preview-stage dropzone-compact"
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              if (e.dataTransfer.files?.[0]) {
+                const file = e.dataTransfer.files[0];
+                setUploadedFileName(file.name);
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                  const result = event.target?.result as string;
+                  const base64Part = result.includes(",") ? result.split(",")[1] : result;
+                  setOutputText(base64Part);
+                };
+                reader.onerror = () => setErrorMsg("Failed to read file.");
+                reader.readAsDataURL(file);
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            className={`tool-preview-stage dropzone-compact ${isDragging ? "is-dragover" : ""}`}
           >
             <FileUp size={36} className="text-brand" />
             <h4 className="hub-card-title">

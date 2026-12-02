@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge } from "@/components/arc/badge/badge";
 import {
   Sparkles,
   Eraser,
@@ -15,6 +14,9 @@ import {
   Layers,
   FilePlus2,
   FileMinus2,
+  Braces,
+  Globe,
+  Smartphone,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -37,7 +39,6 @@ interface ToolCard {
   title: string;
   desc: string;
   href: string;
-  badge?: string;
   icon: React.ReactNode;
 }
 
@@ -46,14 +47,12 @@ const AI_TOOLS: ToolCard[] = [
     title: "AI Photo Enhancer",
     desc: "Studio-grade facial restoration, texture sharpening, and 2×/4× super-resolution upscaling.",
     href: "/enhance",
-    badge: "AI Powered",
     icon: <Sparkles size={20} className="tool-icon-svg" />,
   },
   {
     title: "Background Remover",
     desc: "High-precision hair-level alpha matting with instant transparent PNG export.",
     href: "/removebg",
-    badge: "AI Powered",
     icon: <Eraser size={20} className="tool-icon-svg" />,
   },
 ];
@@ -63,7 +62,6 @@ const IMAGE_TOOLS: ToolCard[] = [
     title: "Compress Images",
     desc: "Ultra-fast customizable JPEG, PNG, and WebP compression with zero quality compromise.",
     href: "/compressimages",
-    badge: "High Efficiency",
     icon: <Minimize2 size={20} className="tool-icon-svg" />,
   },
   {
@@ -82,7 +80,6 @@ const IMAGE_TOOLS: ToolCard[] = [
     title: "Convert to WebP",
     desc: "Next-gen WebP conversion delivering 30%+ file size reduction for ultra-fast web loading speeds.",
     href: "/convertwebp",
-    badge: "Web Performance",
     icon: <Zap size={20} className="tool-icon-svg" />,
   },
   {
@@ -104,6 +101,60 @@ const IMAGE_TOOLS: ToolCard[] = [
     icon: <Zap size={20} className="tool-icon-svg" />,
   },
   {
+    title: "PNG to WebP",
+    desc: "Convert transparent PNG graphics into lightweight WebP images while keeping alpha transparency.",
+    href: "/image-tools/png-to-webp",
+    icon: <Zap size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "WebP to PNG",
+    desc: "Turn saved WebP images into lossless 24-bit PNG files with transparent backgrounds intact.",
+    href: "/image-tools/webp-to-png",
+    icon: <ImageIcon size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "WebP to JPG",
+    desc: "Convert modern WebP downloads into universally supported compressed JPEG photos.",
+    href: "/image-tools/webp-to-jpg",
+    icon: <Camera size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "HEIC to JPG",
+    desc: "Convert Apple iPhone HEIC and HEIF photos into universal JPG images privately in your browser.",
+    href: "/image-tools/heic-to-jpg",
+    icon: <Smartphone size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "HEIC to PNG",
+    desc: "Decode iPhone HEIC and HEIF photos into lossless 24-bit PNG images with zero uploads.",
+    href: "/image-tools/heic-to-png",
+    icon: <Smartphone size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "AVIF to JPG",
+    desc: "Convert next-gen AVIF image downloads into standard JPEG photos for universal compatibility.",
+    href: "/image-tools/avif-to-jpg",
+    icon: <Camera size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "AVIF to PNG",
+    desc: "Convert AVIF images into lossless PNG files with full alpha transparency preservation.",
+    href: "/image-tools/avif-to-png",
+    icon: <ImageIcon size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "Image Cropper & Rotator",
+    desc: "Crop images with 1:1, 16:9, 4:3, and 9:16 presets, rotate 90°, and flip horizontally or vertically.",
+    href: "/image-tools/image-cropper",
+    icon: <Crop size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "Favicon & ICO Generator",
+    desc: "Create multi-size favicon.ico, Apple Touch Icon, and PWA app icon packs in one click.",
+    href: "/image-tools/favicon-generator",
+    icon: <Globe size={20} className="tool-icon-svg" />,
+  },
+  {
     title: "SVG to PNG Rasterizer",
     desc: "Render scalable SVG vectors into crisp high-resolution PNG images at any custom dimension.",
     href: "/image-tools/svg-to-png",
@@ -113,7 +164,6 @@ const IMAGE_TOOLS: ToolCard[] = [
     title: "Image to SVG Vectorizer",
     desc: "Convert PNG, JPG, and WebP into crisp scalable SVG vectors with smooth Bézier curves and sharp corners.",
     href: "/image-tools/image-to-svg",
-    badge: "Vector AI",
     icon: <Sparkles size={20} className="tool-icon-svg" />,
   },
   {
@@ -135,8 +185,13 @@ const PDF_TOOLS: ToolCard[] = [
     title: "Full-Featured PDF Editor",
     desc: "Edit existing text with automatic font detection, sign documents, redact sensitive info, and draw.",
     href: "/pdf-editor",
-    badge: "Vector Typography",
     icon: <FileEdit size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "Compress PDF",
+    desc: "Reduce PDF file size up to 80% directly in your browser for email and portal upload limits.",
+    href: "/pdf-tools/compress-pdf",
+    icon: <Minimize2 size={20} className="tool-icon-svg" />,
   },
   {
     title: "Convert Images to PDF",
@@ -168,6 +223,12 @@ const PDF_TOOLS: ToolCard[] = [
     href: "/pdf-tools/split-pdf",
     icon: <FileMinus2 size={20} className="tool-icon-svg" />,
   },
+  {
+    title: "PDF to JSON Converter",
+    desc: "Extract per-page text, reading-order lines, coordinates, fonts, and metadata into clean JSON.",
+    href: "/pdf-tools/pdf-to-json",
+    icon: <Braces size={20} className="tool-icon-svg" />,
+  },
 ];
 
 const DEV_TOOLS: ToolCard[] = [
@@ -185,129 +246,78 @@ const DEV_TOOLS: ToolCard[] = [
   },
 ];
 
+interface ToolCategory {
+  title: string;
+  tools: ToolCard[];
+  countLabel?: string;
+  categoryLink?: { href: string; label: string };
+}
+
+const TOOL_CATEGORIES: ToolCategory[] = [
+  {
+    title: "AI Studio Tools",
+    tools: AI_TOOLS,
+    countLabel: "2 Tools",
+  },
+  {
+    title: "Image Tools & Converters",
+    tools: IMAGE_TOOLS,
+    categoryLink: { href: "/image-tools", label: "View Image Category" },
+  },
+  {
+    title: "PDF Tools & Editors",
+    tools: PDF_TOOLS,
+    categoryLink: { href: "/pdf-tools", label: "View PDF Category" },
+  },
+  {
+    title: "Developer Utilities",
+    tools: DEV_TOOLS,
+    categoryLink: { href: "/developer-tools", label: "View Developer Category" },
+  },
+];
+
 export default function AllToolsPage() {
   return (
     <article className="hub-page-container">
-      <header className="doc-header centered">
-        <div className="doc-badge-wrap">
-          <Badge tone="info" size="sm" pill>
-            Complete Platform Directory
-          </Badge>
-        </div>
+      <header className="doc-header">
         <h1>All SnapImg Free Online Tools</h1>
-        <p className="tool-header-desc centered">
+        <p className="tool-header-desc">
           AI photo enhancement, image conversion, PDF editing, and developer utilities in one place.
         </p>
       </header>
 
-      {/* AI Studio Category */}
-      <section className="doc-section doc-section-divided">
-        <div className="hub-section-header">
-          <h2 className="hub-section-title">
-            AI Studio Tools
-          </h2>
-          <span className="hub-section-count">2 Tools</span>
-        </div>
-        <div className="grid-hub-cards">
-          {AI_TOOLS.map((tool, idx) => (
-            <Link key={idx} href={tool.href} className="hub-tool-card">
-              <div>
-                <div className="hub-card-icon-bar">
-                  <div className="hub-card-icon-box">
-                    {tool.icon}
+      {TOOL_CATEGORIES.map((category, categoryIdx) => (
+        <section
+          key={category.title}
+          className={categoryIdx === 0 ? "doc-section" : "doc-section doc-section-divided"}
+        >
+          <div className="hub-section-header">
+            <h2 className="hub-section-title">{category.title}</h2>
+            {category.categoryLink ? (
+              <Link href={category.categoryLink.href} className="text-link hub-section-link">
+                {category.categoryLink.label}
+              </Link>
+            ) : (
+              category.countLabel && (
+                <span className="hub-section-count">{category.countLabel}</span>
+              )
+            )}
+          </div>
+          <div className="grid-hub-cards">
+            {category.tools.map((tool) => (
+              <Link key={tool.href} href={tool.href} className="hub-tool-card">
+                <div>
+                  <div className="hub-card-icon-bar">
+                    <div className="hub-card-icon-box">{tool.icon}</div>
                   </div>
-                  {tool.badge && <Badge tone="info" size="sm" pill>{tool.badge}</Badge>}
+                  <h3 className="hub-card-title">{tool.title}</h3>
+                  <p className="hub-card-desc">{tool.desc}</p>
                 </div>
-                <h3 className="hub-card-title">{tool.title}</h3>
-                <p className="hub-card-desc">{tool.desc}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Image Tools Category */}
-      <section className="doc-section doc-section-divided">
-        <div className="hub-section-header">
-          <h2 className="hub-section-title">
-            Image Tools & Converters
-          </h2>
-          <Link href="/image-tools" className="text-link hub-section-link">
-            View Image Category
-          </Link>
-        </div>
-        <div className="grid-hub-cards">
-          {IMAGE_TOOLS.map((tool, idx) => (
-            <Link key={idx} href={tool.href} className="hub-tool-card">
-              <div>
-                <div className="hub-card-icon-bar">
-                  <div className="hub-card-icon-box">
-                    {tool.icon}
-                  </div>
-                  {tool.badge && <Badge tone="info" size="sm" pill>{tool.badge}</Badge>}
-                </div>
-                <h3 className="hub-card-title">{tool.title}</h3>
-                <p className="hub-card-desc">{tool.desc}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* PDF Tools Category */}
-      <section className="doc-section doc-section-divided">
-        <div className="hub-section-header">
-          <h2 className="hub-section-title">
-            PDF Tools & Editors
-          </h2>
-          <Link href="/pdf-tools" className="text-link hub-section-link">
-            View PDF Category
-          </Link>
-        </div>
-        <div className="grid-hub-cards">
-          {PDF_TOOLS.map((tool, idx) => (
-            <Link key={idx} href={tool.href} className="hub-tool-card">
-              <div>
-                <div className="hub-card-icon-bar">
-                  <div className="hub-card-icon-box">
-                    {tool.icon}
-                  </div>
-                  {tool.badge && <Badge tone="success" size="sm" pill>{tool.badge}</Badge>}
-                </div>
-                <h3 className="hub-card-title">{tool.title}</h3>
-                <p className="hub-card-desc">{tool.desc}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Developer Tools Category */}
-      <section className="doc-section">
-        <div className="hub-section-header">
-          <h2 className="hub-section-title">
-            Developer Utilities
-          </h2>
-          <Link href="/developer-tools" className="text-link hub-section-link">
-            View Developer Category
-          </Link>
-        </div>
-        <div className="grid-hub-cards">
-          {DEV_TOOLS.map((tool, idx) => (
-            <Link key={idx} href={tool.href} className="hub-tool-card">
-              <div>
-                <div className="hub-card-icon-bar">
-                  <div className="hub-card-icon-box">
-                    {tool.icon}
-                  </div>
-                </div>
-                <h3 className="hub-card-title">{tool.title}</h3>
-                <p className="hub-card-desc">{tool.desc}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
     </article>
   );
 }

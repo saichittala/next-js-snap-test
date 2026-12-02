@@ -11,6 +11,8 @@ import {
   Sparkles,
   Code,
   FileText,
+  Globe,
+  Layers,
   ArrowRight,
   SlidersHorizontal,
 } from "lucide-react";
@@ -34,6 +36,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
   Sparkles,
   Code,
   FileText,
+  Globe,
+  Layers,
 };
 
 interface NextActionsPanelProps {

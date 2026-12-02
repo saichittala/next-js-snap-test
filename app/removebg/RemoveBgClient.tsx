@@ -29,6 +29,7 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
   const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [bgColor, setBgColor] = useState<string>("transparent");
   const [dimensions, setDimensions] = useState<{ w: number; h: number } | null>(null);
   const [refineEdges] = useState(true);
@@ -194,14 +195,34 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
         />
       )}
 
+      {errorMessage && !originalUrl && (
+        <div className="notice-box notice-danger" role="alert">
+          <AlertCircle size={18} className="notice-icon" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
       {!originalUrl ? (
         <div
-          className={`dropzone-container ${isProcessing ? "is-dragover" : ""}`}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={handleDrop}
+          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            setIsDragging(false);
+            handleDrop(e);
+          }}
           onClick={() => fileInputRef.current?.click()}
           role="button"
           tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
         >
           <input
             type="file"
@@ -317,10 +338,10 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                 <button
                   type="button"
                   title="Brand Color"
-                  className={`ai-color-chip ai-color-chip-brand ${bgColor === "#2B2C2D" ? "ai-color-chip-active" : ""}`}
+                  className={`ai-color-chip ai-color-chip-brand ${bgColor === "#121212" ? "ai-color-chip-active" : ""}`}
                   onClick={() => {
-                    setBgColor("#2B2C2D");
-                    if (file) runBackgroundRemoval(file, "#2B2C2D");
+                    setBgColor("#121212");
+                    if (file) runBackgroundRemoval(file, "#121212");
                   }}
                 />
               </div>
@@ -378,7 +399,7 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                 sourceTool="removebg"
                 sourceToolLabel="Background Remover"
                 primaryActionKey="compress"
-                secondaryActionKeys={["resize", "webp", "enhance"]}
+                secondaryActionKeys={["resize", "crop", "webp", "enhance"]}
                 originalBytes={file?.size}
                 processedBytes={resultBlob?.size}
               />

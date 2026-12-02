@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge } from "@/components/arc/badge/badge";
-import { Code2 } from "lucide-react";
+import { Code2, Braces } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Free Online Developer Tools & Code Utilities | SnapImg",
@@ -24,7 +23,6 @@ const TOOLS = [
     title: "JSON Formatter & Validator",
     desc: "Prettify, minify, syntax-highlight, and validate JSON payloads with instant error line tracking and zero tracking telemetry.",
     href: "/developer-tools/json-formatter",
-    badge: "Fast & Private",
     icon: <Code2 size={20} className="tool-icon-svg" />,
   },
   {
@@ -39,28 +37,35 @@ const TOOLS = [
     href: "/image-tools/image-to-base64",
     icon: <Code2 size={20} className="tool-icon-svg" />,
   },
+  {
+    title: "PDF to JSON Converter",
+    desc: "Parse multi-page PDF documents into structured JSON with reading-order text, coordinates, fonts, and metadata.",
+    href: "/pdf-tools/pdf-to-json",
+    icon: <Braces size={20} className="tool-icon-svg" />,
+  },
 ];
 
 export default function DevToolsHubPage() {
   return (
     <article className="hub-page-container">
-      <header className="doc-header centered">
-        <div className="doc-badge-wrap">
-          <Badge tone="info" size="sm" pill>
-            Developer Category
-          </Badge>
-        </div>
+      <header className="doc-header">
         <h1>Free Online Developer Tools & Encoders</h1>
-        <p className="tool-header-desc centered">
+        <p className="tool-header-desc">
           Lightweight, zero-tracking web utilities designed to streamline your daily frontend, backend, and API engineering workflows.
         </p>
       </header>
 
       <section className="doc-section">
+        <div className="hub-section-header">
+          <h2 className="hub-section-title">Developer Utilities</h2>
+          <Link href="/all-tools" className="text-link hub-section-link">
+            View All Tools
+          </Link>
+        </div>
         <div className="grid-hub-cards">
-          {TOOLS.map((tool, idx) => (
+          {TOOLS.map((tool) => (
             <Link
-              key={idx}
+              key={tool.href}
               href={tool.href}
               className="hub-tool-card"
             >
@@ -69,7 +74,6 @@ export default function DevToolsHubPage() {
                   <div className="hub-card-icon-box">
                     {tool.icon}
                   </div>
-                  {tool.badge && <Badge tone="info" size="sm" pill>{tool.badge}</Badge>}
                 </div>
                 <h3 className="hub-card-title">
                   {tool.title}

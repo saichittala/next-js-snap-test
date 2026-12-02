@@ -1,7 +1,7 @@
-.card { position: relative; min-width: 0; overflow: hidden; isolation: isolate; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); color: var(--foreground); transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard); }
+.card { position: relative; min-width: 0; overflow: hidden; isolation: isolate; border-radius: var(--radius-panel); background: var(--surface); color: var(--foreground); box-shadow: var(--shadow-resting); transition: box-shadow var(--duration-standard) var(--ease-standard); }
 /* A pointed-at card floats a little, so the shadow arrives with the lift. Touch and pen never lift. */
-.card[data-hover] { border-color: var(--border-strong); box-shadow: var(--shadow-raised); }
-.card:has(.trigger:focus-visible) { border-color: var(--border-strong); }
+.card[data-hover] { box-shadow: var(--shadow-raised); }
+.card:has(.trigger:focus-visible) { box-shadow: var(--shadow-raised); }
 .media { position: relative; overflow: hidden; background: var(--surface-muted); }
 .zoom { display: grid; min-height: 112px; place-items: center; }
 .content { padding: var(--space-5); }
@@ -29,10 +29,10 @@
 
 .overlay { position: fixed; inset: 0; z-index: 50; background: oklch(10% 0 0 / .46); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
 /* Centered with auto margins, so transform stays free for the morph. */
-.panel { position: fixed; inset: 0; z-index: 51; width: min(calc(100vw - var(--space-8)), 30rem); height: fit-content; max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: hidden auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transition: background-color var(--duration-standard) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard); }
+.panel { position: fixed; inset: 0; z-index: 51; width: min(calc(100vw - var(--space-8)), 30rem); height: fit-content; max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: hidden auto; overscroll-behavior: contain; border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); transition: background-color var(--duration-standard) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard); }
 .panel:focus { outline: none; }
 /* Closing: the panel takes the card's box and look, so it lands exactly where the card sits and hands back without a seam. */
-.panel[data-returning] { inset: auto; top: var(--landing-top); left: var(--landing-left); width: var(--landing-width); height: var(--landing-height); max-height: none; margin: 0; overflow: hidden; border-color: var(--border); background: var(--surface); box-shadow: none; pointer-events: none; }
+.panel[data-returning] { inset: auto; top: var(--landing-top); left: var(--landing-left); width: var(--landing-width); height: var(--landing-height); max-height: none; margin: 0; overflow: hidden; background: var(--surface); box-shadow: none; pointer-events: none; }
 .panel[data-returning] .content { padding: var(--space-5); }
 .panel[data-returning] .title { font-size: var(--text-lg); }
 .panel .content { padding: var(--space-6); }

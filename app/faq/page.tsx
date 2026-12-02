@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
-import { Accordion } from "@/components/arc/accordion/accordion";
+import FaqAccordion from "@/app/components/FaqAccordion";
 import { HelpCircle, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -98,18 +98,7 @@ export default function FaqPage() {
         </header>
 
         <section className="doc-section">
-          <Accordion
-            size="lg"
-            defaultOpen={0}
-            items={FAQ_ITEMS.map((item) => ({
-              title: item.q,
-              content: (
-                <p className="contact-desc faq-answer-text">
-                  {item.a}
-                </p>
-              ),
-            }))}
-          />
+          <FaqAccordion items={FAQ_ITEMS} defaultOpen={0} />
         </section>
 
         <section className="doc-section doc-section-divided">

@@ -8,11 +8,11 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
-import { Accordion } from "@/components/arc/accordion/accordion";
+import FaqAccordion, { type FaqItem } from "./FaqAccordion";
 
 export type ToolFeatureInput = string | { title?: string; description?: string; desc?: string; icon?: React.ReactNode };
 export type ToolUseCaseInput = { title: string; description?: string; desc?: string };
-export type ToolFaqInput = { q: string; a: string };
+export type ToolFaqInput = FaqItem;
 export type RelatedToolInput = { name: string; href: string; description?: string; desc?: string; badge?: string };
 export type ToolSpecInput = { label: string; value: string };
 export type TroubleshootingInput = string | { title: string; solution: string };
@@ -225,14 +225,7 @@ export default function ToolSeoContent({
       {allFaqs.length > 0 && (
         <div className="tool-faq-box">
           <h2>Frequently Asked Questions</h2>
-          <Accordion
-            size="md"
-            defaultOpen={0}
-            items={allFaqs.map((faq) => ({
-              title: faq.q,
-              content: <p className="faq-answer-text">{faq.a}</p>,
-            }))}
-          />
+          <FaqAccordion items={allFaqs} defaultOpen={0} />
         </div>
       )}
 

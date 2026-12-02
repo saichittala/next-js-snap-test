@@ -28,14 +28,8 @@
 
 .actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 .header[data-variant="centered"] .actions { justify-self: end; }
-.action { display: inline-flex; height: 38px; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--radius-control); padding: 0 16px; font: inherit; font-size: var(--font-size-field); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
-.action:active { transform: scale(.97); }
-.secondary { background: none; color: var(--text-secondary); font-weight: 500; }
-.primary { background: var(--brand, var(--foreground)); color: #ffffff !important; }
-@media (hover: hover) and (pointer: fine) {
-  .secondary:hover { background: var(--surface-muted); color: var(--foreground); }
-  .primary:hover { background: var(--brand-hover, var(--foreground)); opacity: .95; }
-}
+.actionLink { display: inline-flex; align-items: center; border-radius: var(--radius-18, 18px); text-decoration: none; }
+.actionButton { flex: none; }
 .menuButton { position: relative; display: none; width: 40px; height: 40px; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--foreground); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard); }
 .menuButton:active { background: var(--surface-muted); }
 .menuIcon { display: grid; place-items: center; }
@@ -80,9 +74,9 @@
 .sheetGroup ul { display: grid; margin: 0; padding: 0 0 var(--space-3); list-style: none; }
 .sheetLink { display: flex; width: 100%; min-height: 44px; align-items: center; gap: var(--space-3); border: 0; border-radius: 12px; padding: 0 var(--space-2); background: none; color: var(--text-secondary); font: inherit; font-size: var(--font-size-field); text-align: left; text-decoration: none; cursor: pointer; }
 .sheetLink:active { background: var(--surface-muted); color: var(--foreground); }
-.sheetActions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-5); }
-.sheetActions .action { height: var(--control-height-md); }
-.sheetActions .secondary { border-color: var(--border); }
+.sheetActions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-5); }
+.sheetActions .actionLink,
+.sheetActions .actionButton { width: 100%; }
 
 @container site-header (max-width: 759px) {
   .inner { padding: 0 var(--space-4); }
@@ -107,8 +101,7 @@
 @container (max-width: 520px) { .pageRow { grid-template-columns: 1fr; } .pageRow span:not(:first-child) { display: none; } .pageHero { padding: 112px var(--space-4) 56px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .header, .navItem, .chevron, .action, .panelLink, .featureImage img, .featureTitle svg, .sheetChevron { transition: none; }
-  .action:active { transform: none; }
+  .header, .navItem, .chevron, .panelLink, .featureImage img, .featureTitle svg, .sheetChevron { transition: none; }
 }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

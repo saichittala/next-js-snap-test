@@ -23,7 +23,13 @@ interface ProcessedFile {
   name: string;
 }
 
-const SUPPORTED_TYPES = ["image/png", "image/webp", "image/gif", "image/jpeg"];
+const SUPPORTED_TYPES = ["image/png", "image/webp", "image/gif", "image/jpeg", "image/avif", "image/bmp", "image/svg+xml"];
+
+function isSupportedImage(file: File): boolean {
+  if (SUPPORTED_TYPES.includes(file.type)) return true;
+  const lower = file.name.toLowerCase();
+  return [".png", ".webp", ".gif", ".jpg", ".jpeg", ".avif", ".bmp", ".svg"].some((ext) => lower.endsWith(ext));
+}
 
 
 function getOutputName(name: string): string {
@@ -114,7 +120,7 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
   filesRef.current = files;
 
   const addFiles = useCallback((newFiles: File[]) => {
-    const valid = newFiles.filter((f) => SUPPORTED_TYPES.includes(f.type));
+    const valid = newFiles.filter(isSupportedImage);
     if (valid.length === 0) return;
 
     const uploadedList: UploadedFile[] = valid.map((file) => ({

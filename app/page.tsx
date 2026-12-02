@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { CheckCircle2, UploadCloud, Sliders, Download } from "lucide-react";
+import { UploadCloud, Sliders, Download, Layers, Sparkles, Eraser, ShieldCheck } from "lucide-react";
 import StudioWorkspace from "./components/StudioWorkspace";
 import BentoToolsGrid from "./components/BentoToolsGrid";
-import { Accordion } from "@/components/arc/accordion/accordion";
+import FaqAccordion from "./components/FaqAccordion";
+import HomeSeoGuide from "./components/HomeSeoGuide";
 
 export const metadata: Metadata = {
   title: "Free Online Image Compressor, Converter & AI Photo Enhancer | SnapIMG",
   description:
-    "Compress images, convert JPG, PNG, WebP, PDF, remove background automatically, and enhance photos to 4K online. 100% private and free. Try SnapIMG now.",
+    "Compress images, convert JPG, PNG, WebP, SVG, and PDF, remove backgrounds automatically, edit PDFs, and enhance photos to 4K online. Free, fast, and privacy-first on SnapIMG.",
   alternates: {
     canonical: "https://snapimg.site",
   },
@@ -24,6 +25,9 @@ export const metadata: Metadata = {
     "remove background online",
     "AI background removal",
     "AI photo restoration",
+    "image to svg converter",
+    "online pdf editor",
+    "image resizer online",
     "best image converter",
     "fast image compressor",
     "online image optimizer"
@@ -31,38 +35,119 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Free Online Image Compressor, Converter & AI Photo Enhancer | SnapIMG",
     description:
-      "Compress, convert, remove background, and enhance images to 4K online with SnapIMG.",
+      "Compress, convert, remove background, edit PDFs, and enhance images to 4K online with SnapIMG.",
     url: "https://snapimg.site",
     siteName: "SnapIMG",
     type: "website",
   },
 };
 
+const HOME_FAQS = [
+  {
+    q: "Is SnapIMG truly 100% private and client-side?",
+    a: "Yes. Unlike traditional cloud converters, all core image compression, format conversion, resizing, vectorization, developer tools, and PDF editing execute entirely in your local browser sandbox via WebAssembly, HTML5 Canvas, and Web Workers. Your files stay on your device, and our AI tools also feature an in-browser fallback engine.",
+  },
+  {
+    q: "Are there any file size limits or hidden subscription paywalls?",
+    a: "SnapIMG is completely free with no subscription tiers, no watermarks, and no mandatory account sign-ups. You can process images up to 30MB per batch (and up to 50MB–100MB depending on device RAM) without artificial countdowns or paywalls.",
+  },
+  {
+    q: "How does the AI Photo Enhancer upscale photos to 4K?",
+    a: "SnapIMG uses neural super-resolution and facial restoration pipelines with adjustable strength and fidelity controls to reconstruct authentic micro-textures, skin details, and sharp boundaries rather than simply stretching pixels.",
+  },
+  {
+    q: "Can I batch convert multiple files at once?",
+    a: "Yes. Batch processing is built into all compression and conversion tools. You can drop multiple JPG, PNG, or WebP files and download them individually or as a single consolidated ZIP archive.",
+  },
+  {
+    q: "Which image format is best for website speed and Google SEO?",
+    a: "For photos, banners, and most web graphics, WebP delivers the best balance—typically 25% to 35% smaller than JPG while supporting full alpha transparency, which helps improve Google Core Web Vitals like Largest Contentful Paint (LCP). Use SVG for logos and icons, and lossless PNG when pixel-exact graphics are required.",
+  },
+  {
+    q: "What PDF tools are included in SnapIMG?",
+    a: "SnapIMG includes a full in-browser PDF Editor with automatic font matching, signing, and redaction, plus Merge PDF, Split PDF, Images to PDF (A4), 300 DPI PDF to JPG, lossless PDF to PNG, and structured PDF to JSON extraction—all powered locally by PDF-Lib and PDF.js.",
+  },
+  {
+    q: "Can I vectorize logos to SVG or use SnapIMG on mobile devices?",
+    a: "Yes. Our Image to SVG tool traces PNG, JPG, and WebP graphics into smooth W3C SVG vector paths, while SVG to PNG rasterizes vectors up to 8× scale. Every SnapIMG tool works on desktop as well as mobile Safari (iOS) and Chrome (Android) with no app installation required.",
+  },
+];
+
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Free Online Image Compressor, Converter & AI Photo Enhancer | SnapIMG",
-  description:
-    "Compress and convert images online for free. Reduce image size, convert JPG, PNG, WebP, remove backgrounds, and enhance photos with AI.",
-  url: "https://snapimg.site",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://snapimg.site/#website",
+      name: "SnapIMG",
+      url: "https://snapimg.site",
+      description:
+        "Free online image compression, format conversion, AI 4K photo enhancement, background removal, SVG vectorization, and browser-based PDF tools.",
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://snapimg.site/#webpage",
+      url: "https://snapimg.site",
+      name: "Free Online Image Compressor, Converter & AI Photo Enhancer | SnapIMG",
+      isPartOf: { "@id": "https://snapimg.site/#website" },
+      description:
+        "Compress and convert images online for free. Reduce image size, convert JPG, PNG, WebP, SVG, and PDF, remove backgrounds, and enhance photos with AI.",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "SnapIMG Studio",
+      url: "https://snapimg.site",
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "All",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+      featureList: [
+        "Lossy and lossless image compression (JPG, PNG, WebP)",
+        "Batch image format conversion (JPG, PNG, WebP, SVG, PDF)",
+        "AI 4K Photo Enhancer and facial restoration",
+        "AI Hair-Level Background Remover with transparent PNG export",
+        "Image to SVG Vectorizer and 8x SVG to PNG Rasterizer",
+        "In-browser PDF Editor, Merge PDF, Split PDF, PDF to JPG/PNG/JSON",
+        "JSON Formatter and Base64 Encoder/Decoder",
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: HOME_FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
+  ],
 };
 
 const whyChooseItems = [
   {
     title: "All-in-One Studio on Home",
     desc: "Switch seamlessly between AI enhancement, background removal, compression, and conversion without page reloads.",
+    icon: Layers,
   },
   {
     title: "AI Super-Resolution & Face Restore",
     desc: "Studio-grade photo restoration preserving natural epidermal micro-textures without plastic waxy skin.",
+    icon: Sparkles,
   },
   {
     title: "Hair-Level Background Removal",
     desc: "Powered by precision neural edge segmentation for clean transparent PNG cutouts.",
+    icon: Eraser,
   },
   {
     title: "100% Private & In-Browser",
     desc: "Conversion and compression run client-side using Web APIs. Your images stay on your device.",
+    icon: ShieldCheck,
   },
 ];
 
@@ -84,25 +169,6 @@ const howToSteps = [
     title: "Instant Download",
     desc: "Download single converted images or grab everything in an optimized ZIP archive.",
     icon: Download,
-  },
-];
-
-const HOME_FAQS = [
-  {
-    q: "Is SnapIMG truly 100% private and client-side?",
-    a: "Yes. Unlike traditional cloud converters, all core image compression, format transcoding, and PDF editing execute entirely in your local browser sandbox via WebAssembly and HTML5 Canvas. Your files never leave your device.",
-  },
-  {
-    q: "Are there any file size limits or hidden subscription paywalls?",
-    a: "SnapIMG is completely free with no subscription tiers, no watermarks, and no mandatory account sign-ups. You can process images up to 30MB per batch without restrictions.",
-  },
-  {
-    q: "How does the AI Photo Enhancer upscale photos to 4K?",
-    a: "SnapIMG uses neural super-resolution and facial restoration models to synthesize authentic micro-textures, skin details, and sharp boundaries rather than simply stretching pixels.",
-  },
-  {
-    q: "Can I batch convert multiple files at once?",
-    a: "Yes. Batch processing is built into all compression and conversion tools. You can drop multiple JPG, PNG, or WebP files and download them individually or as a single consolidated ZIP archive.",
   },
 ];
 
@@ -137,17 +203,20 @@ export default function Home() {
         <section className="section-container">
           <h2 className="section-title">Why Choose SnapIMG?</h2>
           <div className="feature-grid">
-            {whyChooseItems.map((item, index) => (
-              <div key={index} className="feature-item-card">
-                <div className="feature-icon-box">
-                  <CheckCircle2 size={24} className="feature-check-icon" strokeWidth={2.25} />
+            {whyChooseItems.map((item, index) => {
+              const FeatureIcon = item.icon;
+              return (
+                <div key={index} className="feature-item-card">
+                  <div className="feature-icon-box">
+                    <FeatureIcon size={19} strokeWidth={1.9} />
+                  </div>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
+                  </div>
                 </div>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.desc}</p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -160,7 +229,7 @@ export default function Home() {
               return (
                 <div key={item.step} className="how-to-card">
                   <div className="feature-icon-box how-to-icon-box">
-                    <StepIcon size={26} strokeWidth={2} />
+                    <StepIcon size={20} strokeWidth={1.9} />
                   </div>
                   <h3>{item.title}</h3>
                   <p>{item.desc}</p>
@@ -191,19 +260,11 @@ export default function Home() {
         {/* Frequently Asked Questions */}
         <section className="section-container faq-section-narrow">
           <h2 className="section-title">Frequently Asked Questions</h2>
-          <Accordion
-            size="lg"
-            defaultOpen={0}
-            items={HOME_FAQS.map((faq) => ({
-              title: faq.q,
-              content: (
-                <p className="faq-answer-text">
-                  {faq.a}
-                </p>
-              ),
-            }))}
-          />
+          <FaqAccordion items={HOME_FAQS} defaultOpen={0} />
         </section>
+
+        {/* End-to-End SEO Guide Before Footer */}
+        <HomeSeoGuide />
       </main>
     </div>
   );

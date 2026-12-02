@@ -10,7 +10,7 @@
     "pm2:logs": "pm2 logs snapimg-frontend",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint app components lib",
     "postbuild": "next-sitemap",
     "deploy": "npm run build && gh-pages -d out"
   },
@@ -23,6 +23,7 @@
     "@radix-ui/react-tooltip": "^1.4.1",
     "@svgr/webpack": "^8.1.0",
     "file-saver": "^2.0.5",
+    "heic2any": "^0.0.4",
     "imagetracerjs": "^1.2.6",
     "jspdf": "^3.0.0",
     "jszip": "^3.10.1",

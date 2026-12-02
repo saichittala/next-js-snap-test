@@ -24,7 +24,9 @@ export default function PdfOptimizationGuidePage() {
   return (
     <article className="doc-page-container">
       <Link href="/guides" className="guide-back-link">
-        <ArrowLeft size={16} /> Back to Guides
+        <Button variant="secondary" size="md" type="button">
+          <ArrowLeft size={16} /> Back to Guides
+        </Button>
       </Link>
 
       <header className="doc-header">

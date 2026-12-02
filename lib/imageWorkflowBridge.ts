@@ -10,9 +10,12 @@ export type WorkflowToolKey =
   | "png"
   | "webp"
   | "resize"
+  | "crop"
   | "removebg"
   | "enhance"
   | "base64"
+  | "favicon"
+  | "svgtopng"
   | "pdf";
 
 export interface WorkflowActionConfig {
@@ -82,6 +85,16 @@ export const WORKFLOW_TOOLS_CONFIG: Record<WorkflowToolKey, WorkflowActionConfig
     iconName: "Crop",
     route: "/image-tools/image-resizer",
   },
+  crop: {
+    key: "crop",
+    label: "Crop & Rotate",
+    shortLabel: "Crop",
+    badge: "1:1 / 16:9",
+    badgeTone: "info",
+    description: "Crop aspect ratios, rotate 90°, or flip horizontally and vertically.",
+    iconName: "Crop",
+    route: "/image-tools/image-cropper",
+  },
   removebg: {
     key: "removebg",
     label: "Remove Background",
@@ -113,6 +126,26 @@ export const WORKFLOW_TOOLS_CONFIG: Record<WorkflowToolKey, WorkflowActionConfig
     description: "Generate instant inline Data URI string for HTML and CSS.",
     iconName: "Code",
     route: "/image-tools/image-to-base64",
+  },
+  favicon: {
+    key: "favicon",
+    label: "Favicon Generator",
+    shortLabel: "Favicon",
+    badge: "ICO + PWA",
+    badgeTone: "neutral",
+    description: "Generate multi-size favicon.ico and Apple/PWA icon packs.",
+    iconName: "Globe",
+    route: "/image-tools/favicon-generator",
+  },
+  svgtopng: {
+    key: "svgtopng",
+    label: "SVG to PNG",
+    shortLabel: "SVG → PNG",
+    badge: "Up to 8×",
+    badgeTone: "info",
+    description: "Rasterize SVG vector graphics into crisp high-DPI PNG images.",
+    iconName: "Layers",
+    route: "/image-tools/svg-to-png",
   },
   pdf: {
     key: "pdf",

@@ -65,6 +65,7 @@ export function PreviewCardAction({
       case "jpg":
         return <Camera size={14} />;
       case "resize":
+      case "crop":
         return <Crop size={14} />;
       case "removebg":
         return <Eraser size={14} />;
@@ -94,6 +95,7 @@ export function PreviewCardAction({
     { key: "png", label: "Convert to PNG" },
     { key: "jpg", label: "Convert to JPG" },
     { key: "resize", label: "Resize" },
+    { key: "crop", label: "Crop & Rotate" },
     { key: "removebg", label: "Remove Background" },
   ];
 

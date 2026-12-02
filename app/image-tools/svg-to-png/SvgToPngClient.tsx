@@ -1,12 +1,20 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { saveAs } from "file-saver";
-import { Layers, Download, Trash2 } from "lucide-react";
+import { Layers, Download, Trash2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
+import { WorkflowBanner } from "@/components/image-tools/WorkflowBanner";
+import { consumeWorkflowImages } from "@/lib/imageWorkflowBridge";
+
+function parseSvgDimension(rawAttr: string | null): number | null {
+  if (!rawAttr || rawAttr.includes("%")) return null;
+  const val = parseFloat(rawAttr);
+  return Number.isFinite(val) && val > 0 ? val : null;
+}
 
 export default function SvgToPngClient() {
   const [file, setFile] = useState<File | null>(null);
@@ -17,6 +25,12 @@ export default function SvgToPngClient() {
   const [pngUrl, setPngUrl] = useState<string | null>(null);
   const [pngBlob, setPngBlob] = useState<Blob | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [workflowImport, setWorkflowImport] = useState<{
+    sourceToolLabel: string;
+    count: number;
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -25,8 +39,12 @@ export default function SvgToPngClient() {
     };
   }, [pngUrl]);
 
-  const handleFileSelect = (selectedFile: File) => {
-    if (!selectedFile.name.toLowerCase().endsWith(".svg") && selectedFile.type !== "image/svg+xml") return;
+  const handleFileSelect = useCallback((selectedFile: File) => {
+    if (!selectedFile.name.toLowerCase().endsWith(".svg") && selectedFile.type !== "image/svg+xml") {
+      setErrorMessage("Please select a valid .svg vector file.");
+      return;
+    }
+    setErrorMessage(null);
     if (pngUrl) URL.revokeObjectURL(pngUrl);
 
     setFile(selectedFile);
@@ -38,7 +56,7 @@ export default function SvgToPngClient() {
       const text = e.target?.result as string;
       setSvgContent(text);
 
-      // Parse width/height from SVG
+      // Parse width/height from SVG safely
       const parser = new DOMParser();
       const doc = parser.parseFromString(text, "image/svg+xml");
       const svgEl = doc.querySelector("svg");
@@ -52,30 +70,48 @@ export default function SvgToPngClient() {
             h = parseFloat(parts[3]) || 800;
           }
         } else {
-          w = parseFloat(svgEl.getAttribute("width") || "800") || 800;
-          h = parseFloat(svgEl.getAttribute("height") || "800") || 800;
+          w = parseSvgDimension(svgEl.getAttribute("width")) ?? 800;
+          h = parseSvgDimension(svgEl.getAttribute("height")) ?? 800;
         }
       }
-      setWidth(Math.round(w));
-      setHeight(Math.round(h));
+      setWidth(Math.max(1, Math.round(w)));
+      setHeight(Math.max(1, Math.round(h)));
+    };
+    reader.onerror = () => {
+      setErrorMessage("Could not read this SVG file.");
     };
     reader.readAsText(selectedFile);
-  };
+  }, [pngUrl]);
+
+  useEffect(() => {
+    consumeWorkflowImages("svgtopng").then((res) => {
+      if (res && res.files.length > 0) {
+        setWorkflowImport({
+          sourceToolLabel: res.sourceToolLabel,
+          count: res.files.length,
+        });
+        handleFileSelect(res.files[0]);
+      }
+    });
+  }, [handleFileSelect]);
 
   const rasterizeSvg = async () => {
     if (!svgContent || !file) return;
     setIsProcessing(true);
+    setErrorMessage(null);
+    let url: string | null = null;
     try {
       const targetW = width * scale;
       const targetH = height * scale;
 
       const blob = new Blob([svgContent], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
+      url = URL.createObjectURL(blob);
 
       const img = new Image();
       img.src = url;
-      await new Promise((resolve) => {
+      await new Promise((resolve, reject) => {
         img.onload = resolve;
+        img.onerror = () => reject(new Error("Could not render this SVG markup."));
       });
 
       const canvas = document.createElement("canvas");
@@ -85,21 +121,20 @@ export default function SvgToPngClient() {
       if (!ctx) throw new Error("Could not initialize canvas");
 
       ctx.drawImage(img, 0, 0, targetW, targetH);
-      URL.revokeObjectURL(url);
 
-      canvas.toBlob(
-        (outBlob) => {
-          if (!outBlob) return;
-          if (pngUrl) URL.revokeObjectURL(pngUrl);
-          const out = URL.createObjectURL(outBlob);
-          setPngUrl(out);
-          setPngBlob(outBlob);
-          setIsProcessing(false);
-        },
-        "image/png"
+      const outBlob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/png")
       );
+      if (!outBlob) throw new Error("Failed to rasterize SVG to PNG.");
+      if (pngUrl) URL.revokeObjectURL(pngUrl);
+      const out = URL.createObjectURL(outBlob);
+      setPngUrl(out);
+      setPngBlob(outBlob);
     } catch (e) {
       console.error("SVG rasterization failed:", e);
+      setErrorMessage(e instanceof Error ? e.message : "Failed to rasterize SVG.");
+    } finally {
+      if (url) URL.revokeObjectURL(url);
       setIsProcessing(false);
     }
   };
@@ -122,13 +157,34 @@ export default function SvgToPngClient() {
 
   return (
     <div className="tool-workspace">
+      {workflowImport && (
+        <WorkflowBanner
+          sourceToolLabel={workflowImport.sourceToolLabel}
+          itemCount={workflowImport.count}
+          currentToolActionLabel="Loaded for PNG rasterization"
+          onDismiss={() => setWorkflowImport(null)}
+        />
+      )}
+
+      {errorMessage && (
+        <div className="notice-box notice-danger" role="alert">
+          <AlertCircle size={18} className="notice-icon" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
       {!svgContent ? (
         <div
-          className="dropzone-container"
+          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
           onClick={() => fileInputRef.current?.click()}
-          onDragOver={(e) => e.preventDefault()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
           onDrop={(e) => {
             e.preventDefault();
+            setIsDragging(false);
             if (e.dataTransfer.files && e.dataTransfer.files[0]) {
               handleFileSelect(e.dataTransfer.files[0]);
             }
@@ -254,7 +310,7 @@ export default function SvgToPngClient() {
                 sourceTool="svgtopng"
                 sourceToolLabel="SVG to PNG Converter"
                 primaryActionKey="compress"
-                secondaryActionKeys={["resize", "webp", "removebg"]}
+                secondaryActionKeys={["resize", "webp", "favicon", "removebg"]}
                 processedBytes={pngBlob?.size}
               />
             )}

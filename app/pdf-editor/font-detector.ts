@@ -14,6 +14,145 @@ export interface DetectedFontInfo {
   pdfLibFont: StandardFonts;
 }
 
+export interface ParsedEmbeddedFontMeta {
+  familyName?: string;
+  subfamilyName?: string;
+  fullName?: string;
+  postScriptName?: string;
+  isBold?: boolean;
+  isItalic?: boolean;
+}
+
+/**
+ * Parses OpenType/TrueType ('sfnt') OS/2, head, and name tables from PDF.js font bytes
+ * to recover true family names and bold/italic flags when PDF /BaseFont names are obfuscated.
+ */
+export function parseEmbeddedFontMetadata(
+  data?: Uint8Array | null
+): ParsedEmbeddedFontMeta | null {
+  if (!data || data.byteLength < 12) return null;
+  try {
+    const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    const sfntVersion = view.getUint32(0, false);
+    if (
+      sfntVersion !== 0x00010000 &&
+      sfntVersion !== 0x4f54544f &&
+      sfntVersion !== 0x74727565
+    ) {
+      return null;
+    }
+
+    const numTables = view.getUint16(4, false);
+    if (12 + numTables * 16 > data.byteLength) return null;
+
+    let os2Offset = 0;
+    let os2Length = 0;
+    let headOffset = 0;
+    let headLength = 0;
+    let nameOffset = 0;
+    let nameLength = 0;
+
+    for (let i = 0; i < numTables; i++) {
+      const rec = 12 + i * 16;
+      const tag = String.fromCharCode(
+        data[rec],
+        data[rec + 1],
+        data[rec + 2],
+        data[rec + 3]
+      );
+      const offset = view.getUint32(rec + 8, false);
+      const length = view.getUint32(rec + 12, false);
+      if (offset + length > data.byteLength) continue;
+      if (tag === "OS/2") {
+        os2Offset = offset;
+        os2Length = length;
+      } else if (tag === "head") {
+        headOffset = offset;
+        headLength = length;
+      } else if (tag === "name") {
+        nameOffset = offset;
+        nameLength = length;
+      }
+    }
+
+    const result: ParsedEmbeddedFontMeta = {};
+
+    if (os2Offset > 0 && os2Length >= 6) {
+      const weightClass = view.getUint16(os2Offset + 4, false);
+      if (weightClass >= 600) result.isBold = true;
+      if (os2Length >= 64) {
+        const fsSelection = view.getUint16(os2Offset + 62, false);
+        if (fsSelection & 0x20) result.isBold = true;
+        if (fsSelection & 0x01) result.isItalic = true;
+      }
+    }
+
+    if (headOffset > 0 && headLength >= 46) {
+      const macStyle = view.getUint16(headOffset + 44, false);
+      if (macStyle & 0x01) result.isBold = true;
+      if (macStyle & 0x02) result.isItalic = true;
+    }
+
+    if (nameOffset > 0 && nameLength >= 6) {
+      const count = view.getUint16(nameOffset + 2, false);
+      const stringOffset = view.getUint16(nameOffset + 4, false);
+      if (6 + count * 12 <= nameLength) {
+        for (let i = 0; i < count; i++) {
+          const rec = nameOffset + 6 + i * 12;
+          const platformId = view.getUint16(rec, false);
+          const nameId = view.getUint16(rec + 6, false);
+          const strLen = view.getUint16(rec + 8, false);
+          const strOff = view.getUint16(rec + 10, false);
+          if (
+            nameId !== 1 &&
+            nameId !== 2 &&
+            nameId !== 4 &&
+            nameId !== 6 &&
+            nameId !== 16
+          ) {
+            continue;
+          }
+          const absStart = nameOffset + stringOffset + strOff;
+          if (absStart + strLen > nameOffset + nameLength || strLen === 0) continue;
+
+          let decoded = "";
+          if (platformId === 3 || platformId === 0) {
+            for (let b = 0; b + 1 < strLen; b += 2) {
+              decoded += String.fromCharCode(view.getUint16(absStart + b, false));
+            }
+          } else if (platformId === 1) {
+            for (let b = 0; b < strLen; b++) {
+              decoded += String.fromCharCode(data[absStart + b]);
+            }
+          }
+          decoded = decoded.replace(/\0/g, "").trim();
+          if (!decoded) continue;
+
+          if (nameId === 16 || (nameId === 1 && !result.familyName)) {
+            result.familyName = decoded;
+          } else if (nameId === 2 && !result.subfamilyName) {
+            result.subfamilyName = decoded;
+          } else if (nameId === 4 && !result.fullName) {
+            result.fullName = decoded;
+          } else if (nameId === 6 && !result.postScriptName) {
+            result.postScriptName = decoded;
+          }
+        }
+      }
+    }
+
+    if (result.subfamilyName) {
+      const subLower = result.subfamilyName.toLowerCase();
+      if (/(bold|black|heavy|semibold|demi)/i.test(subLower)) result.isBold = true;
+      if (/(italic|oblique|slant)/i.test(subLower)) result.isItalic = true;
+    }
+
+    return result;
+  } catch {
+    return null;
+  }
+}
+
 export interface FontOption {
   value: string;
   label: string;
@@ -251,15 +390,6 @@ export const AVAILABLE_FONTS: FontOption[] = [
     pdfLibBoldFont: StandardFonts.HelveticaBold,
   },
   {
-    value: "Manrope",
-    label: "Manrope (Modern UI)",
-    group: "Google Fonts",
-    source: "google",
-    cssFamily: "'Manrope', sans-serif",
-    pdfLibFont: StandardFonts.Helvetica,
-    pdfLibBoldFont: StandardFonts.HelveticaBold,
-  },
-  {
     value: "Urbanist",
     label: "Urbanist (Geometric Sans)",
     group: "Google Fonts",
@@ -461,6 +591,11 @@ export function getPdfLibFont(
     lower.includes("roman") ||
     lower.includes("georgia") ||
     lower.includes("cambria") ||
+    lower.includes("caladea") ||
+    lower.includes("garamond") ||
+    lower.includes("baskerville") ||
+    lower.includes("bodoni") ||
+    lower.includes("palatino") ||
     lower.includes("playfair") ||
     lower.includes("merriweather") ||
     lower.includes("lora") ||
@@ -480,6 +615,8 @@ export function getPdfLibFont(
     lower.includes("courier") ||
     lower.includes("mono") ||
     lower.includes("consolas") ||
+    lower.includes("inconsolata") ||
+    lower.includes("jetbrains") ||
     lower.includes("fira code") ||
     lower.includes("typewriter")
   ) {
@@ -527,128 +664,156 @@ export function detectFontProperties(
   explicitBold?: boolean,
   explicitItalic?: boolean,
   isSerif?: boolean,
-  isMonospace?: boolean
+  isMonospace?: boolean,
+  loadedFontName?: string
 ): DetectedFontInfo {
   const clean = cleanFontName(rawFontName);
   const lower = clean.toLowerCase();
+  const isSynthetic = !rawFontName || isSyntheticFontName(clean);
+  const embeddedPrefix =
+    loadedFontName && loadedFontName.trim() ? `'${loadedFontName.trim()}', ` : "";
 
   const isBold =
-    explicitBold ??
-    (lower.includes("bold") ||
-      lower.includes("-b") ||
-      lower.includes("black") ||
-      lower.includes("heavy") ||
-      lower.includes("semibold") ||
-      lower.includes("demi") ||
-      lower.includes("medium") ||
-      lower.includes("700") ||
-      lower.includes("800") ||
-      lower.includes("900"));
+    Boolean(explicitBold) ||
+    /(bold|black|heavy|semibold|demi|700|800|900)/i.test(lower) ||
+    /(?:^|[-_,\s])(bd|b)(?:$|[-_,\s])/i.test(lower);
 
   const isItalic =
-    explicitItalic ??
-    (lower.includes("italic") ||
-      lower.includes("oblique") ||
-      lower.includes("-i") ||
-      lower.includes("slant"));
+    Boolean(explicitItalic) ||
+    /(italic|oblique|slant)/i.test(lower) ||
+    /(?:^|[-_,\s])(it|obl|i)(?:$|[-_,\s])/i.test(lower);
 
-  let family = "Manrope";
-  let source: FontSource = "google";
-  let displayName = "Manrope (SnapImg Standard)";
-  let cssFamily = "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif";
+  const styleSuffix = `${isBold ? " Bold" : ""}${isItalic ? " Italic" : ""}`;
 
-  // 1. Direct standard PDF & generic font mappings
+  let family = "Helvetica";
+  let source: FontSource = "standard";
+  let displayName = `Helvetica${styleSuffix || " (Standard Sans)"}`;
+  let cssFamily = `${embeddedPrefix}'Helvetica Neue', Helvetica, Arial, sans-serif`;
+
+  // 1. Direct standard PDF & well-known font mappings (check named fonts before generic serif/mono flags)
   if (
-    lower.includes("times") ||
-    lower.includes("roman") ||
-    lower === "serif" ||
-    lower.startsWith("serif") ||
-    isSerif
+    !isSynthetic &&
+    (lower.includes("times") ||
+      lower.includes("nimbusrom") ||
+      lower.includes("liberationserif"))
   ) {
     family = "Times New Roman";
     source = "system";
-    displayName = isBold ? "Times New Roman Bold" : "Times New Roman (Classic Serif)";
-    cssFamily = "'Times New Roman', Times, Georgia, serif";
+    displayName = `Times New Roman${styleSuffix || " (Classic Serif)"}`;
+    cssFamily = `'Times New Roman', Times, ${embeddedPrefix}Georgia, serif`;
   } else if (
-    lower.includes("courier") ||
-    lower.includes("monospace") ||
-    lower.includes("mono") ||
-    isMonospace
+    !isSynthetic &&
+    (lower.includes("courier") ||
+      lower.includes("nimbusmono") ||
+      lower.includes("liberationmono") ||
+      lower.includes("dejavusansmono"))
   ) {
     family = "Courier New";
     source = "system";
-    displayName = isBold ? "Courier New Bold" : "Courier New (Monospace)";
-    cssFamily = "'Courier New', Courier, monospace";
-  } else if (lower.includes("georgia")) {
+    displayName = `Courier New${styleSuffix || " (Monospace)"}`;
+    cssFamily = `'Courier New', Courier, ${embeddedPrefix}monospace`;
+  } else if (!isSynthetic && lower.includes("georgia")) {
     family = "Georgia";
     source = "system";
-    displayName = isBold ? "Georgia Bold" : "Georgia (Editorial Serif)";
-    cssFamily = "Georgia, 'Times New Roman', serif";
-  } else if (lower.includes("cambria")) {
+    displayName = `Georgia${styleSuffix || " (Editorial Serif)"}`;
+    cssFamily = `Georgia, ${embeddedPrefix}'Times New Roman', serif`;
+  } else if (!isSynthetic && (lower.includes("cambria") || lower.includes("caladea"))) {
     family = "Cambria";
     source = "system";
-    displayName = isBold ? "Cambria Bold" : "Cambria (Office Serif)";
-    cssFamily = "Cambria, Georgia, serif";
-  } else if (lower.includes("calibri")) {
+    displayName = `Cambria${styleSuffix || " (Office Serif)"}`;
+    cssFamily = `Cambria, ${embeddedPrefix}Georgia, serif`;
+  } else if (!isSynthetic && (lower.includes("calibri") || lower.includes("carlito"))) {
     family = "Calibri";
     source = "system";
-    displayName = isBold ? "Calibri Bold" : "Calibri (Office Sans)";
-    cssFamily = "Calibri, Candara, 'Segoe UI', Arial, sans-serif";
-  } else if (lower.includes("arial")) {
+    displayName = `Calibri${styleSuffix || " (Office Sans)"}`;
+    cssFamily = `Calibri, Candara, ${embeddedPrefix}'Segoe UI', Arial, sans-serif`;
+  } else if (!isSynthetic && (lower.includes("arial") || lower.includes("liberationsans"))) {
     family = "Arial";
     source = "system";
-    displayName = isBold ? "Arial Bold" : "Arial (Standard Sans)";
-    cssFamily = "Arial, Helvetica, sans-serif";
+    displayName = `Arial${styleSuffix || " (Standard Sans)"}`;
+    cssFamily = `Arial, ${embeddedPrefix}Helvetica, sans-serif`;
   } else if (
-    lower.includes("helvetica") ||
-    lower === "sans-serif" ||
-    lower.startsWith("sans-serif")
+    !isSynthetic &&
+    (lower.includes("helvetica") || lower.includes("nimbussan"))
   ) {
     family = "Helvetica";
     source = "system";
-    displayName = isBold ? "Helvetica Bold" : "Helvetica (Clean Sans)";
-    cssFamily = "'Helvetica Neue', Helvetica, Arial, sans-serif";
-  } else {
-    // Check against Google Fonts catalog
-    const matchedGoogleFont = GOOGLE_FONTS_LIST.find((gf) => {
-      const gfNorm = gf.toLowerCase().replace(/\s+/g, "");
-      const lowerNorm = lower.replace(/[\s\-_]/g, "");
-      return lowerNorm.includes(gfNorm) || lower.includes(gf.toLowerCase());
-    });
+    displayName = `Helvetica${styleSuffix || " (Clean Sans)"}`;
+    cssFamily = `'Helvetica Neue', Helvetica, ${embeddedPrefix}Arial, sans-serif`;
+  } else if (!isSynthetic) {
+    // 2. Check against Google Fonts catalog (prefer longer / more specific names first)
+    const lowerNorm = lower.replace(/[\s\-_]/g, "");
+    const matchedGoogleFont = [...GOOGLE_FONTS_LIST]
+      .sort((a, b) => b.length - a.length)
+      .find((gf) => {
+        const gfNorm = gf.toLowerCase().replace(/\s+/g, "");
+        return lowerNorm.includes(gfNorm) || lower.includes(gf.toLowerCase());
+      });
 
     if (matchedGoogleFont) {
       family = matchedGoogleFont;
       source = "google";
-      displayName = `${matchedGoogleFont} (Google Font)`;
-      cssFamily = `'${matchedGoogleFont}', -apple-system, BlinkMacSystemFont, sans-serif`;
+      displayName = `${matchedGoogleFont}${styleSuffix || " (Google Font)"}`;
+      cssFamily = `'${matchedGoogleFont}', ${embeddedPrefix}-apple-system, BlinkMacSystemFont, sans-serif`;
       loadGoogleFont(matchedGoogleFont);
     } else {
-      // Check against System fonts catalog
-      const matchedSystemFont = SYSTEM_FONTS_LIST.find((sf) => {
-        const sfNorm = sf.toLowerCase().replace(/\s+/g, "");
-        const lowerNorm = lower.replace(/[\s\-_]/g, "");
-        return lowerNorm.includes(sfNorm) || lower.includes(sf.toLowerCase());
-      });
+      // 3. Check against System fonts catalog
+      const matchedSystemFont = [...SYSTEM_FONTS_LIST]
+        .sort((a, b) => b.length - a.length)
+        .find((sf) => {
+          const sfNorm = sf.toLowerCase().replace(/\s+/g, "");
+          return lowerNorm.includes(sfNorm) || lower.includes(sf.toLowerCase());
+        });
 
       if (matchedSystemFont) {
         family = matchedSystemFont;
         source = "system";
-        displayName = `${matchedSystemFont} (System Font)`;
-        cssFamily = `'${matchedSystemFont}', -apple-system, Arial, sans-serif`;
+        displayName = `${matchedSystemFont}${styleSuffix || " (System Font)"}`;
+        cssFamily = `'${matchedSystemFont}', ${embeddedPrefix}-apple-system, Arial, sans-serif`;
+      } else if (
+        lower === "serif" ||
+        lower.startsWith("serif") ||
+        lower.includes("roman") ||
+        isSerif
+      ) {
+        family = "Times New Roman";
+        source = "standard";
+        displayName = `Times New Roman${styleSuffix || " (Classic Serif)"}`;
+        cssFamily = `${embeddedPrefix}'Times New Roman', Times, Georgia, serif`;
+      } else if (lower === "monospace" || lower.includes("mono") || isMonospace) {
+        family = "Courier New";
+        source = "standard";
+        displayName = `Courier New${styleSuffix || " (Monospace)"}`;
+        cssFamily = `${embeddedPrefix}'Courier New', Courier, monospace`;
+      } else if (lower.includes("dejavu")) {
+        family = "Verdana";
+        source = "system";
+        displayName = `${clean}${styleSuffix || " (Embedded Sans)"}`;
+        cssFamily = `${embeddedPrefix}'DejaVu Sans', Verdana, Arial, sans-serif`;
       } else {
-        family = isSerif ? "Times New Roman" : isMonospace ? "Courier New" : "Manrope";
-        source = isSerif || isMonospace ? "system" : "google";
-        displayName = isSerif
-          ? "Times New Roman (Classic Serif)"
-          : isMonospace
-            ? "Courier New (Monospace)"
-            : "Manrope (SnapImg Standard)";
-        cssFamily = isSerif
-          ? "'Times New Roman', Times, Georgia, serif"
-          : isMonospace
-            ? "'Courier New', Courier, monospace"
-            : "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif";
+        family = "Helvetica";
+        source = "standard";
+        displayName = `${clean && lower !== "sans-serif" ? clean : "Helvetica"}${styleSuffix || " (Standard Sans)"}`;
+        cssFamily = `${embeddedPrefix}'Helvetica Neue', Helvetica, Arial, sans-serif`;
       }
+    }
+  } else {
+    // Synthetic or missing font name: prefer embedded PDF @font-face first, then PDF classification
+    if (isSerif) {
+      family = "Times New Roman";
+      source = "standard";
+      displayName = `Times New Roman${styleSuffix || " (Classic Serif)"}`;
+      cssFamily = `${embeddedPrefix}'Times New Roman', Times, Georgia, serif`;
+    } else if (isMonospace) {
+      family = "Courier New";
+      source = "standard";
+      displayName = `Courier New${styleSuffix || " (Monospace)"}`;
+      cssFamily = `${embeddedPrefix}'Courier New', Courier, monospace`;
+    } else {
+      family = "Helvetica";
+      source = "standard";
+      displayName = `Helvetica${styleSuffix || " (Standard Sans)"}`;
+      cssFamily = `${embeddedPrefix}'Helvetica Neue', Helvetica, Arial, sans-serif`;
     }
   }
 

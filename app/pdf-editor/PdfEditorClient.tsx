@@ -20,6 +20,8 @@ import {
   Italic,
   AlertCircle,
   X,
+  Loader2,
+  CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
 import { saveAs } from "file-saver";
@@ -37,6 +39,7 @@ import {
   hexToPdfRgb,
   isSyntheticFontName,
   loadGoogleFont,
+  parseEmbeddedFontMetadata,
 } from "./font-detector";
 import { PDFDocument, rgb, degrees, StandardFonts, PDFFont } from "pdf-lib";
 
@@ -103,6 +106,113 @@ interface EditableTextItemProps {
   onStartEdit: () => void;
   onCommit: (newText: string) => void;
   onCancel: () => void;
+  registerFlush?: (flushFn: (() => void) | null) => void;
+}
+
+interface InlineTextInputProps {
+  initialText: string;
+  inputWidth: number;
+  inputHeight: number;
+  fontSize: number;
+  fontInfo: DetectedFontInfo;
+  color: string;
+  onWidthHintChange: (len: number) => void;
+  onCommit: (newText: string) => void;
+  onCancel: () => void;
+  registerFlush?: (flushFn: (() => void) | null) => void;
+}
+
+function InlineTextInput({
+  initialText,
+  inputWidth,
+  inputHeight,
+  fontSize,
+  fontInfo,
+  color,
+  onWidthHintChange,
+  onCommit,
+  onCancel,
+  registerFlush,
+}: InlineTextInputProps) {
+  const [localText, setLocalText] = useState(initialText);
+  const committedRef = useRef(false);
+  const latestTextRef = useRef(initialText);
+  const onCommitRef = useRef(onCommit);
+
+  useEffect(() => {
+    onCommitRef.current = onCommit;
+  }, [onCommit]);
+
+  useEffect(() => {
+    if (!registerFlush) return;
+    const flush = () => {
+      if (!committedRef.current) {
+        committedRef.current = true;
+        onCommitRef.current(latestTextRef.current);
+      }
+    };
+    registerFlush(flush);
+    return () => registerFlush(null);
+  }, [registerFlush]);
+
+  return (
+    <input
+      type="text"
+      autoFocus
+      value={localText}
+      onChange={(e) => {
+        const val = e.target.value;
+        latestTextRef.current = val;
+        setLocalText(val);
+        onWidthHintChange(val.length);
+      }}
+      onMouseDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+      onBlur={() => {
+        if (!committedRef.current) {
+          committedRef.current = true;
+          onCommit(latestTextRef.current);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          committedRef.current = true;
+          onCommit(latestTextRef.current);
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          committedRef.current = true;
+          latestTextRef.current = initialText;
+          setLocalText(initialText);
+          onCancel();
+        }
+      }}
+      className="pdf-inline-text-input"
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: `${inputWidth}px`,
+        height: `${inputHeight}px`,
+        fontSize: `${fontSize}px`,
+        lineHeight: `${inputHeight}px`,
+        fontFamily: fontInfo.cssFamily,
+        fontWeight: fontInfo.isBold ? 700 : 400,
+        fontStyle: fontInfo.isItalic ? "italic" : "normal",
+        color: color || "#19191e",
+        padding: "0 2px",
+        margin: 0,
+        background: "#ffffff",
+        border: "1.5px solid var(--brand, #121212)",
+        borderRadius: "3px",
+        boxShadow: "0 0 0 3px rgba(18, 18, 18, 0.25)",
+        boxSizing: "border-box",
+        outline: "none",
+        zIndex: 30,
+      }}
+    />
+  );
 }
 
 function EditableTextItem({
@@ -116,13 +226,9 @@ function EditableTextItem({
   onStartEdit,
   onCommit,
   onCancel,
+  registerFlush,
 }: EditableTextItemProps) {
-  const [localText, setLocalText] = useState(item.text);
-  const committedRef = useRef(false);
-
-  useEffect(() => {
-    setLocalText(item.text);
-  }, [item.text]);
+  const [typingLen, setTypingLen] = useState(item.text.length);
 
   const fontSize = Math.round(item.ptFontSize * zoom);
   const baselineY = viewportHeight - item.ty * zoom;
@@ -134,14 +240,15 @@ function EditableTextItem({
   const originalMeasuredWidth = Math.round(item.ptWidth * zoom);
   const editedTextWidth = Math.max(
     originalMeasuredWidth,
-    Math.round((item.text || "").length * approxCharWidth) + 4,
+    Math.round((item.text || "").length * approxCharWidth) + 6,
     16
   );
+  const effectiveLen = isEditing ? Math.max(typingLen, item.text.length) : item.text.length;
   const inputWidth = Math.max(
-    Math.round(localText.length * approxCharWidth) + 16,
+    Math.round(effectiveLen * approxCharWidth) + 18,
     editedTextWidth,
     originalMeasuredWidth + 8,
-    32
+    36
   );
 
   return (
@@ -151,8 +258,8 @@ function EditableTextItem({
       style={{
         left: x,
         top: inputTop,
-        width: item.isEdited ? `${editedTextWidth}px` : undefined,
-        minWidth: Math.max(originalMeasuredWidth, 24),
+        width: item.isEdited ? "auto" : undefined,
+        minWidth: item.isEdited ? editedTextWidth : Math.max(originalMeasuredWidth, 24),
         height: inputHeight,
         fontSize: `${fontSize}px`,
         lineHeight: `${inputHeight}px`,
@@ -161,70 +268,40 @@ function EditableTextItem({
         fontStyle: item.fontInfo.isItalic ? "italic" : "normal",
         color: item.color || "#19191e",
         pointerEvents: canEdit || item.isEdited ? "auto" : "none",
-        outline: isSelected ? "1.5px solid var(--brand, #2B2C2D)" : undefined,
+        outline: isSelected ? "1.5px solid var(--brand, #121212)" : undefined,
+      }}
+      onMouseDown={(e) => {
+        if (!canEdit) return;
+        e.stopPropagation();
       }}
       onClick={(e) => {
         if (!canEdit) return;
         e.stopPropagation();
-        committedRef.current = false;
+        setTypingLen(item.text.length);
         onSelect();
         onStartEdit();
       }}
     >
       {isEditing ? (
-        <input
-          type="text"
-          autoFocus
-          value={localText}
-          onChange={(e) => setLocalText(e.target.value)}
-          onClick={(e) => e.stopPropagation()}
-          onBlur={() => {
-            if (!committedRef.current) {
-              committedRef.current = true;
-              onCommit(localText);
-            }
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              committedRef.current = true;
-              onCommit(localText);
-            }
-            if (e.key === "Escape") {
-              committedRef.current = true;
-              setLocalText(item.text);
-              onCancel();
-            }
-          }}
-          className="pdf-inline-text-input"
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: `${inputWidth}px`,
-            height: `${inputHeight}px`,
-            fontSize: `${fontSize}px`,
-            lineHeight: `${inputHeight}px`,
-            fontFamily: item.fontInfo.cssFamily,
-            fontWeight: item.fontInfo.isBold ? 700 : 400,
-            fontStyle: item.fontInfo.isItalic ? "italic" : "normal",
-            color: item.color || "#19191e",
-            padding: "0 2px",
-            margin: 0,
-            background: "#ffffff",
-            border: "1.5px solid var(--brand, #2B2C2D)",
-            borderRadius: "3px",
-            boxShadow: "0 0 0 3px rgba(43, 44, 45, 0.25)",
-            boxSizing: "border-box",
-            outline: "none",
-            zIndex: 30,
-          }}
+        <InlineTextInput
+          key={`${item.id}_edit`}
+          initialText={item.text}
+          inputWidth={inputWidth}
+          inputHeight={inputHeight}
+          fontSize={fontSize}
+          fontInfo={item.fontInfo}
+          color={item.color || "#19191e"}
+          onWidthHintChange={setTypingLen}
+          onCommit={onCommit}
+          onCancel={onCancel}
+          registerFlush={registerFlush}
         />
       ) : item.isEdited ? (
         <span
           className="pdf-text-display-span"
           style={{
             display: "inline-block",
-            width: "100%",
+            minWidth: "100%",
             height: `${inputHeight}px`,
             lineHeight: `${inputHeight}px`,
             padding: "0 2px",
@@ -242,15 +319,7 @@ function EditableTextItem({
           {item.text}
         </span>
       ) : (
-        <span
-          className="pdf-text-span"
-          style={{
-            opacity: 0,
-            color: "transparent",
-            userSelect: "none",
-            pointerEvents: "none",
-          }}
-        >
+        <span className="pdf-text-span">
           {item.text}
         </span>
       )}
@@ -473,6 +542,14 @@ interface HistorySnapshot {
   annotations: AnnotationItem[];
 }
 
+type ToastTone = "loading" | "success" | "error" | "info";
+
+interface ToastMessage {
+  id: string;
+  tone: ToastTone;
+  message: string;
+}
+
 export default function PdfEditorClient() {
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
   const [docName, setDocName] = useState<string>("document.pdf");
@@ -491,6 +568,41 @@ export default function PdfEditorClient() {
   const [undoStack, setUndoStack] = useState<HistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<HistorySnapshot[]>([]);
   const [editorError, setEditorError] = useState<string | null>(null);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const showToast = useCallback(
+    (message: string, tone: ToastTone = "info", durationMs = 3500): string => {
+      const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev.slice(-3), { id, tone, message }]);
+      if (tone !== "loading" && durationMs > 0) {
+        setTimeout(() => {
+          setToasts((prev) => prev.filter((t) => t.id !== id));
+        }, durationMs);
+      }
+      return id;
+    },
+    []
+  );
+
+  const updateToast = useCallback(
+    (id: string, message: string, tone: ToastTone, durationMs = 3200) => {
+      setToasts((prev) => {
+        const exists = prev.some((t) => t.id === id);
+        if (!exists) return [...prev.slice(-3), { id, tone, message }];
+        return prev.map((t) => (t.id === id ? { ...t, tone, message } : t));
+      });
+      if (tone !== "loading" && durationMs > 0) {
+        setTimeout(() => {
+          setToasts((prev) => prev.filter((t) => t.id !== id));
+        }, durationMs);
+      }
+    },
+    []
+  );
 
   // Refs for stable callbacks
   const extractedTextsRef = useRef(extractedTexts);
@@ -503,10 +615,20 @@ export default function PdfEditorClient() {
     annotationsRef.current = annotations;
   }, [annotations]);
 
+  const pageThumbnailsRef = useRef(pageThumbnails);
+  useEffect(() => {
+    pageThumbnailsRef.current = pageThumbnails;
+  }, [pageThumbnails]);
+
+  const activeEditFlushRef = useRef<(() => void) | null>(null);
+  const registerActiveEditFlush = useCallback((flushFn: (() => void) | null) => {
+    activeEditFlushRef.current = flushFn;
+  }, []);
+
   // Selection & Typography Toolbar State
   const [selectedTextId, setSelectedTextId] = useState<string | null>(null);
   const [activeEditingId, setActiveEditingId] = useState<string | null>(null);
-  const [toolbarFontFamily, setToolbarFontFamily] = useState<string>("Manrope");
+  const [toolbarFontFamily, setToolbarFontFamily] = useState<string>("Helvetica");
   const [toolbarFontSize, setToolbarFontSize] = useState<number>(12);
   const [toolbarBold, setToolbarBold] = useState<boolean>(false);
   const [toolbarItalic, setToolbarItalic] = useState<boolean>(false);
@@ -579,12 +701,7 @@ export default function PdfEditorClient() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Initialize sample document on mount
-  useEffect(() => {
-    createSamplePdf();
-  }, []);
-
-  const createSamplePdf = async () => {
+  const createSamplePdf = useCallback(async () => {
     setIsProcessing(true);
     try {
       const doc = await PDFDocument.create();
@@ -693,10 +810,19 @@ export default function PdfEditorClient() {
       setTotalPages(1);
     } catch (e) {
       console.error("Failed to create sample PDF:", e);
+      showToast("Failed to initialize sample PDF", "error", 4500);
     } finally {
       setIsProcessing(false);
     }
-  };
+  }, [showToast]);
+
+  // Initialize sample document on mount
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void createSamplePdf();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [createSamplePdf]);
 
   /**
    * Generates miniature preview images for all pages in the PDF document
@@ -729,6 +855,11 @@ export default function PdfEditorClient() {
    */
   const renderCurrentPage = useCallback(async () => {
     if (!pdfBytes) return;
+    let slowToastId: string | null = null;
+    const slowTimer = setTimeout(() => {
+      slowToastId = showToast("Processing PDF & detecting fonts...", "loading", 0);
+    }, 400);
+
     try {
       const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
       if (typeof window !== "undefined") {
@@ -748,6 +879,7 @@ export default function PdfEditorClient() {
           standardFontDataUrl: "https://unpkg.com/pdfjs-dist@6.5.438/standard_fonts/",
           cMapUrl: "https://unpkg.com/pdfjs-dist@6.5.438/cmaps/",
           cMapPacked: true,
+          fontExtraProperties: true,
         });
         pdf = await loadingTask.promise;
         pdfDocRef.current = pdf;
@@ -757,7 +889,7 @@ export default function PdfEditorClient() {
       setTotalPages(pdf.numPages);
 
       // Generate thumbnails if not already generated
-      if (Object.keys(pageThumbnails).length === 0) {
+      if (Object.keys(pageThumbnailsRef.current).length === 0) {
         generateThumbnails(pdf);
       }
 
@@ -843,8 +975,8 @@ export default function PdfEditorClient() {
         }
       }
 
-      // Extract text content & detect exact fonts with line clustering
-      if (!extractedTexts[currentPage]) {
+      // Extract text content & detect exact fonts with line clustering (check ref to avoid stale closures)
+      if (!extractedTextsRef.current[currentPage]) {
         await page.getOperatorList();
         const textContent = await page.getTextContent();
         const rawItems: {
@@ -857,6 +989,11 @@ export default function PdfEditorClient() {
           fontInfo: DetectedFontInfo;
         }[] = [];
 
+        const fontMetaCache = new Map<
+          string,
+          ReturnType<typeof parseEmbeddedFontMetadata>
+        >();
+
         textContent.items.forEach((rawItem: unknown) => {
           const item = rawItem as {
             str?: string;
@@ -867,11 +1004,12 @@ export default function PdfEditorClient() {
           };
           if (!item.str || typeof item.str !== "string" || item.str.trim() === "") return;
           const [scaleX, skewY, , scaleY, tx, ty] = item.transform || [1, 0, 0, 1, 0, 0];
-          const ptFontSize = Math.round(
-            Math.sqrt((scaleY || scaleX || 12) ** 2 + (skewY || 0) ** 2)
+          const ptFontSize = Number(
+            Math.hypot(scaleY || scaleX || 12, skewY || 0).toFixed(2)
           );
 
           let rawFontCandidate = "";
+          let loadedFontName = "";
           let isBold = false;
           let isItalic = false;
           let isSerif = false;
@@ -880,12 +1018,44 @@ export default function PdfEditorClient() {
           if (page.commonObjs && page.commonObjs.has(item.fontName)) {
             const fontObj = page.commonObjs.get(item.fontName);
             if (fontObj) {
+              loadedFontName = fontObj.loadedName || "";
               rawFontCandidate =
                 fontObj.name || fontObj.fallbackName || fontObj.loadedName || "";
               isBold = !!fontObj.bold || !!fontObj.black;
               isItalic = !!fontObj.italic;
-              isSerif = !!fontObj.serif;
-              isMonospace = !!fontObj.monospace;
+              isSerif =
+                !!fontObj.isSerifFont ||
+                !!fontObj.serif ||
+                fontObj.fallbackName === "serif";
+              isMonospace =
+                !!fontObj.isMonospace ||
+                !!fontObj.monospace ||
+                fontObj.fallbackName === "monospace";
+
+              const cacheKey = item.fontName || loadedFontName;
+              let embeddedMeta = fontMetaCache.get(cacheKey);
+              if (embeddedMeta === undefined) {
+                embeddedMeta = parseEmbeddedFontMetadata(fontObj.data);
+                fontMetaCache.set(cacheKey, embeddedMeta);
+              }
+              if (embeddedMeta) {
+                if (embeddedMeta.isBold) isBold = true;
+                if (embeddedMeta.isItalic) isItalic = true;
+                const metaCandidate =
+                  embeddedMeta.postScriptName ||
+                  embeddedMeta.fullName ||
+                  embeddedMeta.familyName;
+                if (
+                  metaCandidate &&
+                  (!rawFontCandidate ||
+                    isSyntheticFontName(rawFontCandidate) ||
+                    rawFontCandidate === "sans-serif" ||
+                    rawFontCandidate === "serif" ||
+                    rawFontCandidate === "monospace")
+                ) {
+                  rawFontCandidate = metaCandidate;
+                }
+              }
             }
           }
 
@@ -905,7 +1075,8 @@ export default function PdfEditorClient() {
             isBold,
             isItalic,
             isSerif,
-            isMonospace
+            isMonospace,
+            loadedFontName
           );
 
           const ptWidth = item.width || 20;
@@ -929,24 +1100,38 @@ export default function PdfEditorClient() {
           zoom,
           currentPage
         );
-        setExtractedTexts((prev) => ({ ...prev, [currentPage]: mergedItems }));
+        setExtractedTexts((prev) => {
+          const next = { ...prev, [currentPage]: mergedItems };
+          extractedTextsRef.current = next;
+          return next;
+        });
 
-        // Dynamically load any detected Google Fonts and repaint canvas once rasterized
+        // Dynamically load any detected Google Fonts
         mergedItems.forEach((m) => {
           if (m.fontInfo.source === "google") {
             loadGoogleFont(m.fontInfo.family);
           }
         });
-        if (typeof document !== "undefined" && document.fonts) {
-          document.fonts.ready.then(() => {
-            renderCurrentPage();
-          });
-        }
+      }
+
+      if (slowToastId) {
+        updateToast(slowToastId, "Document ready", "success", 1800);
       }
     } catch (err: unknown) {
       const errObj = err as { name?: string };
       if (errObj?.name === "RenderingCancelledException") return;
       console.error("PDF Render Error:", err);
+      const msg =
+        "Failed to render PDF page: " +
+        (err instanceof Error ? err.message : String(err));
+      setEditorError(msg);
+      if (slowToastId) {
+        updateToast(slowToastId, msg, "error", 5000);
+      } else {
+        showToast(msg, "error", 5000);
+      }
+    } finally {
+      clearTimeout(slowTimer);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -954,8 +1139,9 @@ export default function PdfEditorClient() {
     currentPage,
     zoom,
     pageRotations,
-    pageThumbnails,
     generateThumbnails,
+    showToast,
+    updateToast,
   ]);
 
   useEffect(() => {
@@ -967,16 +1153,26 @@ export default function PdfEditorClient() {
     if (!e.target.files || !e.target.files[0]) return;
     const file = e.target.files[0];
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setEditorError("Please upload a valid PDF document.");
+      const msg = "Please upload a valid PDF document.";
+      setEditorError(msg);
+      showToast(msg, "error", 4500);
       return;
     }
     setEditorError(null);
     setDocName(file.name);
     setIsProcessing(true);
+    let slowToastId: string | null = null;
+    const slowTimer = setTimeout(() => {
+      slowToastId = showToast(`Loading "${file.name}"...`, "loading", 0);
+    }, 350);
+
     try {
       const buffer = await file.arrayBuffer();
       pdfDocRef.current = null;
       lastLoadedBytesRef.current = null;
+      extractedTextsRef.current = {};
+      annotationsRef.current = [];
+      pageThumbnailsRef.current = {};
       setPdfBytes(new Uint8Array(buffer));
       setCurrentPage(1);
       setExtractedTexts({});
@@ -985,10 +1181,22 @@ export default function PdfEditorClient() {
       setPageRotations({});
       setSelectedTextId(null);
       setActiveEditingId(null);
+      if (slowToastId) {
+        updateToast(slowToastId, `Loaded "${file.name}"`, "success", 2500);
+      } else {
+        showToast(`Loaded "${file.name}"`, "success", 2200);
+      }
     } catch (err) {
       console.error("Error reading PDF:", err);
-      setEditorError("Failed to load PDF file. It may be encrypted or corrupted.");
+      const msg = "Failed to load PDF file. It may be encrypted or corrupted.";
+      setEditorError(msg);
+      if (slowToastId) {
+        updateToast(slowToastId, msg, "error", 5000);
+      } else {
+        showToast(msg, "error", 5000);
+      }
     } finally {
+      clearTimeout(slowTimer);
       setIsProcessing(false);
       e.target.value = "";
     }
@@ -1020,6 +1228,8 @@ export default function PdfEditorClient() {
         },
       ]);
 
+      annotationsRef.current = previous.annotations;
+      extractedTextsRef.current = previous.extractedTexts;
       setAnnotations(previous.annotations);
       setExtractedTexts(previous.extractedTexts);
       return newUndo;
@@ -1040,6 +1250,8 @@ export default function PdfEditorClient() {
         },
       ]);
 
+      annotationsRef.current = next.annotations;
+      extractedTextsRef.current = next.extractedTexts;
       setAnnotations(next.annotations);
       setExtractedTexts(next.extractedTexts);
       return newRedo;
@@ -1101,9 +1313,7 @@ export default function PdfEditorClient() {
     const y = e.clientY - rect.top;
 
     if (activeTool === "edit_text") {
-      setSelectedTextId(null);
-      setActiveEditingId(null);
-      setDetectedBadgeText(null);
+      // Do not unmount active inline <input> on mousedown so its onBlur commits edits cleanly
       return;
     }
 
@@ -1192,17 +1402,26 @@ export default function PdfEditorClient() {
     setCurrentStroke([]);
   };
 
+  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (activeTool === "edit_text" && e.target === overlayCanvasRef.current) {
+      activeEditFlushRef.current?.();
+      setSelectedTextId(null);
+      setActiveEditingId(null);
+      setDetectedBadgeText(null);
+    }
+  };
+
   // Handle dragging annotations across the document canvas
   const handleAnnoMouseDown = (e: React.MouseEvent, anno: AnnotationItem) => {
     e.stopPropagation();
     setSelectedTextId(anno.id);
     if (anno.type === "text") {
-      setToolbarFontFamily(anno.fontFamily || "Manrope");
+      setToolbarFontFamily(anno.fontFamily || "Helvetica");
       setToolbarFontSize(anno.fontSize || 16);
       setToolbarBold(!!anno.isBold);
       setToolbarItalic(!!anno.isItalic);
       setToolbarColor(anno.color || "#19191e");
-      setDetectedBadgeText(`Text Element (${anno.fontFamily || "Manrope"})`);
+      setDetectedBadgeText(`Text Element (${anno.fontFamily || "Helvetica"})`);
     } else if (anno.type === "shape") {
       setDetectedBadgeText(`Shape (${anno.shapeType || "rectangle"})`);
     } else if (anno.type === "signature") {
@@ -1264,15 +1483,20 @@ export default function PdfEditorClient() {
     );
     const familyToSet = exactMatch
       ? exactMatch.value
-      : item.fontInfo.pdfLibFont === StandardFonts.TimesRoman ||
-        item.fontInfo.pdfLibFont === StandardFonts.TimesRomanBold
-      ? "Times New Roman"
-      : item.fontInfo.pdfLibFont === StandardFonts.Courier ||
-        item.fontInfo.pdfLibFont === StandardFonts.CourierBold
-      ? "Courier New"
-      : "Manrope";
+      : item.fontInfo.family ||
+        (item.fontInfo.pdfLibFont === StandardFonts.TimesRoman ||
+        item.fontInfo.pdfLibFont === StandardFonts.TimesRomanBold ||
+        item.fontInfo.pdfLibFont === StandardFonts.TimesRomanItalic ||
+        item.fontInfo.pdfLibFont === StandardFonts.TimesRomanBoldItalic
+          ? "Times New Roman"
+          : item.fontInfo.pdfLibFont === StandardFonts.Courier ||
+              item.fontInfo.pdfLibFont === StandardFonts.CourierBold ||
+              item.fontInfo.pdfLibFont === StandardFonts.CourierOblique ||
+              item.fontInfo.pdfLibFont === StandardFonts.CourierBoldOblique
+            ? "Courier New"
+            : "Helvetica");
     setToolbarFontFamily(familyToSet);
-    setToolbarFontSize(item.ptFontSize);
+    setToolbarFontSize(Math.round(item.ptFontSize));
     setToolbarBold(item.fontInfo.isBold);
     setToolbarItalic(item.fontInfo.isItalic);
     setToolbarColor(item.color || "#19191e");
@@ -1299,7 +1523,9 @@ export default function PdfEditorClient() {
     setExtractedTexts((prev) => {
       const currentList = prev[currentPage] || [];
       const updated = currentList.map((t) => (t.id === id ? updatedItem : t));
-      return { ...prev, [currentPage]: updated };
+      const next = { ...prev, [currentPage]: updated };
+      extractedTextsRef.current = next;
+      return next;
     });
   };
 
@@ -1309,9 +1535,24 @@ export default function PdfEditorClient() {
     setToolbarFontFamily(newFamily);
     const matchingOption = AVAILABLE_FONTS.find((f) => f.value === newFamily);
     if (matchingOption?.source === "google") {
-      loadGoogleFont(newFamily);
-      if (typeof document !== "undefined" && document.fonts) {
-        await document.fonts.load(`16px "${newFamily}"`).catch(() => { });
+      let fontToastId: string | null = null;
+      const fontTimer = setTimeout(() => {
+        fontToastId = showToast(`Loading ${newFamily} font...`, "loading", 0);
+      }, 300);
+      try {
+        const loaded = await loadGoogleFont(newFamily);
+        if (typeof document !== "undefined" && document.fonts) {
+          await document.fonts.load(`16px "${newFamily}"`).catch(() => { });
+        }
+        if (fontToastId) {
+          if (loaded) {
+            updateToast(fontToastId, `${newFamily} font ready`, "success", 1800);
+          } else {
+            updateToast(fontToastId, `Could not load ${newFamily}, using fallback font`, "error", 3500);
+          }
+        }
+      } finally {
+        clearTimeout(fontTimer);
       }
     }
 
@@ -1344,7 +1585,9 @@ export default function PdfEditorClient() {
         }
         return item;
       });
-      return { ...prev, [currentPage]: updated };
+      const next = { ...prev, [currentPage]: updated };
+      extractedTextsRef.current = next;
+      return next;
     });
 
     setAnnotations((prev) =>
@@ -1374,7 +1617,9 @@ export default function PdfEditorClient() {
         }
         return item;
       });
-      return { ...prev, [currentPage]: updated };
+      const next = { ...prev, [currentPage]: updated };
+      extractedTextsRef.current = next;
+      return next;
     });
 
     setAnnotations((prev) =>
@@ -1409,7 +1654,9 @@ export default function PdfEditorClient() {
         }
         return item;
       });
-      return { ...prev, [currentPage]: updated };
+      const next = { ...prev, [currentPage]: updated };
+      extractedTextsRef.current = next;
+      return next;
     });
 
     setAnnotations((prev) =>
@@ -1444,7 +1691,9 @@ export default function PdfEditorClient() {
         }
         return item;
       });
-      return { ...prev, [currentPage]: updated };
+      const next = { ...prev, [currentPage]: updated };
+      extractedTextsRef.current = next;
+      return next;
     });
 
     setAnnotations((prev) =>
@@ -1472,7 +1721,9 @@ export default function PdfEditorClient() {
         }
         return item;
       });
-      return { ...prev, [currentPage]: updated };
+      const next = { ...prev, [currentPage]: updated };
+      extractedTextsRef.current = next;
+      return next;
     });
 
     setAnnotations((prev) =>
@@ -1495,7 +1746,9 @@ export default function PdfEditorClient() {
         }
         return item;
       });
-      return { ...prev, [currentPage]: updated };
+      const next = { ...prev, [currentPage]: updated };
+      extractedTextsRef.current = next;
+      return next;
     });
 
     setAnnotations((prev) => prev.filter((a) => a.id !== selectedTextId));
@@ -1658,7 +1911,16 @@ export default function PdfEditorClient() {
   // Save / Export PDF
   const handleExportPdf = async () => {
     if (!pdfBytes) return;
+    // Flush any active inline edit before exporting so latest edits are never missed
+    activeEditFlushRef.current?.();
+    setEditorError(null);
     setIsSaving(true);
+
+    let exportToastId: string | null = null;
+    const slowTimer = setTimeout(() => {
+      exportToastId = showToast("Updating & exporting PDF...", "loading", 0);
+    }, 250);
+
     try {
       const doc = await PDFDocument.load(pdfBytes.slice(0), { ignoreEncryption: true });
       const fontCache = new Map<StandardFonts, PDFFont>();
@@ -1679,10 +1941,13 @@ export default function PdfEditorClient() {
         }
       });
 
+      const latestExtracted = extractedTextsRef.current;
+      const latestAnnotations = annotationsRef.current;
+
       // Apply edited texts & whiteouts
       for (let pNum = 1; pNum <= doc.getPageCount(); pNum++) {
         const page = doc.getPage(pNum - 1);
-        const pageTexts = extractedTexts[pNum] || [];
+        const pageTexts = latestExtracted[pNum] || [];
 
         for (const item of pageTexts) {
           if (item.isEdited) {
@@ -1730,12 +1995,13 @@ export default function PdfEditorClient() {
       }
 
       // Apply annotations
-      for (const anno of annotations) {
+      for (const anno of latestAnnotations) {
         if (anno.page > doc.getPageCount()) continue;
         const page = doc.getPage(anno.page - 1);
+        const pageHeightPts = page.getHeight();
 
         const pdfX = anno.x / zoom;
-        const pdfY = (pageViewport.height - anno.y - anno.height) / zoom;
+        const pdfY = pageHeightPts - (anno.y + anno.height) / zoom;
         const pdfW = anno.width / zoom;
         const pdfH = anno.height / zoom;
 
@@ -1755,7 +2021,7 @@ export default function PdfEditorClient() {
                 y: pdfY,
                 width: pdfW,
                 height: pdfH,
-                borderColor: hexToPdfRgb(anno.color || "#2B2C2D"),
+                borderColor: hexToPdfRgb(anno.color || "#121212"),
                 borderWidth: (anno.strokeWidth || 2) / zoom,
               });
             } else if (anno.shapeType === "circle") {
@@ -1764,7 +2030,7 @@ export default function PdfEditorClient() {
                 y: pdfY + pdfH / 2,
                 xScale: pdfW / 2,
                 yScale: pdfH / 2,
-                borderColor: hexToPdfRgb(anno.color || "#2B2C2D"),
+                borderColor: hexToPdfRgb(anno.color || "#121212"),
                 borderWidth: (anno.strokeWidth || 2) / zoom,
               });
             }
@@ -1810,11 +2076,11 @@ export default function PdfEditorClient() {
               page.drawLine({
                 start: {
                   x: pt1.x / zoom,
-                  y: (pageViewport.height - pt1.y) / zoom,
+                  y: pageHeightPts - pt1.y / zoom,
                 },
                 end: {
                   x: pt2.x / zoom,
-                  y: (pageViewport.height - pt2.y) / zoom,
+                  y: pageHeightPts - pt2.y / zoom,
                 },
                 thickness,
                 color: strokeColorRgb,
@@ -1849,10 +2115,23 @@ export default function PdfEditorClient() {
         console.warn("Direct download fallback:", dlErr);
         saveAs(blob, outputFilename);
       }
+
+      if (exportToastId) {
+        updateToast(exportToastId, `Downloaded "${outputFilename}"`, "success", 3200);
+      } else {
+        showToast(`Downloaded "${outputFilename}"`, "success", 3000);
+      }
     } catch (e) {
       console.error("Export error:", e);
-      setEditorError("Failed to export PDF: " + (e instanceof Error ? e.message : String(e)));
+      const msg = "Failed to export PDF: " + (e instanceof Error ? e.message : String(e));
+      setEditorError(msg);
+      if (exportToastId) {
+        updateToast(exportToastId, msg, "error", 5500);
+      } else {
+        showToast(msg, "error", 5500);
+      }
     } finally {
+      clearTimeout(slowTimer);
       setIsSaving(false);
     }
   };
@@ -1932,7 +2211,10 @@ export default function PdfEditorClient() {
                 variant="ghost"
                 size="sm"
                 disabled={currentPage <= 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                onClick={() => {
+                  activeEditFlushRef.current?.();
+                  setCurrentPage((p) => Math.max(1, p - 1));
+                }}
               >
                 <ChevronLeft size={16} />
               </Button>
@@ -1945,7 +2227,10 @@ export default function PdfEditorClient() {
                 variant="ghost"
                 size="sm"
                 disabled={currentPage >= totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => {
+                  activeEditFlushRef.current?.();
+                  setCurrentPage((p) => Math.min(totalPages, p + 1));
+                }}
               >
                 <ChevronRight size={16} />
               </Button>
@@ -2082,7 +2367,10 @@ export default function PdfEditorClient() {
                 key={pNum}
                 className={`pdf-thumbnail-card ${currentPage === pNum ? "pdf-thumbnail-active" : ""
                   }`}
-                onClick={() => setCurrentPage(pNum)}
+                onClick={() => {
+                  activeEditFlushRef.current?.();
+                  setCurrentPage(pNum);
+                }}
               >
                 <div className="pdf-thumbnail-preview">
                   <span className="pdf-thumbnail-badge">{pNum}</span>
@@ -2118,6 +2406,7 @@ export default function PdfEditorClient() {
               ]}
               value={activeTool === "signature" ? "edit_text" : activeTool}
               onValueChange={(val) => {
+                activeEditFlushRef.current?.();
                 setActiveTool(val as EditorTool);
                 if (val !== "edit_text") {
                   setSelectedTextId(null);
@@ -2349,6 +2638,7 @@ export default function PdfEditorClient() {
                 onMouseDown={handleOverlayMouseDown}
                 onMouseMove={handleOverlayMouseMove}
                 onMouseUp={handleOverlayMouseUp}
+                onClick={handleOverlayClick}
               >
                 {/* Extracted Text Items (Editable with line clustering and zero flicker) */}
                 {currentPageTexts.map((item) => (
@@ -2372,6 +2662,7 @@ export default function PdfEditorClient() {
                     onCancel={() => {
                       setActiveEditingId(null);
                     }}
+                    registerFlush={registerActiveEditFlush}
                   />
                 ))}
 
@@ -2404,7 +2695,7 @@ export default function PdfEditorClient() {
                           width: anno.width,
                           height: anno.height,
                           borderWidth: `${anno.strokeWidth || 2}px`,
-                          borderColor: anno.color || "#2B2C2D",
+                          borderColor: anno.color || "#121212",
                         }}
                       />
                     );
@@ -2421,7 +2712,7 @@ export default function PdfEditorClient() {
                           width: anno.width,
                           height: anno.height,
                           borderWidth: `${anno.strokeWidth || 2}px`,
-                          borderColor: anno.color || "#2B2C2D",
+                          borderColor: anno.color || "#121212",
                         }}
                       />
                     );
@@ -2447,6 +2738,10 @@ export default function PdfEditorClient() {
                   if (anno.type === "text") {
                     const isAnnoEditing = activeEditingId === anno.id;
                     const isAnnoSelected = selectedTextId === anno.id;
+                    const annoCssFamily =
+                      AVAILABLE_FONTS.find((f) => f.value === anno.fontFamily)?.cssFamily ||
+                      anno.fontFamily ||
+                      "'Helvetica Neue', Helvetica, Arial, sans-serif";
                     return isAnnoEditing ? (
                       <input
                         key={anno.id}
@@ -2477,11 +2772,12 @@ export default function PdfEditorClient() {
                           left: anno.x,
                           top: anno.y,
                           fontSize: `${anno.fontSize || 16}px`,
-                          fontFamily: anno.fontFamily || "Manrope",
+                          fontFamily: annoCssFamily,
                           color: anno.color || "#19191e",
                           fontWeight: anno.isBold ? 700 : 400,
                           fontStyle: anno.isItalic ? "italic" : "normal",
                         }}
+                        onMouseDown={(e) => e.stopPropagation()}
                         onClick={(e) => e.stopPropagation()}
                       />
                     ) : (
@@ -2498,7 +2794,7 @@ export default function PdfEditorClient() {
                           left: anno.x,
                           top: anno.y,
                           fontSize: `${anno.fontSize || 16}px`,
-                          fontFamily: anno.fontFamily || "Manrope",
+                          fontFamily: annoCssFamily,
                           color: anno.color || "#19191e",
                           fontWeight: anno.isBold ? 700 : 400,
                           fontStyle: anno.isItalic ? "italic" : "normal",
@@ -2638,6 +2934,33 @@ export default function PdfEditorClient() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Status & Error Toast Notifications */}
+      {toasts.length > 0 && (
+        <div className="pdf-toast-stack" role="status" aria-live="polite">
+          {toasts.map((toast) => (
+            <div key={toast.id} className={`pdf-toast-item pdf-toast-${toast.tone}`}>
+              <span className="pdf-toast-icon" aria-hidden="true">
+                {toast.tone === "loading" && (
+                  <Loader2 size={16} className="pdf-toast-spinner" />
+                )}
+                {toast.tone === "success" && <CheckCircle2 size={16} />}
+                {toast.tone === "error" && <AlertCircle size={16} />}
+                {toast.tone === "info" && <AlertCircle size={16} />}
+              </span>
+              <span className="pdf-toast-text">{toast.message}</span>
+              <button
+                type="button"
+                className="pdf-toast-close"
+                onClick={() => dismissToast(toast.id)}
+                aria-label="Dismiss notification"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -26,7 +26,13 @@ interface ProcessedFile {
   processedSize: number;
 }
 
-const SUPPORTED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+const SUPPORTED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif", "image/bmp", "image/svg+xml"];
+
+function isSupportedImage(file: File): boolean {
+  if (SUPPORTED_TYPES.includes(file.type)) return true;
+  const lower = file.name.toLowerCase();
+  return [".png", ".webp", ".gif", ".jpg", ".jpeg", ".avif", ".bmp", ".svg"].some((ext) => lower.endsWith(ext));
+}
 
 function getOutputName(name: string): string {
   return name.replace(/\.[^/.]+$/, "") + "_converted.jpg";
@@ -70,7 +76,7 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
 
   const addFiles = useCallback(
     (newFiles: File[]) => {
-      const valid = newFiles.filter((f) => SUPPORTED_TYPES.includes(f.type));
+      const valid = newFiles.filter(isSupportedImage);
       if (valid.length === 0) return;
 
       clearTimer();
@@ -141,8 +147,8 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
       img.onload = () => {
         URL.revokeObjectURL(url);
         const canvas = document.createElement("canvas");
-        canvas.width = img.width;
-        canvas.height = img.height;
+        canvas.width = img.naturalWidth || img.width || 800;
+        canvas.height = img.naturalHeight || img.height || 800;
 
         const ctx = canvas.getContext("2d");
         if (!ctx) {
@@ -338,14 +344,14 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
             multiple
             hidden
             onChange={handleFileInputChange}
-            accept=".png,.webp,.gif,.jpeg,.jpg"
+            accept=".png,.webp,.gif,.jpeg,.jpg,.avif,.bmp"
           />
           <div className="dropzone-icon-box">
             <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
           <h3 className="dropzone-heading">Drop images to convert to JPG</h3>
           <p className="dropzone-hint">
-            Supports PNG, WebP, GIF, and JPEG
+            Supports PNG, WebP, AVIF, BMP, GIF, and JPEG
           </p>
         </div>
       ) : (
@@ -368,7 +374,7 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
                   multiple
                   hidden
                   onChange={handleFileInputChange}
-                  accept=".png,.webp,.gif,.jpeg,.jpg"
+                  accept=".png,.webp,.gif,.jpeg,.jpg,.avif,.bmp"
                 />
               </div>
 
@@ -465,7 +471,7 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
                   sourceTool="convertjpg"
                   sourceToolLabel="Convert to JPG"
                   primaryActionKey="compress"
-                  secondaryActionKeys={["resize", "webp", "pdf", "removebg", "enhance"]}
+                  secondaryActionKeys={["resize", "crop", "webp", "pdf", "removebg", "enhance"]}
                   originalBytes={totalOriginalBytes}
                   processedBytes={totalProcessedBytes}
                   inlineCompress={{

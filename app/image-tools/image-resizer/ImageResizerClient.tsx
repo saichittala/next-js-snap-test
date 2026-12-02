@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { saveAs } from "file-saver";
-import { Crop, Download, Trash2, Lock, Unlock } from "lucide-react";
+import { Crop, Download, Trash2, Lock, Unlock, AlertCircle } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
@@ -23,6 +23,8 @@ export default function ImageResizerClient() {
   const [lockRatio, setLockRatio] = useState<boolean>(true);
   const [format, setFormat] = useState<"png" | "jpeg" | "webp">("png");
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [resizedUrl, setResizedUrl] = useState<string | null>(null);
   const [resizedBlob, setResizedBlob] = useState<Blob | null>(null);
 
@@ -42,7 +44,11 @@ export default function ImageResizerClient() {
   }, [previewUrl, resizedUrl]);
 
   const handleFileSelect = useCallback((selectedFile: File) => {
-    if (!selectedFile.type.startsWith("image/")) return;
+    if (!selectedFile.type.startsWith("image/") && !selectedFile.name.toLowerCase().endsWith(".svg")) {
+      setErrorMessage("Please select a valid image file (JPG, PNG, WebP, SVG, or GIF).");
+      return;
+    }
+    setErrorMessage(null);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     if (resizedUrl) URL.revokeObjectURL(resizedUrl);
 
@@ -58,6 +64,9 @@ export default function ImageResizerClient() {
       setOrigH(img.height);
       setTargetW(img.width);
       setTargetH(img.height);
+    };
+    img.onerror = () => {
+      setErrorMessage("Could not decode this image file. Please try another format.");
     };
     img.src = objUrl;
   }, [previewUrl, resizedUrl]);
@@ -101,11 +110,13 @@ export default function ImageResizerClient() {
   const processResize = async () => {
     if (!file || !previewUrl || targetW <= 0 || targetH <= 0) return;
     setIsProcessing(true);
+    setErrorMessage(null);
     try {
       const img = new Image();
       img.src = previewUrl;
-      await new Promise((resolve) => {
+      await new Promise((resolve, reject) => {
         img.onload = resolve;
+        img.onerror = () => reject(new Error("Could not load image for resizing."));
       });
 
       const canvas = document.createElement("canvas");
@@ -114,25 +125,27 @@ export default function ImageResizerClient() {
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("Could not initialize canvas");
 
+      if (format === "jpeg") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, targetW, targetH);
+      }
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, 0, 0, targetW, targetH);
 
       const mimeType = format === "jpeg" ? "image/jpeg" : format === "webp" ? "image/webp" : "image/png";
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) return;
-          if (resizedUrl) URL.revokeObjectURL(resizedUrl);
-          const outUrl = URL.createObjectURL(blob);
-          setResizedUrl(outUrl);
-          setResizedBlob(blob);
-          setIsProcessing(false);
-        },
-        mimeType,
-        0.92
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, mimeType, 0.92)
       );
+      if (!blob) throw new Error("Failed to export resized image.");
+      if (resizedUrl) URL.revokeObjectURL(resizedUrl);
+      const outUrl = URL.createObjectURL(blob);
+      setResizedUrl(outUrl);
+      setResizedBlob(blob);
     } catch (e) {
       console.error("Resize failed:", e);
+      setErrorMessage(e instanceof Error ? e.message : "Failed to resize image.");
+    } finally {
       setIsProcessing(false);
     }
   };
@@ -167,13 +180,25 @@ export default function ImageResizerClient() {
         />
       )}
 
+      {errorMessage && (
+        <div className="notice-box notice-danger" role="alert">
+          <AlertCircle size={18} className="notice-icon" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
       {!previewUrl ? (
         <div
-          className="dropzone-container"
+          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
           onClick={() => fileInputRef.current?.click()}
-          onDragOver={(e) => e.preventDefault()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
           onDrop={(e) => {
             e.preventDefault();
+            setIsDragging(false);
             if (e.dataTransfer.files && e.dataTransfer.files[0]) {
               handleFileSelect(e.dataTransfer.files[0]);
             }
@@ -250,10 +275,11 @@ export default function ImageResizerClient() {
 
               <div className="flex-col-gap">
                 <div>
-                  <label className="form-label">
+                  <label className="form-label" htmlFor="resizer-target-width">
                     Width (pixels)
                   </label>
                   <input
+                    id="resizer-target-width"
                     type="number"
                     value={targetW}
                     onChange={(e) => handleWidthChange(Number(e.target.value))}
@@ -264,10 +290,11 @@ export default function ImageResizerClient() {
                 </div>
 
                 <div>
-                  <label className="form-label">
+                  <label className="form-label" htmlFor="resizer-target-height">
                     Height (pixels)
                   </label>
                   <input
+                    id="resizer-target-height"
                     type="number"
                     value={targetH}
                     onChange={(e) => handleHeightChange(Number(e.target.value))}
@@ -366,7 +393,7 @@ export default function ImageResizerClient() {
                 sourceTool="resize"
                 sourceToolLabel="Image Resizer"
                 primaryActionKey="compress"
-                secondaryActionKeys={["webp", "jpg", "png", "removebg"]}
+                secondaryActionKeys={["webp", "crop", "jpg", "png", "removebg"]}
                 originalBytes={file?.size}
                 processedBytes={resizedBlob?.size}
               />

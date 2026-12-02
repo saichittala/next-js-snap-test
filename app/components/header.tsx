@@ -14,6 +14,11 @@ import {
   Scissors,
   Layers,
   Code2,
+  Braces,
+  Smartphone,
+  Crop,
+  Globe,
+  Minimize2,
 } from "lucide-react";
 import {
   SiteHeader,
@@ -115,10 +120,34 @@ export default function Header({ variant = "mega" }: HeaderProps) {
           href: "/convertwebp",
         },
         {
+          label: "HEIC to JPG",
+          description: "Convert iPhone HEIC photos to JPG privately",
+          icon: <Smartphone size={18} className="tool-icon-svg" />,
+          href: "/image-tools/heic-to-jpg",
+        },
+        {
+          label: "Crop & Rotate",
+          description: "Frame with 1:1, 16:9 presets & rotate 90°",
+          icon: <Crop size={18} className="tool-icon-svg" />,
+          href: "/image-tools/image-cropper",
+        },
+        {
           label: "Image Resizer",
           description: "Scale dimensions in pixels or percentages",
-          icon: <ImageIcon size={18} className="tool-icon-svg" />,
+          icon: <Crop size={18} className="tool-icon-svg" />,
           href: "/image-tools/image-resizer",
+        },
+        {
+          label: "Image Cropper",
+          description: "Crop aspect ratios, rotate 90°, and flip",
+          icon: <Crop size={18} className="tool-icon-svg" />,
+          href: "/image-tools/image-cropper",
+        },
+        {
+          label: "HEIC to JPG",
+          description: "Convert iPhone HEIC photos to universal JPG",
+          icon: <Smartphone size={18} className="tool-icon-svg" />,
+          href: "/image-tools/heic-to-jpg",
         },
         {
           label: "SVG to PNG",
@@ -132,10 +161,16 @@ export default function Header({ variant = "mega" }: HeaderProps) {
           icon: <Sparkles size={18} className="tool-icon-svg" />,
           href: "/image-tools/image-to-svg",
         },
+        {
+          label: "Favicon Generator",
+          description: "Multi-size favicon.ico & PWA icon packs",
+          icon: <Globe size={18} className="tool-icon-svg" />,
+          href: "/image-tools/favicon-generator",
+        },
       ],
       feature: {
         title: "Complete Image Suite",
-        description: "Compress, convert, resize, and vectorize images",
+        description: "20+ tools to compress, convert, crop, and vectorize",
         href: "/image-tools",
       },
     },
@@ -148,6 +183,12 @@ export default function Header({ variant = "mega" }: HeaderProps) {
           description: "Edit text, match fonts, annotate & digitally sign",
           icon: <FileEdit size={18} className="tool-icon-svg" />,
           href: "/pdf-editor",
+        },
+        {
+          label: "Compress PDF",
+          description: "Shrink PDF file sizes up to 80% locally",
+          icon: <Minimize2 size={18} className="tool-icon-svg" />,
+          href: "/pdf-tools/compress-pdf",
         },
         {
           label: "Merge PDF",
@@ -166,6 +207,18 @@ export default function Header({ variant = "mega" }: HeaderProps) {
           description: "Rasterize pages to 300 DPI JPG images",
           icon: <Camera size={18} className="tool-icon-svg" />,
           href: "/pdf-tools/pdf-to-jpg",
+        },
+        {
+          label: "PDF to PNG",
+          description: "Extract lossless transparent PNG pages",
+          icon: <ImageIcon size={18} className="tool-icon-svg" />,
+          href: "/pdf-tools/pdf-to-png",
+        },
+        {
+          label: "PDF to JSON",
+          description: "Extract structured text, lines & metadata",
+          icon: <Braces size={18} className="tool-icon-svg" />,
+          href: "/pdf-tools/pdf-to-json",
         },
         {
           label: "Image to PDF",
@@ -230,11 +283,11 @@ export default function Header({ variant = "mega" }: HeaderProps) {
         ),
       }}
       items={navItems}
-      secondaryAction={null}
-      primaryAction={{
+      secondaryAction={{
         label: "All Tools",
         href: "/all-tools",
       }}
+      primaryAction={null}
       sticky={true}
       className="header-site"
     />

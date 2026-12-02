@@ -7,6 +7,7 @@ import Link from "next/link";
 import { AnimatePresence, LayoutGroup, motion, useIsPresent, useReducedMotion } from "motion/react";
 import type { Transition, Variants } from "motion/react";
 import { ArrowRight, BookOpen, Boxes, ChevronDown, History, LayoutTemplate, Menu, MessagesSquare, Palette, PanelsTopLeft, Route, X } from "lucide-react";
+import { Button } from "../../button/button";
 import SegmentedControl from "../../segmented-control/segmented-control";
 import { motionTokens } from "../../lib/motion-tokens";
 import { photo } from "../../lib/media";
@@ -343,10 +344,28 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
   // Growing carries a little life; shrinking settles without overshoot.
   const onHeight = useCallback((height: number) => setPanel(previous => previous.height === height ? previous : { height, grow: previous.height === null || height > previous.height }), []);
 
-  const actionNode = (action: SiteHeaderAction, kind: "secondary" | "primary", extra = "") => {
+  const actionNode = (action: SiteHeaderAction, kind: "secondary" | "primary", extra = "", size: "sm" | "md" = "sm") => {
     const onClick = () => { action.onClick?.(); if (action.href) onNavigate?.({ label: action.label, href: action.href }); closeMenu(); };
-    const cls = `${styles.action} ${styles[kind]} ${extra}`;
-    return action.href ? <Link className={cls} href={action.href} onClick={onClick}>{action.label}</Link> : <button type="button" className={cls} onClick={onClick}>{action.label}</button>;
+    if (action.href) {
+      return (
+        <Link className={[styles.actionLink, extra].filter(Boolean).join(" ")} href={action.href} onClick={onClick}>
+          <Button type="button" variant={kind} size={size} tabIndex={-1} className={styles.actionButton}>
+            {action.label}
+          </Button>
+        </Link>
+      );
+    }
+    return (
+      <Button
+        type="button"
+        variant={kind}
+        size={size}
+        className={[styles.actionButton, extra].filter(Boolean).join(" ")}
+        onClick={onClick}
+      >
+        {action.label}
+      </Button>
+    );
   };
 
   const brandNode = <Destination link={{ label: brand.name || "SnapIMG", href: brand.href }} className={styles.brand} onChoose={() => { onNavigate?.({ label: brand.name || "SnapIMG", href: brand.href }); close(); closeMenu(); }}>
@@ -501,8 +520,8 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
               })}
             </ul>
             {(secondaryAction || primaryAction) && <motion.div className={styles.sheetActions} initial={reduced ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionTokens.duration.standard, ease: enter, delay: reduced ? 0 : .04 + items.length * motionTokens.stagger.item }}>
-              {secondaryAction && actionNode(secondaryAction, "secondary")}
-              {primaryAction && actionNode(primaryAction, "primary")}
+              {secondaryAction && actionNode(secondaryAction, "secondary", "", "md")}
+              {primaryAction && actionNode(primaryAction, "primary", "", "md")}
             </motion.div>}
           </nav>
         </motion.div>

@@ -10,6 +10,7 @@ import { Progress } from "@/components/arc/progress/progress";
 import { Slider } from "@/components/arc/slider/slider";
 import { Checkbox } from "@/components/arc/checkbox/checkbox";
 import { Tooltip } from "@/components/arc/tooltip/tooltip";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import {
   consumeWorkflowImages,
   formatFileSize,
@@ -31,7 +32,31 @@ interface ProcessedFile {
   size: number;
 }
 
-const SUPPORTED_TYPES = ["image/png", "image/webp", "image/gif", "image/jpeg"];
+const SUPPORTED_TYPES = [
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/jpeg",
+  "image/avif",
+  "image/bmp",
+  "image/svg+xml",
+];
+
+function isSupportedImage(file: File): boolean {
+  if (SUPPORTED_TYPES.includes(file.type)) return true;
+  const lower = file.name.toLowerCase();
+  return [".png", ".webp", ".gif", ".jpg", ".jpeg", ".avif", ".bmp", ".svg"].some((ext) =>
+    lower.endsWith(ext)
+  );
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement, mime: string, quality?: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+}
+
+function replaceExt(name: string, nextExt: string): string {
+  return name.replace(/\.[^/.]+$/, "") + nextExt;
+}
 
 interface CompressImagesClientProps {
   embedded?: boolean;
@@ -42,6 +67,8 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
   const [processedFiles, setProcessedFiles] = useState<ProcessedFile[]>([]);
   const [quality, setQuality] = useState<number>(75);
   const [isLossless, setIsLossless] = useState<boolean>(false);
+  const [compressionMode, setCompressionMode] = useState<"quality" | "target-kb">("quality");
+  const [targetKb, setTargetKb] = useState<number>(100);
   const [progress, setProgress] = useState<number>(0);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isProcessed, setIsProcessed] = useState<boolean>(false);
@@ -59,7 +86,7 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
   filesRef.current = files;
 
   const addFiles = useCallback((newRawFiles: File[]) => {
-    const valid = newRawFiles.filter((f) => SUPPORTED_TYPES.includes(f.type));
+    const valid = newRawFiles.filter(isSupportedImage);
     if (valid.length === 0) return;
 
     const uploadedList: UploadedFile[] = valid.map((file) => ({
@@ -123,85 +150,140 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
   }, []);
 
   const compressSingleImage = useCallback(
-    (file: File, qual: number, lossless: boolean): Promise<ProcessedFile> => {
+    (
+      file: File,
+      qual: number,
+      lossless: boolean,
+      mode: "quality" | "target-kb",
+      maxKb: number
+    ): Promise<ProcessedFile> => {
       return new Promise((resolve, reject) => {
         const img = new window.Image();
         const url = URL.createObjectURL(file);
 
-        img.onload = () => {
+        img.onload = async () => {
           URL.revokeObjectURL(url);
-          const canvas = document.createElement("canvas");
-          canvas.width = img.width;
-          canvas.height = img.height;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) {
-            reject(new Error("Canvas context is null"));
-            return;
-          }
+          try {
+            const origW = img.naturalWidth || img.width || 800;
+            const origH = img.naturalHeight || img.height || 800;
 
-          if (file.type === "image/png") {
-            ctx.drawImage(img, 0, 0);
-            if (lossless) {
-              canvas.toBlob(
-                (blob) => {
-                  if (blob) {
-                    resolve({ blob, name: file.name, size: blob.size });
-                  } else {
-                    reject(new Error("Failed to compress PNG"));
+            if (mode === "target-kb") {
+              const targetBytes = Math.max(5 * 1024, maxKb * 1024);
+              const isWebp = file.type === "image/webp" || file.name.toLowerCase().endsWith(".webp");
+              const mime = isWebp ? "image/webp" : "image/jpeg";
+              const outName = isWebp
+                ? replaceExt(file.name, ".webp")
+                : file.type === "image/jpeg" || file.name.toLowerCase().match(/\.jpe?g$/)
+                ? file.name
+                : replaceExt(file.name, ".jpg");
+
+              let bestBlob: Blob | null = null;
+              let scale = 1;
+
+              for (let s = 0; s < 6; s++) {
+                const w = Math.max(32, Math.round(origW * scale));
+                const h = Math.max(32, Math.round(origH * scale));
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) throw new Error("Canvas context is null");
+
+                if (mime === "image/jpeg") {
+                  ctx.fillStyle = "#FFFFFF";
+                  ctx.fillRect(0, 0, w, h);
+                }
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = "high";
+                ctx.drawImage(img, 0, 0, w, h);
+
+                let lo = 0.08;
+                let hi = 0.95;
+                let fitAtScale: Blob | null = null;
+
+                for (let iter = 0; iter < 6; iter++) {
+                  const mid = (lo + hi) / 2;
+                  const candidate = await canvasToBlob(canvas, mime, mid);
+                  if (!candidate) break;
+                  if (!bestBlob || candidate.size < bestBlob.size) {
+                    bestBlob = candidate;
                   }
-                },
-                "image/png"
-              );
-            } else {
-              try {
-                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                const colors = Math.max(16, Math.floor((qual / 100) * 256));
-                const pngBuffer = UPNG.encode(
-                  [imgData.data.buffer as ArrayBuffer],
-                  canvas.width,
-                  canvas.height,
-                  colors
-                );
-                const blob = new Blob([pngBuffer], { type: "image/png" });
-                resolve({ blob, name: file.name, size: blob.size });
-              } catch {
-                canvas.toBlob(
-                  (blob) => {
-                    if (blob) resolve({ blob, name: file.name, size: blob.size });
-                    else reject(new Error("Failed to compress PNG"));
-                  },
-                  "image/png"
-                );
+                  if (candidate.size <= targetBytes) {
+                    fitAtScale = candidate;
+                    lo = mid;
+                  } else {
+                    hi = mid;
+                  }
+                }
+
+                if (fitAtScale) {
+                  resolve({ blob: fitAtScale, name: outName, size: fitAtScale.size });
+                  return;
+                }
+                scale *= 0.8;
               }
+
+              if (bestBlob) {
+                resolve({ blob: bestBlob, name: outName, size: bestBlob.size });
+                return;
+              }
+              throw new Error("Could not compress image to target size");
             }
-          } else if (file.type === "image/webp") {
-            ctx.drawImage(img, 0, 0);
-            canvas.toBlob(
-              (blob) => {
-                if (blob) {
-                  resolve({ blob, name: file.name, size: blob.size });
-                } else {
-                  reject(new Error("Failed to compress WebP"));
+
+            const canvas = document.createElement("canvas");
+            canvas.width = origW;
+            canvas.height = origH;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              reject(new Error("Canvas context is null"));
+              return;
+            }
+
+            if (file.type === "image/png" || file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg")) {
+              ctx.drawImage(img, 0, 0, origW, origH);
+              const outName = file.name.toLowerCase().endsWith(".svg")
+                ? replaceExt(file.name, ".png")
+                : file.name;
+              if (lossless) {
+                const blob = await canvasToBlob(canvas, "image/png");
+                if (blob) resolve({ blob, name: outName, size: blob.size });
+                else reject(new Error("Failed to compress PNG"));
+              } else {
+                try {
+                  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                  const colors = Math.max(16, Math.floor((qual / 100) * 256));
+                  const pngBuffer = UPNG.encode(
+                    [imgData.data.buffer as ArrayBuffer],
+                    canvas.width,
+                    canvas.height,
+                    colors
+                  );
+                  const blob = new Blob([pngBuffer], { type: "image/png" });
+                  resolve({ blob, name: outName, size: blob.size });
+                } catch {
+                  const blob = await canvasToBlob(canvas, "image/png");
+                  if (blob) resolve({ blob, name: outName, size: blob.size });
+                  else reject(new Error("Failed to compress PNG"));
                 }
-              },
-              "image/webp",
-              lossless ? 1 : qual / 100
-            );
-          } else {
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0);
-            canvas.toBlob(
-              (blob) => {
-                if (blob) {
-                  resolve({ blob, name: file.name, size: blob.size });
-                } else {
-                  reject(new Error("Failed to compress JPEG"));
-                }
-              },
-              "image/jpeg",
-              lossless ? 1 : qual / 100
-            );
+              }
+            } else if (file.type === "image/webp") {
+              ctx.drawImage(img, 0, 0, origW, origH);
+              const blob = await canvasToBlob(canvas, "image/webp", lossless ? 1 : qual / 100);
+              if (blob) resolve({ blob, name: file.name, size: blob.size });
+              else reject(new Error("Failed to compress WebP"));
+            } else {
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, origW, origH);
+              const outName = file.name.toLowerCase().match(/\.(jpe?g)$/)
+                ? file.name
+                : replaceExt(file.name, ".jpg");
+              const blob = await canvasToBlob(canvas, "image/jpeg", lossless ? 1 : qual / 100);
+              if (blob) resolve({ blob, name: outName, size: blob.size });
+              else reject(new Error("Failed to compress JPEG"));
+            }
+          } catch (err) {
+            reject(err);
           }
         };
 
@@ -227,7 +309,13 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
 
     for (let i = 0; i < total; i++) {
       try {
-        const processed = await compressSingleImage(files[i].file, quality, isLossless);
+        const processed = await compressSingleImage(
+          files[i].file,
+          quality,
+          isLossless,
+          compressionMode,
+          targetKb
+        );
         results.push(processed);
       } catch (err) {
         console.error("Compression failed for:", files[i].file.name, err);
@@ -238,7 +326,7 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
     setProcessedFiles(results);
     setIsProcessing(false);
     setIsProcessed(results.length > 0);
-  }, [files, quality, isLossless, compressSingleImage]);
+  }, [files, quality, isLossless, compressionMode, targetKb, compressSingleImage]);
 
   // Auto-compress files immediately upon upload to eliminate manual steps
   useEffect(() => {
@@ -330,7 +418,7 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
             ref={fileInputRef}
             multiple
             onChange={handleFileInputChange}
-            accept=".png,.webp,.gif,.jpeg,.jpg"
+            accept=".png,.webp,.gif,.jpeg,.jpg,.avif,.bmp,.svg"
             hidden
           />
           <div className="dropzone-icon-box">
@@ -338,7 +426,7 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
           </div>
           <h3 className="dropzone-heading">Drop images to compress</h3>
           <p className="dropzone-hint">
-            Supports PNG, JPG, WebP, and GIF
+            Supports PNG, JPG, WebP, AVIF, SVG, and GIF — Quality or exact Target KB
           </p>
         </div>
       ) : (
@@ -360,7 +448,7 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
                   ref={fileInputRef}
                   multiple
                   onChange={handleFileInputChange}
-                  accept=".png,.webp,.gif,.jpeg,.jpg"
+                  accept=".png,.webp,.gif,.jpeg,.jpg,.avif,.bmp,.svg"
                   hidden
                 />
               </div>
@@ -500,7 +588,7 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
                 sourceTool="compress"
                 sourceToolLabel="Image Compressor"
                 primaryActionKey="webp"
-                secondaryActionKeys={["resize", "jpg", "png", "pdf", "removebg"]}
+                secondaryActionKeys={["resize", "crop", "jpg", "png", "pdf", "removebg"]}
                 originalBytes={totalOriginalBytes}
                 processedBytes={totalCompressedBytes}
               />
@@ -508,29 +596,87 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
 
             <div className="sidebar-card">
               <h3 className="sidebar-card-title">Compression Settings</h3>
-              <Checkbox
-                label="Lossless Compression"
-                description="Keep exact pixels with zero visible compression artifacts."
-                checked={isLossless}
-                onCheckedChange={(checked) => {
-                  setIsLossless(checked === true);
-                  setIsProcessed(false);
-                }}
-              />
 
-              {!isLossless && (
-                <div className="slider-wrapper">
-                  <Slider
-                    label="Quality Target"
-                    value={quality}
-                    onValueChange={(val) => {
-                      setQuality(typeof val === "number" ? val : val[0]);
+              <div className="flex-col-gap">
+                <span className="form-label">Compression Mode</span>
+                <SegmentedControl
+                  value={compressionMode}
+                  onValueChange={(val) => {
+                    setCompressionMode(val as "quality" | "target-kb");
+                    setIsProcessed(false);
+                  }}
+                  fullWidth
+                  options={[
+                    { value: "quality", label: "Quality %" },
+                    { value: "target-kb", label: "Target Size (KB)" },
+                  ]}
+                />
+              </div>
+
+              {compressionMode === "quality" ? (
+                <>
+                  <Checkbox
+                    label="Lossless Compression"
+                    description="Keep exact pixels with zero visible compression artifacts."
+                    checked={isLossless}
+                    onCheckedChange={(checked) => {
+                      setIsLossless(checked === true);
                       setIsProcessed(false);
                     }}
-                    min={10}
-                    max={100}
-                    step={1}
                   />
+
+                  {!isLossless && (
+                    <div className="slider-wrapper">
+                      <Slider
+                        label="Quality Target"
+                        value={quality}
+                        onValueChange={(val) => {
+                          setQuality(typeof val === "number" ? val : val[0]);
+                          setIsProcessed(false);
+                        }}
+                        min={10}
+                        max={100}
+                        step={1}
+                      />
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="flex-col-gap">
+                  <span className="form-label">Quick Size Presets</span>
+                  <div className="preset-grid-4">
+                    {[20, 50, 100, 200].map((kb) => (
+                      <Button
+                        key={kb}
+                        type="button"
+                        variant={targetKb === kb ? "primary" : "secondary"}
+                        size="sm"
+                        onClick={() => {
+                          setTargetKb(kb);
+                          setIsProcessed(false);
+                        }}
+                      >
+                        {kb} KB
+                      </Button>
+                    ))}
+                  </div>
+                  <label className="form-label" htmlFor="compress-target-kb">
+                    Exact Max Size (KB)
+                  </label>
+                  <div className="target-kb-input-row">
+                    <input
+                      id="compress-target-kb"
+                      type="number"
+                      min={5}
+                      max={10000}
+                      value={targetKb}
+                      onChange={(e) => {
+                        setTargetKb(Math.max(5, Number(e.target.value) || 5));
+                      }}
+                      className="form-input"
+                    />
+                    <span className="target-kb-unit">KB</span>
+                  </div>
                 </div>
               )}
 

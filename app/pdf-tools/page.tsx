@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge } from "@/components/arc/badge/badge";
-import { FileEdit, FileText, Camera, ImageIcon, FilePlus2, FileMinus2 } from "lucide-react";
+import { FileEdit, FileText, Camera, ImageIcon, FilePlus2, FileMinus2, Braces, Minimize2 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Free Online PDF Tools & Vector Editor | SnapImg",
@@ -24,8 +23,13 @@ const TOOLS = [
     title: "Full-Featured PDF Text Editor",
     desc: "Edit existing text in-place with automatic font detection, sign contracts, redact sensitive data, and draw shapes.",
     href: "/pdf-editor",
-    badge: "Vector Typography",
     icon: <FileEdit size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "Compress PDF",
+    desc: "Shrink PDF file sizes up to 80% in your browser with lossless stream optimization or image re-compression.",
+    href: "/pdf-tools/compress-pdf",
+    icon: <Minimize2 size={20} className="tool-icon-svg" />,
   },
   {
     title: "Images to PDF Converter",
@@ -57,28 +61,35 @@ const TOOLS = [
     href: "/pdf-tools/split-pdf",
     icon: <FileMinus2 size={20} className="tool-icon-svg" />,
   },
+  {
+    title: "PDF to JSON Converter",
+    desc: "Extract per-page PDF text, reading-order lines, coordinates, fonts, and metadata as structured JSON.",
+    href: "/pdf-tools/pdf-to-json",
+    icon: <Braces size={20} className="tool-icon-svg" />,
+  },
 ];
 
 export default function PdfToolsHubPage() {
   return (
     <article className="hub-page-container">
-      <header className="doc-header centered">
-        <div className="doc-badge-wrap">
-          <Badge tone="success" size="sm" pill>
-            PDF Category
-          </Badge>
-        </div>
+      <header className="doc-header">
         <h1>Free Online PDF Tools & Precision Editor</h1>
-        <p className="tool-header-desc centered">
+        <p className="tool-header-desc">
           Edit PDF text, convert images to PDF, extract pages as JPG or PNG, and merge or split documents online.
         </p>
       </header>
 
       <section className="doc-section">
+        <div className="hub-section-header">
+          <h2 className="hub-section-title">PDF Tools & Editors</h2>
+          <Link href="/all-tools" className="text-link hub-section-link">
+            View All Tools
+          </Link>
+        </div>
         <div className="grid-hub-cards">
-          {TOOLS.map((tool, idx) => (
+          {TOOLS.map((tool) => (
             <Link
-              key={idx}
+              key={tool.href}
               href={tool.href}
               className="hub-tool-card"
             >
@@ -87,7 +98,6 @@ export default function PdfToolsHubPage() {
                   <div className="hub-card-icon-box">
                     {tool.icon}
                   </div>
-                  {tool.badge && <Badge tone="success" size="sm" pill>{tool.badge}</Badge>}
                 </div>
                 <h3 className="hub-card-title">
                   {tool.title}
@@ -102,7 +112,9 @@ export default function PdfToolsHubPage() {
       </section>
 
       <section className="doc-section doc-section-divided">
-        <h2>Educational PDF Guides</h2>
+        <div className="hub-section-header">
+          <h2 className="hub-section-title">Educational PDF Guides</h2>
+        </div>
         <div className="grid-2-col">
           <Link href="/guides/pdf-optimization-guide" className="guide-link-card">
             <h4>Comprehensive PDF Management & Signing Guide</h4>

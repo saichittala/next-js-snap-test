@@ -49,6 +49,7 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
   const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [selectedMode, setSelectedMode] = useState<EnhancementMode>(MODES[0]);
   const [strength, setStrength] = useState<number>(100);
   const [faceFidelity, setFaceFidelity] = useState<number>(85);
@@ -238,14 +239,34 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
         />
       )}
 
+      {errorMessage && !originalUrl && (
+        <div className="notice-box notice-danger" role="alert">
+          <AlertCircle size={18} className="notice-icon" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
       {!originalUrl ? (
         <div
-          className={`dropzone-container ${isProcessing ? "is-dragover" : ""}`}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={handleDrop}
+          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            setIsDragging(false);
+            handleDrop(e);
+          }}
           onClick={() => fileInputRef.current?.click()}
           role="button"
           tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
         >
           <input
             type="file"
@@ -453,7 +474,7 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
                 sourceTool="enhance"
                 sourceToolLabel="AI Photo Enhancer"
                 primaryActionKey="compress"
-                secondaryActionKeys={["webp", "resize", "removebg"]}
+                secondaryActionKeys={["webp", "resize", "crop", "removebg"]}
                 originalBytes={file?.size}
                 processedBytes={resultBlob?.size}
               />
