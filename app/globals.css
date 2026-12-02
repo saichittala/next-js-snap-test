@@ -506,11 +506,6 @@ h6 {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--app-shadow);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.contact-card:hover {
-  border-color: var(--brand);
 }
 
 .contact-icon-title {
@@ -1171,12 +1166,6 @@ footer,
   border-radius: var(--radius-24);
   padding: 24px;
   box-shadow: var(--app-shadow);
-  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
-}
-
-.feature-item-card:hover {
-  box-shadow: var(--app-shadow-hover);
-  border-color: var(--card-border-hover);
 }
 
 .feature-icon-box {
@@ -2182,11 +2171,6 @@ footer,
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: var(--space-5);
-  transition: border-color var(--transition-fast);
-}
-
-.guide-step-card:hover {
-  border-color: var(--border-strong);
 }
 
 .guide-step-card h3 {
