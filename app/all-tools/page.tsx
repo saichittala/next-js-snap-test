@@ -17,6 +17,12 @@ import {
   Braces,
   Globe,
   Smartphone,
+  QrCode,
+  Stamp,
+  UserCheck,
+  EyeOff,
+  Pipette,
+  RotateCw,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -178,6 +184,30 @@ const IMAGE_TOOLS: ToolCard[] = [
     href: "/image-tools/image-to-base64",
     icon: <Code2 size={20} className="tool-icon-svg" />,
   },
+  {
+    title: "Passport Photo Maker",
+    desc: "Create 300 DPI US 2×2\", UK/EU/India 35×45mm, and printable 4×6\" passport photo sheets locally.",
+    href: "/image-tools/passport-photo-maker",
+    icon: <UserCheck size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "Watermark Image",
+    desc: "Add customizable text or transparent logo watermarks with opacity, rotation, and tiled grid patterns.",
+    href: "/image-tools/watermark-image",
+    icon: <Stamp size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "Blur & Pixelate Image",
+    desc: "Redact faces, license plates, or private text using an interactive pixelate or blur brush.",
+    href: "/image-tools/blur-image",
+    icon: <EyeOff size={20} className="tool-icon-svg" />,
+  },
+  {
+    title: "Image Color Picker",
+    desc: "Sample exact pixel HEX, RGB, and HSL codes and extract dominant color palettes from any image.",
+    href: "/image-tools/color-picker",
+    icon: <Pipette size={20} className="tool-icon-svg" />,
+  },
 ];
 
 const PDF_TOOLS: ToolCard[] = [
@@ -224,6 +254,12 @@ const PDF_TOOLS: ToolCard[] = [
     icon: <FileMinus2 size={20} className="tool-icon-svg" />,
   },
   {
+    title: "Rotate PDF Pages",
+    desc: "Permanently rotate individual or all PDF pages 90° or 180° with zero quality loss.",
+    href: "/pdf-tools/rotate-pdf",
+    icon: <RotateCw size={20} className="tool-icon-svg" />,
+  },
+  {
     title: "PDF to JSON Converter",
     desc: "Extract per-page text, reading-order lines, coordinates, fonts, and metadata into clean JSON.",
     href: "/pdf-tools/pdf-to-json",
@@ -232,6 +268,12 @@ const PDF_TOOLS: ToolCard[] = [
 ];
 
 const DEV_TOOLS: ToolCard[] = [
+  {
+    title: "QR Code Generator",
+    desc: "Generate custom PNG and vector SVG QR codes for URLs, Wi-Fi networks, text, and email.",
+    href: "/developer-tools/qr-code-generator",
+    icon: <QrCode size={20} className="tool-icon-svg" />,
+  },
   {
     title: "JSON Formatter & Validator",
     desc: "Prettify, minify, syntax-highlight, and validate JSON payloads with zero telemetry.",

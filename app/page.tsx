@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import { UploadCloud, Sliders, Download, Layers, Sparkles, Eraser, ShieldCheck } from "lucide-react";
-import StudioWorkspace from "./components/StudioWorkspace";
-import BentoToolsGrid from "./components/BentoToolsGrid";
-import FaqAccordion from "./components/FaqAccordion";
-import HomeSeoGuide from "./components/HomeSeoGuide";
+import HomeClient from "./components/HomeClient";
 
 export const metadata: Metadata = {
   title: "Free Online Image Compressor, Converter & AI Photo Enhancer | SnapIMG",
@@ -11,6 +7,21 @@ export const metadata: Metadata = {
     "Compress images, convert JPG, PNG, WebP, SVG, and PDF, remove backgrounds automatically, edit PDFs, and enhance photos to 4K online. Free, fast, and privacy-first on SnapIMG.",
   alternates: {
     canonical: "https://snapimg.site",
+    languages: {
+      "x-default": "https://snapimg.site",
+      en: "https://snapimg.site",
+      es: "https://snapimg.site?lang=es",
+      fr: "https://snapimg.site?lang=fr",
+      de: "https://snapimg.site?lang=de",
+      pt: "https://snapimg.site?lang=pt",
+      hi: "https://snapimg.site?lang=hi",
+      zh: "https://snapimg.site?lang=zh",
+      ja: "https://snapimg.site?lang=ja",
+      ko: "https://snapimg.site?lang=ko",
+      ar: "https://snapimg.site?lang=ar",
+      it: "https://snapimg.site?lang=it",
+      ru: "https://snapimg.site?lang=ru",
+    },
   },
   keywords: [
     "free image compressor",
@@ -81,6 +92,7 @@ const structuredData = {
       "@id": "https://snapimg.site/#website",
       name: "SnapIMG",
       url: "https://snapimg.site",
+      inLanguage: ["en", "es", "fr", "de", "pt", "hi", "zh", "ja", "ko", "ar", "it", "ru"],
       description:
         "Free online image compression, format conversion, AI 4K photo enhancement, background removal, SVG vectorization, and browser-based PDF tools.",
     },
@@ -90,6 +102,7 @@ const structuredData = {
       url: "https://snapimg.site",
       name: "Free Online Image Compressor, Converter & AI Photo Enhancer | SnapIMG",
       isPartOf: { "@id": "https://snapimg.site/#website" },
+      inLanguage: ["en", "es", "fr", "de", "pt", "hi", "zh", "ja", "ko", "ar", "it", "ru"],
       description:
         "Compress and convert images online for free. Reduce image size, convert JPG, PNG, WebP, SVG, and PDF, remove backgrounds, and enhance photos with AI.",
     },
@@ -99,6 +112,21 @@ const structuredData = {
       url: "https://snapimg.site",
       applicationCategory: "MultimediaApplication",
       operatingSystem: "All",
+      areaServed: "Worldwide",
+      availableLanguage: [
+        "English",
+        "Spanish",
+        "French",
+        "German",
+        "Portuguese",
+        "Hindi",
+        "Chinese",
+        "Japanese",
+        "Korean",
+        "Arabic",
+        "Italian",
+        "Russian",
+      ],
       offers: {
         "@type": "Offer",
         price: "0",
@@ -128,50 +156,6 @@ const structuredData = {
   ],
 };
 
-const whyChooseItems = [
-  {
-    title: "All-in-One Studio on Home",
-    desc: "Switch seamlessly between AI enhancement, background removal, compression, and conversion without page reloads.",
-    icon: Layers,
-  },
-  {
-    title: "AI Super-Resolution & Face Restore",
-    desc: "Studio-grade photo restoration preserving natural epidermal micro-textures without plastic waxy skin.",
-    icon: Sparkles,
-  },
-  {
-    title: "Hair-Level Background Removal",
-    desc: "Powered by precision neural edge segmentation for clean transparent PNG cutouts.",
-    icon: Eraser,
-  },
-  {
-    title: "100% Private & In-Browser",
-    desc: "Conversion and compression run client-side using Web APIs. Your images stay on your device.",
-    icon: ShieldCheck,
-  },
-];
-
-const howToSteps = [
-  {
-    step: "01",
-    title: "Select Tool & Upload",
-    desc: "Choose any tool from the left rail and drop your JPG, PNG, or WebP files.",
-    icon: UploadCloud,
-  },
-  {
-    step: "02",
-    title: "Tune Parameters",
-    desc: "Adjust quality sliders, enhancement strength, or choose background colors.",
-    icon: Sliders,
-  },
-  {
-    step: "03",
-    title: "Instant Download",
-    desc: "Download single converted images or grab everything in an optimized ZIP archive.",
-    icon: Download,
-  },
-];
-
 export default function Home() {
   return (
     <div>
@@ -179,93 +163,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-
-      <main>
-        {/* Studio Hero Section */}
-        <section className="hero-section">
-          <div className="hero-title-container">
-            <h1 className="hero-title">
-              Your complete image optimization & AI enhancement suite.
-            </h1>
-            <p className="hero-subtitle">
-              Switch effortlessly between AI photo restoration, background removal, format conversion, and compression in one unified workspace.
-            </p>
-          </div>
-
-          {/* Unified Left-Rail Studio Workspace */}
-          <StudioWorkspace />
-        </section>
-
-        {/* Bento Grid: All Tools Directory */}
-        <BentoToolsGrid />
-
-        {/* Why Choose SnapIMG */}
-        <section className="section-container">
-          <h2 className="section-title">Why Choose SnapIMG?</h2>
-          <div className="feature-grid">
-            {whyChooseItems.map((item, index) => {
-              const FeatureIcon = item.icon;
-              return (
-                <div key={index} className="feature-item-card">
-                  <div className="feature-icon-box">
-                    <FeatureIcon size={19} strokeWidth={1.9} />
-                  </div>
-                  <div>
-                    <h3>{item.title}</h3>
-                    <p>{item.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* How to Use SnapIMG */}
-        <section className="section-container">
-          <h2 className="section-title">How to Use SnapIMG Studio</h2>
-          <div className="how-to-grid">
-            {howToSteps.map((item) => {
-              const StepIcon = item.icon;
-              return (
-                <div key={item.step} className="how-to-card">
-                  <div className="feature-icon-box how-to-icon-box">
-                    <StepIcon size={20} strokeWidth={1.9} />
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Conversion & Compression Info */}
-        <section className="section-container">
-          <div className="info-cards-container">
-            <div className="info-card">
-              <h2>Convert Image Formats Seamlessly</h2>
-              <p>
-                Convert JPG to PNG, PNG to JPG, JPG to WebP, or PNG to WebP in just a few clicks. SnapIMG supports batch conversion, preserves transparency, and ensures color fidelity across all devices.
-              </p>
-            </div>
-            <div className="info-card">
-              <h2>Studio-Grade AI Photo Restoration</h2>
-              <p>
-                Transform blurry portraits into razor-sharp, natural-looking HD and 4K photographs. Our engine preserves facial identities and natural skin pores, avoiding the artificial waxy look common to other AI filters.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Frequently Asked Questions */}
-        <section className="section-container faq-section-narrow">
-          <h2 className="section-title">Frequently Asked Questions</h2>
-          <FaqAccordion items={HOME_FAQS} defaultOpen={0} />
-        </section>
-
-        {/* End-to-End SEO Guide Before Footer */}
-        <HomeSeoGuide />
-      </main>
+      <HomeClient faqs={HOME_FAQS} />
     </div>
   );
 }

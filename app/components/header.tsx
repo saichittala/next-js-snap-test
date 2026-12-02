@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Sparkles,
+  WandSparkles,
   Eraser,
   Image as ImageIcon,
   Camera,
@@ -19,12 +20,20 @@ import {
   Crop,
   Globe,
   Minimize2,
+  QrCode,
+  Stamp,
+  UserCheck,
+  EyeOff,
+  Pipette,
+  RotateCw,
 } from "lucide-react";
 import {
   SiteHeader,
   type SiteHeaderItem,
   type SiteHeaderVariant,
 } from "@/components/arc/blocks/site-header/site-header";
+import { useLanguage } from "@/lib/i18n";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 interface HeaderProps {
   variant?: SiteHeaderVariant;
@@ -32,6 +41,7 @@ interface HeaderProps {
 
 export default function Header({ variant = "mega" }: HeaderProps) {
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   // Determine current active section from pathname
   const currentSection = useMemo(() => {
@@ -70,16 +80,16 @@ export default function Header({ variant = "mega" }: HeaderProps) {
   const navItems: SiteHeaderItem[] = [
     {
       value: "ai-tools",
-      label: "AI Studio",
+      label: t("nav.aiStudio", "AI Studio"),
       links: [
         {
-          label: "AI Photo Enhancer",
+          label: t("tool.aiEnhancer", "AI Photo Enhancer"),
           description: "Studio-grade 4K face restoration & clarity",
           icon: <Sparkles size={18} className="tool-icon-svg" />,
           href: "/enhance",
         },
         {
-          label: "Remove Background",
+          label: t("studio.tab.removebg.label", "Remove Background"),
           description: "Hair-level cutout with transparent PNG",
           icon: <Eraser size={18} className="tool-icon-svg" />,
           href: "/removebg",
@@ -89,177 +99,212 @@ export default function Header({ variant = "mega" }: HeaderProps) {
         title: "Precision AI Vision Engine",
         description: "Neural studio processing",
         href: "/enhance",
+        icon: <WandSparkles size={17} />,
+        compact: true,
       },
     },
     {
       value: "image-tools",
-      label: "Image Tools",
+      label: t("nav.imageTools", "Image Tools"),
       links: [
         {
-          label: "Compress Images",
+          label: t("tool.compressImages", "Compress Images"),
           description: "Reduce JPG, PNG, and WebP up to 80%",
           icon: <Zap size={18} className="tool-icon-svg" />,
           href: "/compressimages",
         },
         {
-          label: "Convert to PNG",
+          label: t("tool.convertPng", "Convert to PNG"),
           description: "Lossless transparent PNG export",
           icon: <ImageIcon size={18} className="tool-icon-svg" />,
           href: "/convertpng",
         },
         {
-          label: "Convert to JPG",
+          label: t("tool.convertJpg", "Convert to JPG"),
           description: "Universal lightweight JPEG format",
           icon: <Camera size={18} className="tool-icon-svg" />,
           href: "/convertjpg",
         },
         {
-          label: "Convert to WebP",
+          label: t("tool.convertWebp", "Convert to WebP"),
           description: "Next-gen ultra-lightweight web graphics",
           icon: <Zap size={18} className="tool-icon-svg" />,
           href: "/convertwebp",
         },
         {
-          label: "HEIC to JPG",
+          label: t("tool.heicToJpg", "HEIC to JPG"),
           description: "Convert iPhone HEIC photos to JPG privately",
           icon: <Smartphone size={18} className="tool-icon-svg" />,
           href: "/image-tools/heic-to-jpg",
         },
         {
-          label: "Crop & Rotate",
+          label: t("tool.cropRotate", "Crop & Rotate"),
           description: "Frame with 1:1, 16:9 presets & rotate 90°",
           icon: <Crop size={18} className="tool-icon-svg" />,
           href: "/image-tools/image-cropper",
         },
         {
-          label: "Image Resizer",
+          label: t("tool.imageResizer", "Image Resizer"),
           description: "Scale dimensions in pixels or percentages",
           icon: <Crop size={18} className="tool-icon-svg" />,
           href: "/image-tools/image-resizer",
         },
         {
-          label: "Image Cropper",
-          description: "Crop aspect ratios, rotate 90°, and flip",
-          icon: <Crop size={18} className="tool-icon-svg" />,
-          href: "/image-tools/image-cropper",
-        },
-        {
-          label: "HEIC to JPG",
-          description: "Convert iPhone HEIC photos to universal JPG",
-          icon: <Smartphone size={18} className="tool-icon-svg" />,
-          href: "/image-tools/heic-to-jpg",
-        },
-        {
-          label: "SVG to PNG",
+          label: t("tool.svgToPng", "SVG to PNG"),
           description: "Rasterize vector icons up to 8x resolution",
           icon: <Sparkles size={18} className="tool-icon-svg" />,
           href: "/image-tools/svg-to-png",
         },
         {
-          label: "Image to SVG",
+          label: t("tool.imageToSvg", "Image to SVG"),
           description: "Trace raster into scalable vector curves",
           icon: <Sparkles size={18} className="tool-icon-svg" />,
           href: "/image-tools/image-to-svg",
         },
         {
-          label: "Favicon Generator",
+          label: t("tool.faviconIco", "Favicon Generator"),
           description: "Multi-size favicon.ico & PWA icon packs",
           icon: <Globe size={18} className="tool-icon-svg" />,
           href: "/image-tools/favicon-generator",
+        },
+        {
+          label: t("tool.passportPhoto", "Passport Photo Maker"),
+          description: "2×2 in, 35×45mm & 4×6 print sheets",
+          icon: <UserCheck size={18} className="tool-icon-svg" />,
+          href: "/image-tools/passport-photo-maker",
+        },
+        {
+          label: t("tool.watermarkImage", "Watermark Image"),
+          description: "Add custom text or logo watermarks",
+          icon: <Stamp size={18} className="tool-icon-svg" />,
+          href: "/image-tools/watermark-image",
+        },
+        {
+          label: t("tool.blurPixelate", "Blur & Pixelate"),
+          description: "Hide faces, text & sensitive details",
+          icon: <EyeOff size={18} className="tool-icon-svg" />,
+          href: "/image-tools/blur-image",
+        },
+        {
+          label: t("tool.colorPicker", "Color Picker"),
+          description: "Pick HEX, RGB, HSL & color palettes",
+          icon: <Pipette size={18} className="tool-icon-svg" />,
+          href: "/image-tools/color-picker",
         },
       ],
       feature: {
         title: "Complete Image Suite",
         description: "20+ tools to compress, convert, crop, and vectorize",
         href: "/image-tools",
+        icon: <ImageIcon size={19} />,
       },
     },
     {
       value: "pdf-tools",
-      label: "PDF Tools",
+      label: t("nav.pdfTools", "PDF Tools"),
       links: [
         {
-          label: "PDF Editor",
+          label: t("tool.pdfEditor", "PDF Editor"),
           description: "Edit text, match fonts, annotate & digitally sign",
           icon: <FileEdit size={18} className="tool-icon-svg" />,
           href: "/pdf-editor",
         },
         {
-          label: "Compress PDF",
+          label: t("tool.compressPdf", "Compress PDF"),
           description: "Shrink PDF file sizes up to 80% locally",
           icon: <Minimize2 size={18} className="tool-icon-svg" />,
           href: "/pdf-tools/compress-pdf",
         },
         {
-          label: "Merge PDF",
+          label: t("tool.mergePdf", "Merge PDF"),
           description: "Combine multiple PDF documents into one",
           icon: <Layers size={18} className="tool-icon-svg" />,
           href: "/pdf-tools/merge-pdf",
         },
         {
-          label: "Split PDF",
+          label: t("tool.splitPdf", "Split PDF"),
           description: "Extract page ranges or separate all pages",
           icon: <Scissors size={18} className="tool-icon-svg" />,
           href: "/pdf-tools/split-pdf",
         },
         {
-          label: "PDF to JPG",
+          label: t("tool.rotatePdf", "Rotate PDF"),
+          description: "Rotate pages 90° or 180° permanently",
+          icon: <RotateCw size={18} className="tool-icon-svg" />,
+          href: "/pdf-tools/rotate-pdf",
+        },
+        {
+          label: t("tool.pdfToJpg", "PDF to JPG"),
           description: "Rasterize pages to 300 DPI JPG images",
           icon: <Camera size={18} className="tool-icon-svg" />,
           href: "/pdf-tools/pdf-to-jpg",
         },
         {
-          label: "PDF to PNG",
+          label: t("tool.pdfToPng", "PDF to PNG"),
           description: "Extract lossless transparent PNG pages",
           icon: <ImageIcon size={18} className="tool-icon-svg" />,
           href: "/pdf-tools/pdf-to-png",
         },
         {
-          label: "PDF to JSON",
+          label: t("tool.pdfToJson", "PDF to JSON"),
           description: "Extract structured text, lines & metadata",
           icon: <Braces size={18} className="tool-icon-svg" />,
           href: "/pdf-tools/pdf-to-json",
         },
         {
-          label: "Image to PDF",
+          label: t("tool.imagesToPdf", "Image to PDF"),
           description: "Compile photos into a clean PDF document",
           icon: <FileText size={18} className="tool-icon-svg" />,
           href: "/convertpdf",
         },
       ],
       feature: {
-        title: "All PDF Tools",
+        title: t("footer.allPdfTools", "All PDF Tools"),
         description: "Edit, merge, split, and convert PDF documents",
         href: "/pdf-tools",
+        icon: <FileText size={19} />,
       },
     },
     {
       value: "developer-tools",
-      label: "Dev Tools",
+      label: t("nav.devTools", "Dev Tools"),
       links: [
         {
-          label: "JSON Formatter",
+          label: t("tool.qrGenerator", "QR Code Generator"),
+          description: "Create PNG & SVG QR codes for URLs & Wi-Fi",
+          icon: <QrCode size={18} className="tool-icon-svg" />,
+          href: "/developer-tools/qr-code-generator",
+        },
+        {
+          label: t("tool.jsonFormatter", "JSON Formatter"),
           description: "Beautify, minify, and validate JSON syntax",
           icon: <Code2 size={18} className="tool-icon-svg" />,
           href: "/developer-tools/json-formatter",
         },
         {
-          label: "Base64 Encoder",
+          label: t("tool.base64Encoder", "Base64 Encoder"),
           description: "Two-way UTF-8 text and binary encoder/decoder",
           icon: <Code2 size={18} className="tool-icon-svg" />,
           href: "/developer-tools/base64-encoder",
         },
         {
-          label: "Image to Base64",
+          label: t("tool.imageToBase64", "Image to Base64"),
           description: "Generate inline Data URIs and HTML img tags",
           icon: <ImageIcon size={18} className="tool-icon-svg" />,
           href: "/image-tools/image-to-base64",
         },
       ],
+      feature: {
+        title: t("bento.devTools", "Developer Utilities"),
+        description: "QR codes, JSON formatting, and Base64 tools",
+        href: "/developer-tools",
+        icon: <Code2 size={17} />,
+        compact: true,
+      },
     },
     {
       value: "guides",
-      label: "Guides",
+      label: t("nav.guides", "Guides"),
       href: "/guides",
     },
   ];
@@ -283,8 +328,9 @@ export default function Header({ variant = "mega" }: HeaderProps) {
         ),
       }}
       items={navItems}
+      extraActions={<LanguageSwitcher />}
       secondaryAction={{
-        label: "All Tools",
+        label: t("nav.allTools", "All Tools"),
         href: "/all-tools",
       }}
       primaryAction={null}

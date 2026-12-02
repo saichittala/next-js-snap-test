@@ -11,6 +11,7 @@ import {
   FileText,
 } from "lucide-react";
 import { StageSkeleton } from "@/components/arc/skeleton/skeleton";
+import { useLanguage } from "@/lib/i18n";
 import EnhanceClient from "@/app/enhance/EnhanceClient";
 import RemoveBgClient from "@/app/removebg/RemoveBgClient";
 import CompressImagesClient from "@/app/compressimages/CompressImagesClient";
@@ -94,6 +95,18 @@ const STUDIO_TABS: StudioToolTab[] = [
 
 export default function StudioWorkspace() {
   const [activeTab, setActiveTab] = useState<StudioTabKey>("enhance");
+  const { t } = useLanguage();
+
+  const localizedTabs = STUDIO_TABS.map((tab) => ({
+    ...tab,
+    label: t(`studio.tab.${tab.key}.label`, tab.label),
+    tagline: t(`studio.tab.${tab.key}.tagline`, tab.tagline),
+    desc: t(`studio.tab.${tab.key}.desc`, tab.desc),
+    badge: {
+      ...tab.badge,
+      text: t(`studio.tab.${tab.key}.badge`, tab.badge.text),
+    },
+  }));
 
   // Read URL hash on mount and synchronize
   useEffect(() => {
@@ -127,7 +140,7 @@ export default function StudioWorkspace() {
     }
   };
 
-  const activeTool = STUDIO_TABS.find((t) => t.key === activeTab) || STUDIO_TABS[0];
+  const activeTool = localizedTabs.find((item) => item.key === activeTab) || localizedTabs[0];
 
   return (
     <div className="studio-workspace-container" id="studio">
@@ -135,7 +148,7 @@ export default function StudioWorkspace() {
       <aside className="studio-sidebar" aria-label="Studio Tools Navigation">
 
         <nav className="studio-tab-list" role="tablist">
-          {STUDIO_TABS.map((tab) => {
+          {localizedTabs.map((tab) => {
             const Icon = tab.icon;
             const isSelected = activeTab === tab.key;
             return (

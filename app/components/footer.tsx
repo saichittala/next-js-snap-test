@@ -3,9 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Shield, Sparkles, FileText, BookOpen } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { t } = useLanguage();
 
   return (
     <footer className="site-footer">
@@ -23,7 +25,7 @@ export default function Footer() {
               />
             </Link>
             <span className="footer-brand-tagline">
-              Online Image, PDF &amp; Developer Tools
+              {t("footer.tagline", "Online Image, PDF & Developer Tools")}
             </span>
           </div>
         </div>
@@ -33,7 +35,7 @@ export default function Footer() {
           {/* Column 1: Image Tools */}
           <div>
             <h4 className="footer-col-title">
-              <Sparkles size={16} className="text-brand" /> Image Tools
+              <Sparkles size={16} className="text-brand" /> {t("bento.imageTools", "Image Tools")}
             </h4>
             <ul className="footer-links-list">
               <li><Link href="/enhance" className="footer-link">AI Photo Enhancer (4K)</Link></li>
@@ -50,59 +52,66 @@ export default function Footer() {
               <li><Link href="/image-tools/favicon-generator" className="footer-link">Favicon &amp; ICO Generator</Link></li>
               <li><Link href="/image-tools/svg-to-png" className="footer-link">SVG to PNG (8x Scale)</Link></li>
               <li><Link href="/image-tools/image-to-base64" className="footer-link">Image to Base64 URI</Link></li>
-              <li><Link href="/image-tools" className="footer-link footer-highlight-link">All Image Tools</Link></li>
+              <li><Link href="/image-tools/passport-photo-maker" className="footer-link">Passport Photo Maker</Link></li>
+              <li><Link href="/image-tools/watermark-image" className="footer-link">Watermark Image</Link></li>
+              <li><Link href="/image-tools/blur-image" className="footer-link">Blur &amp; Pixelate Image</Link></li>
+              <li><Link href="/image-tools/color-picker" className="footer-link">Image Color Picker</Link></li>
+              <li><Link href="/image-tools" className="footer-link footer-highlight-link">{t("footer.allImageTools", "All Image Tools")}</Link></li>
             </ul>
           </div>
 
           {/* Column 2: PDF Tools */}
           <div>
             <h4 className="footer-col-title">
-              <FileText size={16} className="text-danger" /> PDF Tools
+              <FileText size={16} className="text-danger" /> {t("bento.pdfTools", "PDF Tools")}
             </h4>
             <ul className="footer-links-list">
-              <li><Link href="/pdf-editor" className="footer-link">PDF Editor &amp; Signer</Link></li>
-              <li><Link href="/pdf-tools/compress-pdf" className="footer-link">Compress PDF</Link></li>
-              <li><Link href="/pdf-tools/merge-pdf" className="footer-link">Merge PDF Documents</Link></li>
-              <li><Link href="/pdf-tools/split-pdf" className="footer-link">Split &amp; Extract Pages</Link></li>
-              <li><Link href="/pdf-tools/pdf-to-jpg" className="footer-link">PDF to JPG (300 DPI)</Link></li>
-              <li><Link href="/pdf-tools/pdf-to-png" className="footer-link">PDF to PNG (Lossless)</Link></li>
-              <li><Link href="/pdf-tools/pdf-to-json" className="footer-link">PDF to JSON Converter</Link></li>
-              <li><Link href="/convertpdf" className="footer-link">Image to PDF Converter</Link></li>
-              <li><Link href="/pdf-tools" className="footer-link footer-highlight-link">All PDF Tools</Link></li>
+              <li><Link href="/pdf-editor" className="footer-link">{t("tool.pdfEditor", "PDF Editor & Signer")}</Link></li>
+              <li><Link href="/pdf-tools/compress-pdf" className="footer-link">{t("tool.compressPdf", "Compress PDF")}</Link></li>
+              <li><Link href="/pdf-tools/merge-pdf" className="footer-link">{t("tool.mergePdf", "Merge PDF Documents")}</Link></li>
+              <li><Link href="/pdf-tools/split-pdf" className="footer-link">{t("tool.splitPdf", "Split & Extract Pages")}</Link></li>
+              <li><Link href="/pdf-tools/rotate-pdf" className="footer-link">{t("tool.rotatePdf", "Rotate PDF Pages")}</Link></li>
+              <li><Link href="/pdf-tools/pdf-to-jpg" className="footer-link">{t("tool.pdfToJpg", "PDF to JPG (300 DPI)")}</Link></li>
+              <li><Link href="/pdf-tools/pdf-to-png" className="footer-link">{t("tool.pdfToPng", "PDF to PNG (Lossless)")}</Link></li>
+              <li><Link href="/pdf-tools/pdf-to-json" className="footer-link">{t("tool.pdfToJson", "PDF to JSON Converter")}</Link></li>
+              <li><Link href="/convertpdf" className="footer-link">{t("tool.imagesToPdf", "Image to PDF Converter")}</Link></li>
+              <li><Link href="/pdf-tools" className="footer-link footer-highlight-link">{t("footer.allPdfTools", "All PDF Tools")}</Link></li>
             </ul>
           </div>
 
           {/* Column 3: Developer & Guides */}
           <div>
             <h4 className="footer-col-title">
-              <BookOpen size={16} className="text-success" /> Resources &amp; Guides
+              <BookOpen size={16} className="text-success" /> {t("footer.resources", "Resources & Guides")}
             </h4>
             <ul className="footer-links-list">
+              <li><Link href="/blog" className="footer-link footer-highlight-link">{t("footer.blog", "Engineering & SEO Blog (52+)")}</Link></li>
               <li><Link href="/guides/image-format-guide" className="footer-link">JPG vs PNG vs WebP Guide</Link></li>
               <li><Link href="/guides/image-optimization-guide" className="footer-link">Core Web Vitals SEO Guide</Link></li>
               <li><Link href="/guides/pdf-optimization-guide" className="footer-link">Zero-Knowledge PDF Guide</Link></li>
-              <li><Link href="/developer-tools/json-formatter" className="footer-link">JSON Formatter &amp; Validator</Link></li>
-              <li><Link href="/developer-tools/base64-encoder" className="footer-link">Base64 Encoder &amp; Decoder</Link></li>
-              <li><Link href="/how-it-works" className="footer-link">How SnapImg Works</Link></li>
-              <li><Link href="/faq" className="footer-link">Frequently Asked Questions</Link></li>
-              <li><Link href="/all-tools" className="footer-link footer-highlight-link">Complete Tools Hub</Link></li>
+              <li><Link href="/developer-tools/qr-code-generator" className="footer-link">{t("tool.qrGenerator", "QR Code Generator")}</Link></li>
+              <li><Link href="/developer-tools/json-formatter" className="footer-link">{t("tool.jsonFormatter", "JSON Formatter & Validator")}</Link></li>
+              <li><Link href="/developer-tools/base64-encoder" className="footer-link">{t("tool.base64Encoder", "Base64 Encoder & Decoder")}</Link></li>
+              <li><Link href="/how-it-works" className="footer-link">{t("footer.howItWorks", "How SnapImg Works")}</Link></li>
+              <li><Link href="/faq" className="footer-link">{t("footer.faq", "Frequently Asked Questions")}</Link></li>
+              <li><Link href="/all-tools" className="footer-link footer-highlight-link">{t("footer.completeHub", "Complete Tools Hub")}</Link></li>
             </ul>
           </div>
 
           {/* Column 4: Trust & Compliance */}
           <div>
             <h4 className="footer-col-title">
-              <Shield size={16} /> Trust &amp; Legal
+              <Shield size={16} /> {t("footer.trust", "Trust & Legal")}
             </h4>
             <ul className="footer-links-list">
-              <li><Link href="/about" className="footer-link">About SnapImg</Link></li>
-              <li><Link href="/security" className="footer-link">Security &amp; Data Processing</Link></li>
-              <li><Link href="/privacy-policy" className="footer-link">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="footer-link">Terms of Service</Link></li>
-              <li><Link href="/cookie-policy" className="footer-link">Cookie Policy</Link></li>
-              <li><Link href="/acceptable-use" className="footer-link">Acceptable Use Policy</Link></li>
-              <li><Link href="/disclaimer" className="footer-link">Service Disclaimer</Link></li>
-              <li><Link href="/contact" className="footer-link">Contact &amp; Support</Link></li>
+              <li><Link href="/about" className="footer-link">{t("footer.about", "About SnapImg")}</Link></li>
+              <li><Link href="/security" className="footer-link">{t("footer.security", "Security & Data Processing")}</Link></li>
+              <li><Link href="/privacy-policy" className="footer-link">{t("footer.privacy", "Privacy Policy")}</Link></li>
+              <li><Link href="/terms" className="footer-link">{t("footer.terms", "Terms of Service")}</Link></li>
+              <li><Link href="/cookie-policy" className="footer-link">{t("footer.cookies", "Cookie Policy")}</Link></li>
+              <li><Link href="/acceptable-use" className="footer-link">{t("footer.acceptableUse", "Acceptable Use Policy")}</Link></li>
+              <li><Link href="/disclaimer" className="footer-link">{t("footer.disclaimer", "Service Disclaimer")}</Link></li>
+              <li><Link href="/contact" className="footer-link">{t("footer.contact", "Contact & Support")}</Link></li>
             </ul>
           </div>
         </div>
@@ -110,7 +119,7 @@ export default function Footer() {
         {/* Legal Disclaimer & Copyright */}
         <div className="footer-bottom-bar">
           <p className="footer-copy-text">
-            &copy; {currentYear} SnapIMG. All rights reserved. Files and documents are processed locally on your client machine with zero server storage.
+            &copy; {currentYear} SnapIMG. {t("footer.copyright", "All rights reserved. Files and documents are processed locally on your client machine with zero server storage.")}
           </p>
         </div>
       </div>

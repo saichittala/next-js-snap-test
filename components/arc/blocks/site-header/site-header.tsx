@@ -31,6 +31,8 @@ export interface SiteHeaderFeature {
   description?: string;
   href?: string;
   image?: { src: string; alt: string };
+  icon?: ReactNode;
+  compact?: boolean;
 }
 
 /** A top level destination. With `links` and the mega variant it opens a panel; otherwise it is a plain link. */
@@ -74,6 +76,8 @@ export interface SiteHeaderProps {
   secondaryAction?: SiteHeaderAction | null;
   /** The one primary action at the end of the bar. Pass null to hide it. */
   primaryAction?: SiteHeaderAction | null;
+  /** Optional custom controls (e.g. language switcher) rendered in the actions slot. */
+  extraActions?: ReactNode;
   /** Sticks to the top of its scroll container. Defaults to true. */
   sticky?: boolean;
   /** The element that scrolls, when it is not the window. The header turns solid once it scrolls. */
@@ -198,6 +202,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
   onNavigate,
   secondaryAction = { label: "Sign in" },
   primaryAction = { label: "Get Arc" },
+  extraActions,
   sticky = true,
   scrollContainer,
   scrollThreshold = 8,
@@ -431,6 +436,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
           </nav>
         </LayoutGroup>
         <div className={styles.actions}>
+          {extraActions}
           {secondaryAction && actionNode(secondaryAction, "secondary", styles.wideOnly)}
           {primaryAction && actionNode(primaryAction, "primary")}
           <button ref={menuButtonRef} type="button" className={styles.menuButton} aria-expanded={menuOpen} aria-controls={`${id}-sheet`} aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => { if (menuOpen) closeMenu(); else setMenuOpen(true); }}>
@@ -468,10 +474,29 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
                     </Destination>
                   </li>)}
                 </ul>
-                {openItem.feature && <Destination link={{ label: openItem.feature.title, href: openItem.feature.href }} className={styles.feature} data-panel-link="" onChoose={() => choose({ label: openItem.feature!.title, href: openItem.feature!.href, section: openItem.value }, openItem.value)}>
-                  {openItem.feature.image && <span className={styles.featureImage}><Image src={openItem.feature.image.src} alt={openItem.feature.image.alt} fill sizes="260px" /></span>}
-                  <span className={styles.featureTitle}>{openItem.feature.title}<ArrowRight size={14} strokeWidth={2} aria-hidden="true" /></span>
-                  {openItem.feature.description && <span className={styles.featureText}>{openItem.feature.description}</span>}
+                {openItem.feature && <Destination link={{ label: openItem.feature.title, href: openItem.feature.href }} className={openItem.feature.image ? styles.feature : `${styles.feature} ${styles.featureCard}${openItem.feature.compact ? ` ${styles.featureCardCompact}` : ""}`} data-panel-link="" onChoose={() => choose({ label: openItem.feature!.title, href: openItem.feature!.href, section: openItem.value }, openItem.value)}>
+                  {openItem.feature.image ? (
+                    <>
+                      <span className={styles.featureImage}><Image src={openItem.feature.image.src} alt={openItem.feature.image.alt} fill sizes="260px" /></span>
+                      <span className={styles.featureTitle}>{openItem.feature.title}<ArrowRight size={14} strokeWidth={2} aria-hidden="true" /></span>
+                      {openItem.feature.description && <span className={styles.featureText}>{openItem.feature.description}</span>}
+                    </>
+                  ) : (
+                    <>
+                      <div className={styles.featureTop}>
+                        {openItem.feature.icon && (
+                          <div className={styles.featureIconBox} aria-hidden="true">
+                            {openItem.feature.icon}
+                          </div>
+                        )}
+                        <span className={styles.featureCardTitle}>{openItem.feature.title}</span>
+                        {openItem.feature.description && <span className={styles.featureCardText}>{openItem.feature.description}</span>}
+                      </div>
+                      <span className={styles.featureArrow} aria-hidden="true">
+                        <ArrowRight size={15} strokeWidth={2} />
+                      </span>
+                    </>
+                  )}
                 </Destination>}
               </div>
             </Face>
