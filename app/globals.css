@@ -3569,7 +3569,8 @@ input[type="range"] {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
   overflow: hidden;
   background: #f4f5f8;
   color: #19191e;
@@ -3580,14 +3581,15 @@ input[type="range"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
-  padding: 0 20px;
+  min-height: 64px;
+  padding: 8px 20px;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   z-index: 40;
-  gap: 16px;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .pdf-header-left {
@@ -3709,13 +3711,14 @@ input[type="range"] {
 .pdf-workspace-body {
   display: flex;
   flex: 1;
-  height: calc(100vh - 64px);
+  min-height: 0;
   overflow: hidden;
 }
 
 /* Left Thumbnail Sidebar */
 .pdf-thumbnail-sidebar {
   width: 210px;
+  flex-shrink: 0;
   background: #ffffff;
   border-right: 1px solid rgba(0, 0, 0, 0.08);
   display: flex;
@@ -3832,11 +3835,14 @@ input[type="range"] {
 /* Central Stage */
 .pdf-main-editor-stage {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
   overflow: hidden;
+  padding: 12px 16px 0;
   background: #eaecf0;
 }
 
@@ -3919,16 +3925,18 @@ input[type="range"] {
 .pdf-canvas-container {
   flex: 1;
   width: 100%;
-  height: 100%;
+  min-height: 0;
   overflow: auto;
-  padding: 80px 24px 60px;
+  padding: 12px 16px 56px;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-start;
 }
 
 .pdf-page-wrapper {
   position: relative;
+  margin: 0 auto;
+  flex-shrink: 0;
   background: #ffffff;
   border-radius: 4px;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16);
@@ -4263,7 +4271,7 @@ input[type="range"] {
   background: #fafafa;
 }
 
-/* Status & Error Toasts */
+/* Status & Error Toasts (UI Arc Toast container) */
 .pdf-toast-stack {
   position: fixed;
   bottom: 24px;
@@ -4271,80 +4279,14 @@ input[type="range"] {
   z-index: 1000;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 10px;
-  max-width: 380px;
+  max-width: 26rem;
   pointer-events: none;
 }
 
-.pdf-toast-item {
+.pdf-toast-stack > * {
   pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: #18181b;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.pdf-toast-loading {
-  background: #18181b;
-}
-
-.pdf-toast-success {
-  background: #14532d;
-  border-color: rgba(34, 197, 94, 0.35);
-}
-
-.pdf-toast-error {
-  background: #7f1d1d;
-  border-color: rgba(248, 113, 113, 0.4);
-}
-
-.pdf-toast-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.pdf-toast-spinner {
-  animation: pdfToastSpin 0.9s linear infinite;
-}
-
-@keyframes pdfToastSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.pdf-toast-text {
-  flex: 1;
-  line-height: 1.35;
-}
-
-.pdf-toast-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  color: rgba(255, 255, 255, 0.7);
-  cursor: pointer;
-  padding: 2px;
-  border-radius: 6px;
-}
-
-.pdf-toast-close:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.12);
 }
 
 .pdf-tool-subbar {
@@ -4612,6 +4554,174 @@ input[type="range"] {
 .pdf-added-text-box.is-selected {
   outline: 1.5px solid var(--brand);
   background: var(--brand-subtle);
+}
+
+/* PDF Editor Responsive Breakpoints */
+@media (max-width: 1024px) {
+  .pdf-editor-header {
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  .pdf-header-left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pdf-file-name {
+    max-width: 180px;
+  }
+
+  .pdf-header-center {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-top: 6px;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .pdf-header-center::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pdf-thumbnail-sidebar {
+    width: 170px;
+  }
+
+  .pdf-tool-palette-arc,
+  .pdf-typography-toolbar,
+  .pdf-tool-subbar-arc {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .pdf-editor-header {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .pdf-file-subtext {
+    display: none;
+  }
+
+  .pdf-file-name {
+    max-width: 130px;
+  }
+
+  .pdf-header-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .pdf-workspace-body {
+    flex-direction: column;
+  }
+
+  .pdf-thumbnail-sidebar {
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .pdf-sidebar-title-row {
+    padding: 8px 12px;
+  }
+
+  .pdf-thumbnail-list {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px 12px;
+    gap: 8px;
+    scrollbar-width: thin;
+  }
+
+  .pdf-thumbnail-card {
+    flex: 0 0 68px;
+    padding: 6px;
+    gap: 4px;
+    border-radius: 8px;
+  }
+
+  .pdf-thumbnail-label {
+    font-size: 10px;
+  }
+
+  .pdf-main-editor-stage {
+    padding: 8px 10px 0;
+  }
+
+  .pdf-tool-palette-arc {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    border-radius: 14px;
+    padding: 4px 6px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+
+  .pdf-tool-palette-arc::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pdf-typography-toolbar {
+    width: 100%;
+    border-radius: 14px;
+    padding: 6px 10px;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+
+  .pdf-typography-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pdf-tool-subbar-arc {
+    width: 100%;
+    border-radius: 14px;
+    padding: 6px 10px;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+
+  .pdf-canvas-container {
+    padding: 8px 8px 40px;
+  }
+
+  .pdf-toast-stack {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 480px) {
+  .pdf-file-title-wrap > :not(.pdf-file-name) {
+    display: none;
+  }
+
+  .pdf-file-name {
+    max-width: 105px;
+  }
+
+  .pdf-header-center {
+    gap: 6px;
+  }
 }
 
 .faq-section-narrow {

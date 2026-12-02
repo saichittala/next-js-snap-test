@@ -20,8 +20,6 @@ import {
   Italic,
   AlertCircle,
   X,
-  Loader2,
-  CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
 import { saveAs } from "file-saver";
@@ -31,6 +29,7 @@ import { Tooltip } from "@/components/arc/tooltip/tooltip";
 import { DropdownMenu } from "@/components/arc/dropdown-menu/dropdown-menu";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { Dialog, DialogContent, DialogClose } from "@/components/arc/dialog/dialog";
+import Toast from "@/components/arc/toast/toast";
 import {
   detectFontProperties,
   DetectedFontInfo,
@@ -548,6 +547,9 @@ interface ToastMessage {
   id: string;
   tone: ToastTone;
   message: string;
+  description?: string;
+  duration: number;
+  open: boolean;
 }
 
 export default function PdfEditorClient() {
@@ -577,12 +579,16 @@ export default function PdfEditorClient() {
   const showToast = useCallback(
     (message: string, tone: ToastTone = "info", durationMs = 3500): string => {
       const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev.slice(-3), { id, tone, message }]);
-      if (tone !== "loading" && durationMs > 0) {
-        setTimeout(() => {
-          setToasts((prev) => prev.filter((t) => t.id !== id));
-        }, durationMs);
-      }
+      const description =
+        tone === "loading"
+          ? "Please wait while we process your PDF."
+          : tone === "error"
+            ? "Check the document and try again."
+            : undefined;
+      setToasts((prev) => [
+        ...prev.slice(-2),
+        { id, tone, message, description, duration: durationMs, open: true },
+      ]);
       return id;
     },
     []
@@ -590,16 +596,26 @@ export default function PdfEditorClient() {
 
   const updateToast = useCallback(
     (id: string, message: string, tone: ToastTone, durationMs = 3200) => {
+      const description =
+        tone === "loading"
+          ? "Please wait while we process your PDF."
+          : tone === "error"
+            ? "Check the document and try again."
+            : undefined;
       setToasts((prev) => {
         const exists = prev.some((t) => t.id === id);
-        if (!exists) return [...prev.slice(-3), { id, tone, message }];
-        return prev.map((t) => (t.id === id ? { ...t, tone, message } : t));
+        if (!exists) {
+          return [
+            ...prev.slice(-2),
+            { id, tone, message, description, duration: durationMs, open: true },
+          ];
+        }
+        return prev.map((t) =>
+          t.id === id
+            ? { ...t, tone, message, description, duration: durationMs, open: true }
+            : t
+        );
       });
-      if (tone !== "loading" && durationMs > 0) {
-        setTimeout(() => {
-          setToasts((prev) => prev.filter((t) => t.id !== id));
-        }, durationMs);
-      }
     },
     []
   );
@@ -2935,29 +2951,20 @@ export default function PdfEditorClient() {
         </DialogContent>
       </Dialog>
 
-      {/* Status & Error Toast Notifications */}
+      {/* Status & Error Toast Notifications (UI Arc Toast) */}
       {toasts.length > 0 && (
-        <div className="pdf-toast-stack" role="status" aria-live="polite">
+        <div className="pdf-toast-stack">
           {toasts.map((toast) => (
-            <div key={toast.id} className={`pdf-toast-item pdf-toast-${toast.tone}`}>
-              <span className="pdf-toast-icon" aria-hidden="true">
-                {toast.tone === "loading" && (
-                  <Loader2 size={16} className="pdf-toast-spinner" />
-                )}
-                {toast.tone === "success" && <CheckCircle2 size={16} />}
-                {toast.tone === "error" && <AlertCircle size={16} />}
-                {toast.tone === "info" && <AlertCircle size={16} />}
-              </span>
-              <span className="pdf-toast-text">{toast.message}</span>
-              <button
-                type="button"
-                className="pdf-toast-close"
-                onClick={() => dismissToast(toast.id)}
-                aria-label="Dismiss notification"
-              >
-                <X size={14} />
-              </button>
-            </div>
+            <Toast
+              key={toast.id}
+              title={toast.message}
+              description={toast.description}
+              open={toast.open}
+              duration={toast.tone === "loading" ? 0 : toast.duration}
+              onOpenChange={(isOpen) => {
+                if (!isOpen) dismissToast(toast.id);
+              }}
+            />
           ))}
         </div>
       )}
