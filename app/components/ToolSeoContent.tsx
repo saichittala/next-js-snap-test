@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Accordion } from "@/components/arc/accordion/accordion";
 
-export type ToolFeatureInput = string | { title: string; description?: string; desc?: string; icon?: React.ReactNode };
+export type ToolFeatureInput = string | { title?: string; description?: string; desc?: string; icon?: React.ReactNode };
 export type ToolUseCaseInput = { title: string; description?: string; desc?: string };
 export type ToolFaqInput = { q: string; a: string };
 export type RelatedToolInput = { name: string; href: string; description?: string; desc?: string; badge?: string };
@@ -54,11 +54,11 @@ export default function ToolSeoContent({
   troubleshootingTips,
   proTips,
 }: ToolSeoContentProps) {
-  const normalizedFeatures = features.map((f, i) => {
+  const normalizedFeatures = features.map((f) => {
     if (typeof f === "string") {
-      return { title: `Feature ${i + 1}`, description: f, icon: undefined };
+      return { title: undefined, description: f, icon: undefined };
     }
-    return { title: f.title, description: f.description || f.desc || "", icon: f.icon };
+    return { title: f.title?.trim() || undefined, description: f.description || f.desc || "", icon: f.icon };
   });
 
   const normalizedUseCases = useCases.map((u) => ({
@@ -98,14 +98,30 @@ export default function ToolSeoContent({
 
         <div className="tool-seo-grid">
           {normalizedFeatures.map((feat, i) => (
-            <div key={i} className="tool-feature-card">
-              <div className="tool-feature-icon-bar">
-                {feat.icon || <Sparkles size={20} />}
-                <h3>{feat.title}</h3>
-              </div>
-              <p className="tool-feature-desc">
-                {feat.description}
-              </p>
+            <div
+              key={i}
+              className={`tool-feature-card${feat.title ? "" : " tool-feature-card--inline"}`}
+            >
+              {feat.title ? (
+                <>
+                  <div className="tool-feature-icon-bar">
+                    {feat.icon || <Sparkles size={20} />}
+                    <h3>{feat.title}</h3>
+                  </div>
+                  <p className="tool-feature-desc">
+                    {feat.description}
+                  </p>
+                </>
+              ) : (
+                <div className="tool-feature-inline">
+                  <span className="tool-feature-inline-icon">
+                    {feat.icon || <Sparkles size={20} />}
+                  </span>
+                  <p className="tool-feature-desc tool-feature-desc--inline">
+                    {feat.description}
+                  </p>
+                </div>
+              )}
             </div>
           ))}
         </div>

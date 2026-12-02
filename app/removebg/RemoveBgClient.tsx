@@ -317,10 +317,10 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                 <button
                   type="button"
                   title="Brand Color"
-                  className={`ai-color-chip ai-color-chip-brand ${bgColor === "#544AFD" ? "ai-color-chip-active" : ""}`}
+                  className={`ai-color-chip ai-color-chip-brand ${bgColor === "#2B2C2D" ? "ai-color-chip-active" : ""}`}
                   onClick={() => {
-                    setBgColor("#544AFD");
-                    if (file) runBackgroundRemoval(file, "#544AFD");
+                    setBgColor("#2B2C2D");
+                    if (file) runBackgroundRemoval(file, "#2B2C2D");
                   }}
                 />
               </div>

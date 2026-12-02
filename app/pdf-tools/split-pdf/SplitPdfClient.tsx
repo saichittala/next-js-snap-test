@@ -300,9 +300,6 @@ export default function SplitPdfClient() {
           <p className="dropzone-hint">
             Extract custom page ranges or separate all pages into individual files
           </p>
-          <Button variant="primary" size="md" type="button">
-            Select PDF File
-          </Button>
         </div>
       ) : (
         <div className="tool-layout-grid">

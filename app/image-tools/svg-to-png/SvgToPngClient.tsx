@@ -149,9 +149,6 @@ export default function SvgToPngClient() {
           <p className="dropzone-hint">
             Supports .svg files (up to 50MB) • Transparent PNG export up to 8×
           </p>
-          <Button variant="primary" size="md" type="button">
-            Browse SVG Files
-          </Button>
           <input
             type="file"
             ref={fileInputRef}

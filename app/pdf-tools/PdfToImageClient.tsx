@@ -282,9 +282,6 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
           <p className="dropzone-hint">
             Supports PDF documents up to 150MB • Export at 72, 150, or 300 DPI
           </p>
-          <Button variant="primary" size="md" type="button">
-            Select PDF File
-          </Button>
         </div>
       ) : (
         <div className="tool-layout-grid">

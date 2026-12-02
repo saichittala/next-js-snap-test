@@ -368,9 +368,6 @@ export default function ImageToSvgClient() {
           <p className="dropzone-hint">
             Supports PNG, JPG, and WebP
           </p>
-          <Button variant="primary" size="md" type="button">
-            Choose Image
-          </Button>
         </div>
       ) : (
         <div className="tool-layout-grid">

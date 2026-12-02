@@ -161,7 +161,7 @@ function EditableTextItem({
         fontStyle: item.fontInfo.isItalic ? "italic" : "normal",
         color: item.color || "#19191e",
         pointerEvents: canEdit || item.isEdited ? "auto" : "none",
-        outline: isSelected ? "1.5px solid var(--brand, #544AFD)" : undefined,
+        outline: isSelected ? "1.5px solid var(--brand, #2B2C2D)" : undefined,
       }}
       onClick={(e) => {
         if (!canEdit) return;
@@ -211,9 +211,9 @@ function EditableTextItem({
             padding: "0 2px",
             margin: 0,
             background: "#ffffff",
-            border: "1.5px solid var(--brand, #544AFD)",
+            border: "1.5px solid var(--brand, #2B2C2D)",
             borderRadius: "3px",
-            boxShadow: "0 0 0 3px rgba(84, 74, 253, 0.25)",
+            boxShadow: "0 0 0 3px rgba(43, 44, 45, 0.25)",
             boxSizing: "border-box",
             outline: "none",
             zIndex: 30,
@@ -1755,7 +1755,7 @@ export default function PdfEditorClient() {
                 y: pdfY,
                 width: pdfW,
                 height: pdfH,
-                borderColor: hexToPdfRgb(anno.color || "#544AFD"),
+                borderColor: hexToPdfRgb(anno.color || "#2B2C2D"),
                 borderWidth: (anno.strokeWidth || 2) / zoom,
               });
             } else if (anno.shapeType === "circle") {
@@ -1764,7 +1764,7 @@ export default function PdfEditorClient() {
                 y: pdfY + pdfH / 2,
                 xScale: pdfW / 2,
                 yScale: pdfH / 2,
-                borderColor: hexToPdfRgb(anno.color || "#544AFD"),
+                borderColor: hexToPdfRgb(anno.color || "#2B2C2D"),
                 borderWidth: (anno.strokeWidth || 2) / zoom,
               });
             }
@@ -2404,7 +2404,7 @@ export default function PdfEditorClient() {
                           width: anno.width,
                           height: anno.height,
                           borderWidth: `${anno.strokeWidth || 2}px`,
-                          borderColor: anno.color || "#544AFD",
+                          borderColor: anno.color || "#2B2C2D",
                         }}
                       />
                     );
@@ -2421,7 +2421,7 @@ export default function PdfEditorClient() {
                           width: anno.width,
                           height: anno.height,
                           borderWidth: `${anno.strokeWidth || 2}px`,
-                          borderColor: anno.color || "#544AFD",
+                          borderColor: anno.color || "#2B2C2D",
                         }}
                       />
                     );

@@ -214,9 +214,6 @@ export default function MergePdfClient() {
           <p className="dropzone-hint">
             Combine multiple PDF documents in any order
           </p>
-          <Button variant="primary" size="md" type="button">
-            Select PDF Files
-          </Button>
         </div>
       ) : (
         <div className="tool-layout-grid">

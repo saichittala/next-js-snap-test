@@ -301,9 +301,6 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
           <p className="dropzone-hint">
             Supports PNG, JPG, WebP, and GIF
           </p>
-          <Button variant="primary" size="md" type="button">
-            Select Images
-          </Button>
         </div>
       ) : (
         <div className="tool-layout-grid">

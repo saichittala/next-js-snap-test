@@ -154,9 +154,6 @@ export default function ImageToBase64Client() {
           </div>
           <h3 className="dropzone-heading">Drop your image here to encode into Base64</h3>
           <p className="dropzone-hint">Supports PNG, JPG, WebP, SVG, GIF, BMP, and ICO (Up to 50MB)</p>
-          <Button variant="primary" size="md" type="button">
-            Select Image
-          </Button>
         </div>
       ) : (
         <div className="tool-workspace-grid">

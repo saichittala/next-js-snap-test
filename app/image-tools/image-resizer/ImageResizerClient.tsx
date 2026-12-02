@@ -194,9 +194,6 @@ export default function ImageResizerClient() {
           <p className="dropzone-hint">
             Supports JPG, PNG, WebP, SVG, and GIF (up to 100MB)
           </p>
-          <Button variant="primary" size="md" type="button">
-            Browse Files
-          </Button>
           <input
             type="file"
             ref={fileInputRef}
