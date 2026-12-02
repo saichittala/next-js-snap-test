@@ -104,7 +104,7 @@ export default function FaqPage() {
             items={FAQ_ITEMS.map((item) => ({
               title: item.q,
               content: (
-                <p className="contact-desc m-0 leading-relaxed">
+                <p className="contact-desc faq-answer-text">
                   {item.a}
                 </p>
               ),

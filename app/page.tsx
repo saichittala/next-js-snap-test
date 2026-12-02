@@ -189,7 +189,7 @@ export default function Home() {
         </section>
 
         {/* Frequently Asked Questions */}
-        <section className="section-container max-w-3xl mx-auto mb-16">
+        <section className="section-container faq-section-narrow">
           <h2 className="section-title">Frequently Asked Questions</h2>
           <Accordion
             size="lg"
@@ -197,7 +197,7 @@ export default function Home() {
             items={HOME_FAQS.map((faq) => ({
               title: faq.q,
               content: (
-                <p className="m-0 leading-relaxed text-secondary">
+                <p className="faq-answer-text">
                   {faq.a}
                 </p>
               ),

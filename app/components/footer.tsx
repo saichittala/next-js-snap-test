@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Badge } from "@/components/arc/badge/badge";
 import { Shield, Sparkles, FileText, BookOpen } from "lucide-react";
 
 export default function Footer() {
@@ -24,13 +23,8 @@ export default function Footer() {
               />
             </Link>
             <span className="footer-brand-tagline">
-              Private Client-Side Digital Media &amp; PDF Processing Platform
+              Online Image, PDF &amp; Developer Tools
             </span>
-          </div>
-          <div className="flex-align-center">
-            <Badge tone="success" size="sm" pill dot>
-              100% Zero-Storage Architecture
-            </Badge>
           </div>
         </div>
 
@@ -51,7 +45,7 @@ export default function Footer() {
               <li><Link href="/image-tools/image-resizer" className="footer-link">Image Resizer</Link></li>
               <li><Link href="/image-tools/svg-to-png" className="footer-link">SVG to PNG (8x Scale)</Link></li>
               <li><Link href="/image-tools/image-to-base64" className="footer-link">Image to Base64 URI</Link></li>
-              <li><Link href="/image-tools" className="footer-link footer-highlight-link">All Image Tools →</Link></li>
+              <li><Link href="/image-tools" className="footer-link footer-highlight-link">All Image Tools</Link></li>
             </ul>
           </div>
 
@@ -67,7 +61,7 @@ export default function Footer() {
               <li><Link href="/pdf-tools/pdf-to-jpg" className="footer-link">PDF to JPG (300 DPI)</Link></li>
               <li><Link href="/pdf-tools/pdf-to-png" className="footer-link">PDF to PNG (Lossless)</Link></li>
               <li><Link href="/convertpdf" className="footer-link">Image to PDF Converter</Link></li>
-              <li><Link href="/pdf-tools" className="footer-link footer-highlight-link">All PDF Tools →</Link></li>
+              <li><Link href="/pdf-tools" className="footer-link footer-highlight-link">All PDF Tools</Link></li>
             </ul>
           </div>
 
@@ -84,7 +78,7 @@ export default function Footer() {
               <li><Link href="/developer-tools/base64-encoder" className="footer-link">Base64 Encoder &amp; Decoder</Link></li>
               <li><Link href="/how-it-works" className="footer-link">How SnapImg Works</Link></li>
               <li><Link href="/faq" className="footer-link">Frequently Asked Questions</Link></li>
-              <li><Link href="/all-tools" className="footer-link footer-highlight-link">Complete Tools Hub →</Link></li>
+              <li><Link href="/all-tools" className="footer-link footer-highlight-link">Complete Tools Hub</Link></li>
             </ul>
           </div>
 

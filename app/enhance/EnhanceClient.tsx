@@ -181,7 +181,7 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
       fetch(finalUrl)
         .then((r) => r.blob())
         .then((b) => setResultBlob(b))
-        .catch(() => {});
+        .catch(() => { });
       setNewDimensions({ w: resData.width, h: resData.height });
     } catch (err: unknown) {
       clearInterval(ticker);
@@ -200,7 +200,7 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
         fetch(clientRes.url)
           .then((r) => r.blob())
           .then((b) => setResultBlob(b))
-          .catch(() => {});
+          .catch(() => { });
         setNewDimensions({ w: clientRes.width, h: clientRes.height });
       } catch {
         setErrorMessage("Could not process photo on this device.");
@@ -279,14 +279,7 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
                 aspectRatio={origDimensions ? `${origDimensions.w} / ${origDimensions.h}` : "4 / 3"}
               />
             ) : (
-              <div
-                className="slider-comparison-container"
-                style={{
-                  aspectRatio: origDimensions ? `${origDimensions.w} / ${origDimensions.h}` : "4 / 3",
-                  maxHeight: "600px",
-                  width: "100%",
-                }}
-              >
+              <div className="slider-comparison-container">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={originalUrl} alt="Original" className="slider-image" />
                 {isProcessing && (
@@ -454,8 +447,8 @@ export default function EnhanceClient({ embedded = false }: EnhanceClientProps) 
                   resultBlob
                     ? [{ blob: resultBlob, name: `enhanced-${file?.name || "image"}.png` }]
                     : file
-                    ? [file]
-                    : []
+                      ? [file]
+                      : []
                 }
                 sourceTool="enhance"
                 sourceToolLabel="AI Photo Enhancer"

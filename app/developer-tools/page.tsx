@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/arc/badge/badge";
-import { Code2, ArrowRight } from "lucide-react";
+import { Code2 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Free Online Developer Tools & Code Utilities | SnapImg",
@@ -78,9 +78,6 @@ export default function DevToolsHubPage() {
                   {tool.desc}
                 </p>
               </div>
-              <span className="hub-card-launch">
-                Launch Tool <ArrowRight size={14} />
-              </span>
             </Link>
           ))}
         </div>

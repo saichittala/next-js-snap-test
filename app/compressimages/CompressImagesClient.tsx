@@ -336,9 +336,9 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
           <div className="dropzone-icon-box">
             <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h3 className="dropzone-heading">Drag & drop images to compress</h3>
+          <h3 className="dropzone-heading">Drop images to compress</h3>
           <p className="dropzone-hint">
-            Lossless and quantizing compression for PNG, WebP, JPEG, and GIF
+            Supports PNG, JPG, WebP, and GIF
           </p>
         </div>
       ) : (
@@ -431,18 +431,18 @@ export default function CompressImagesClient({ embedded = false }: CompressImage
             {/* Total Compression Savings Card */}
             {isProcessed && totalSavings && totalSavings.isSmaller && (
               <div className="sidebar-card">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                <div className="flex-row-between">
+                  <span className="text-sm font-bold text-secondary">
                     Total Savings
                   </span>
-                  <span className="text-xs font-bold text-success flex items-center gap-1">
+                  <span className="text-sm font-bold text-success flex-align-center">
                     <TrendingDown size={14} /> -{totalSavings.percent}%
                   </span>
                 </div>
-                <div className="text-2xl font-extrabold text-text-primary">
+                <div className="text-2xl font-bold text-foreground">
                   {formatFileSize(totalSavings.diffBytes)} Saved
                 </div>
-                <div className="text-xs text-text-secondary">
+                <div className="text-sm text-secondary">
                   {formatFileSize(totalOriginalBytes)} → {formatFileSize(totalCompressedBytes)}
                 </div>
               </div>

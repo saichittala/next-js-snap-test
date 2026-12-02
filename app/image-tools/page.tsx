@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/arc/badge/badge";
-import { ImageIcon, Camera, Zap, Crop, Layers, Minimize2, ArrowRight, Sparkles } from "lucide-react";
+import { ImageIcon, Camera, Zap, Crop, Layers, Minimize2, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Free Online Image Tools & Converters | SnapImg",
@@ -102,7 +102,7 @@ export default function ImageToolsHubPage() {
         </div>
         <h1>Free Online Image Tools & Converters</h1>
         <p className="tool-header-desc centered">
-          Lossless format converters, high-efficiency image compressors, and graphic utilities. Fast, batch-ready, and 100% private in your browser.
+          Compress, resize, vectorize, and convert JPG, PNG, WebP, and SVG images online for free.
         </p>
       </header>
 
@@ -128,9 +128,6 @@ export default function ImageToolsHubPage() {
                   {tool.desc}
                 </p>
               </div>
-              <span className="hub-card-launch">
-                Launch Tool <ArrowRight size={14} />
-              </span>
             </Link>
           ))}
         </div>

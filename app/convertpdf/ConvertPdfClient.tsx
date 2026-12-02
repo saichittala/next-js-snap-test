@@ -4,7 +4,7 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import jsPDF from "jspdf";
-import { Trash2, UploadCloud, AlertCircle } from "lucide-react";
+import { Trash2, UploadCloud, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Progress } from "@/components/arc/progress/progress";
 import { Checkbox } from "@/components/arc/checkbox/checkbox";
@@ -100,6 +100,7 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
   const [progress, setProgress] = useState<number>(0);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isProcessed, setIsProcessed] = useState<boolean>(false);
+  const [hasDownloaded, setHasDownloaded] = useState<boolean>(false);
   const [combinePdf, setCombinePdf] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -124,6 +125,7 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
 
     setFiles((prev) => [...prev, ...uploadedList]);
     setIsProcessed(false);
+    setHasDownloaded(false);
   }, []);
 
   useEffect(() => {
@@ -165,6 +167,7 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
     setProcessedFiles([]);
     setProgress(0);
     setIsProcessed(false);
+    setHasDownloaded(false);
     setErrorMessage(null);
   }, []);
 
@@ -236,8 +239,8 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
       saveAs(content, "snapimg-processed-pdfs.zip");
     }
 
-    resetState();
-  }, [processedFiles, resetState]);
+    setHasDownloaded(true);
+  }, [processedFiles]);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -294,8 +297,13 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
           <div className="dropzone-icon-box">
             <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h3 className="dropzone-heading">Drag & drop images here</h3>
-          <p className="dropzone-hint">or click to browse from your device</p>
+          <h3 className="dropzone-heading">Drop images to convert to PDF</h3>
+          <p className="dropzone-hint">
+            Supports PNG, JPG, WebP, and GIF
+          </p>
+          <Button variant="primary" size="md" type="button">
+            Select Images
+          </Button>
         </div>
       ) : (
         <div className="tool-layout-grid">
@@ -393,7 +401,14 @@ export default function ConvertPdfClient({ embedded = false }: ConvertPdfClientP
                       onClick={downloadProcessedFiles}
                       type="button"
                     >
-                      Download PDF
+                      {hasDownloaded ? (
+                        <>
+                          <CheckCircle2 size={16} />
+                          <span>Download PDF Again</span>
+                        </>
+                      ) : (
+                        "Download PDF"
+                      )}
                     </Button>
                     <Button
                       variant="secondary"

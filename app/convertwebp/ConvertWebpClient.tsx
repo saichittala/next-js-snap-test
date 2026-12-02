@@ -289,9 +289,9 @@ export default function ConvertWebpClient({ embedded = false }: ConvertWebpClien
           <div className="dropzone-icon-box">
             <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h3 className="dropzone-heading">Drag & drop images to convert to WebP</h3>
+          <h3 className="dropzone-heading">Drop images to convert to WebP</h3>
           <p className="dropzone-hint">
-            Next-generation Google WebP format for fast web rendering and high compression
+            Supports PNG, JPG, and GIF
           </p>
         </div>
       ) : (

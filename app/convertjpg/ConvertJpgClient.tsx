@@ -343,9 +343,9 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
           <div className="dropzone-icon-box">
             <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h3 className="dropzone-heading">Drag & drop images to convert to JPG</h3>
+          <h3 className="dropzone-heading">Drop images to convert to JPG</h3>
           <p className="dropzone-hint">
-            Supports PNG, WebP, GIF, and JPEG with instant lossless canvas rasterization
+            Supports PNG, WebP, GIF, and JPEG
           </p>
         </div>
       ) : (
@@ -488,11 +488,11 @@ export default function ConvertJpgClient({ embedded = false }: ConvertJpgClientP
                 {/* Inline Quick Compress Controls (Toggled) */}
                 {showQuickCompress && (
                   <div className="sidebar-card">
-                    <div className="flex items-center justify-between">
+                    <div className="flex-row-between">
                       <h3 className="sidebar-card-title">Quick In-Place Compression</h3>
-                      <span className="text-xs font-bold text-brand">{quickQuality}%</span>
+                      <span className="text-sm font-bold text-brand">{quickQuality}%</span>
                     </div>
-                    <p className="text-xs text-text-secondary">
+                    <p className="text-sm text-secondary">
                       Tune JPEG compression target directly in this view without switching tools.
                     </p>
                     <div className="slider-wrapper">

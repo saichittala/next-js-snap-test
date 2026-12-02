@@ -82,7 +82,7 @@ export default function BentoToolsGrid() {
       <div className="bento-section-header">
         <h2 className="bento-section-title">All Tools</h2>
         <p className="bento-section-subtitle">
-          Client-side in-browser utilities. 100% private, zero uploads.
+          Fast image, PDF, and developer tools.
         </p>
       </div>
 

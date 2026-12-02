@@ -18,6 +18,8 @@ import {
   Type,
   Bold,
   Italic,
+  AlertCircle,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { saveAs } from "file-saver";
@@ -488,6 +490,7 @@ export default function PdfEditorClient() {
   const [annotations, setAnnotations] = useState<AnnotationItem[]>([]);
   const [undoStack, setUndoStack] = useState<HistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<HistorySnapshot[]>([]);
+  const [editorError, setEditorError] = useState<string | null>(null);
 
   // Refs for stable callbacks
   const extractedTextsRef = useRef(extractedTexts);
@@ -963,10 +966,11 @@ export default function PdfEditorClient() {
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return;
     const file = e.target.files[0];
-    if (file.type !== "application/pdf") {
-      alert("Please upload a valid PDF document.");
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setEditorError("Please upload a valid PDF document.");
       return;
     }
+    setEditorError(null);
     setDocName(file.name);
     setIsProcessing(true);
     try {
@@ -983,9 +987,10 @@ export default function PdfEditorClient() {
       setActiveEditingId(null);
     } catch (err) {
       console.error("Error reading PDF:", err);
-      alert("Failed to load PDF file.");
+      setEditorError("Failed to load PDF file. It may be encrypted or corrupted.");
     } finally {
       setIsProcessing(false);
+      e.target.value = "";
     }
   };
 
@@ -1846,7 +1851,7 @@ export default function PdfEditorClient() {
       }
     } catch (e) {
       console.error("Export error:", e);
-      alert("Failed to export PDF: " + (e instanceof Error ? e.message : String(e)));
+      setEditorError("Failed to export PDF: " + (e instanceof Error ? e.message : String(e)));
     } finally {
       setIsSaving(false);
     }
@@ -2023,6 +2028,24 @@ export default function PdfEditorClient() {
         </div>
       </header>
 
+      {editorError && (
+        <div className="notice-box notice-danger pdf-editor-error-banner" role="alert">
+          <div className="flex-align-gap-sm">
+            <AlertCircle size={18} className="notice-icon" />
+            <span>{editorError}</span>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            type="button"
+            onClick={() => setEditorError(null)}
+            aria-label="Dismiss error"
+          >
+            <X size={15} />
+          </Button>
+        </div>
+      )}
+
       {/* Main Workspace Layout */}
       <div className="pdf-workspace-body">
         {/* Left Thumbnails Strip */}
@@ -2139,60 +2162,81 @@ export default function PdfEditorClient() {
 
               {/* Font Size Stepper */}
               <div className="pdf-size-stepper">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   className="pdf-size-btn"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleToolbarFontSizeStep(-1)}
                   title="Decrease Font Size"
+                  aria-label="Decrease Font Size"
                 >
                   -
-                </button>
+                </Button>
                 <span className="pdf-size-val">{toolbarFontSize} pt</span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   className="pdf-size-btn"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleToolbarFontSizeStep(1)}
                   title="Increase Font Size"
+                  aria-label="Increase Font Size"
                 >
                   +
-                </button>
+                </Button>
               </div>
 
               {/* Bold Toggle */}
-              <button
+              <Button
                 type="button"
-                className={`pdf-style-toggle ${toolbarBold ? "active" : ""}`}
+                variant={toolbarBold ? "primary" : "secondary"}
+                size="sm"
+                className="pdf-style-toggle"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleToolbarBoldToggle}
                 title="Bold (Toggle)"
+                aria-label="Toggle Bold"
+                aria-pressed={toolbarBold}
               >
                 <Bold size={13} />
-              </button>
+              </Button>
 
               {/* Italic Toggle */}
-              <button
+              <Button
                 type="button"
-                className={`pdf-style-toggle ${toolbarItalic ? "active" : ""}`}
+                variant={toolbarItalic ? "primary" : "secondary"}
+                size="sm"
+                className="pdf-style-toggle"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleToolbarItalicToggle}
                 title="Italic (Toggle)"
+                aria-label="Toggle Italic"
+                aria-pressed={toolbarItalic}
               >
                 <Italic size={13} />
-              </button>
+              </Button>
 
               {/* Text Color Swatches */}
               <div className="pdf-color-swatches">
-                {["#111827", "#4b5563", "#2563eb", "#dc2626", "#16a34a"].map((c) => (
+                {[
+                  { hex: "#111827", cls: "pdf-swatch-111827", label: "Black" },
+                  { hex: "#4b5563", cls: "pdf-swatch-4b5563", label: "Slate" },
+                  { hex: "#2563eb", cls: "pdf-swatch-2563eb", label: "Blue" },
+                  { hex: "#dc2626", cls: "pdf-swatch-dc2626", label: "Red" },
+                  { hex: "#16a34a", cls: "pdf-swatch-16a34a", label: "Green" },
+                ].map((c) => (
                   <button
-                    key={c}
+                    key={c.hex}
                     type="button"
-                    className={`pdf-color-dot ${toolbarColor === c ? "active" : ""}`}
-                    style={{ backgroundColor: c }}
+                    className={`pdf-color-dot ${c.cls} ${toolbarColor === c.hex ? "active" : ""}`}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleToolbarColorChange(c)}
-                    title={c}
+                    onClick={() => handleToolbarColorChange(c.hex)}
+                    title={c.label}
+                    aria-label={`Text color ${c.label}`}
+                    aria-pressed={toolbarColor === c.hex}
                   />
                 ))}
               </div>
@@ -2249,13 +2293,20 @@ export default function PdfEditorClient() {
                 />
               )}
               <div className="pdf-subbar-colors">
-                {["#19191e", "#2563eb", "#dc2626", "#16a34a"].map((c) => (
+                {[
+                  { hex: "#19191e", cls: "pdf-swatch-19191e", label: "Charcoal" },
+                  { hex: "#2563eb", cls: "pdf-swatch-2563eb", label: "Blue" },
+                  { hex: "#dc2626", cls: "pdf-swatch-dc2626", label: "Red" },
+                  { hex: "#16a34a", cls: "pdf-swatch-16a34a", label: "Green" },
+                ].map((c) => (
                   <button
-                    key={c}
+                    key={c.hex}
                     type="button"
-                    className={`pdf-color-dot ${strokeColor === c ? "active" : ""}`}
-                    style={{ backgroundColor: c }}
-                    onClick={() => setStrokeColor(c)}
+                    className={`pdf-color-dot ${c.cls} ${strokeColor === c.hex ? "active" : ""}`}
+                    onClick={() => setStrokeColor(c.hex)}
+                    title={c.label}
+                    aria-label={`Stroke color ${c.label}`}
+                    aria-pressed={strokeColor === c.hex}
                   />
                 ))}
               </div>
@@ -2333,16 +2384,10 @@ export default function PdfEditorClient() {
                         className={`pdf-whiteout-block ${selectedTextId === anno.id ? "is-selected" : ""}`}
                         onMouseDown={(e) => handleAnnoMouseDown(e, anno)}
                         style={{
-                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           width: anno.width,
                           height: anno.height,
-                          background: "#ffffff",
-                          cursor: "move",
-                          outline: selectedTextId === anno.id ? "1.5px solid var(--brand, #544AFD)" : "1px dashed #cbd5e1",
-                          boxSizing: "border-box",
-                          zIndex: 10,
                         }}
                       />
                     );
@@ -2354,16 +2399,12 @@ export default function PdfEditorClient() {
                         className={`pdf-shape-rect ${selectedTextId === anno.id ? "is-selected" : ""}`}
                         onMouseDown={(e) => handleAnnoMouseDown(e, anno)}
                         style={{
-                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           width: anno.width,
                           height: anno.height,
-                          border: `${anno.strokeWidth || 2}px solid ${anno.color || "#544AFD"}`,
-                          cursor: "move",
-                          outline: selectedTextId === anno.id ? "1.5px dashed var(--brand, #544AFD)" : undefined,
-                          boxSizing: "border-box",
-                          zIndex: 10,
+                          borderWidth: `${anno.strokeWidth || 2}px`,
+                          borderColor: anno.color || "#544AFD",
                         }}
                       />
                     );
@@ -2375,17 +2416,12 @@ export default function PdfEditorClient() {
                         className={`pdf-shape-circle ${selectedTextId === anno.id ? "is-selected" : ""}`}
                         onMouseDown={(e) => handleAnnoMouseDown(e, anno)}
                         style={{
-                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           width: anno.width,
                           height: anno.height,
-                          border: `${anno.strokeWidth || 2}px solid ${anno.color || "#544AFD"}`,
-                          borderRadius: "50%",
-                          cursor: "move",
-                          outline: selectedTextId === anno.id ? "1.5px dashed var(--brand, #544AFD)" : undefined,
-                          boxSizing: "border-box",
-                          zIndex: 10,
+                          borderWidth: `${anno.strokeWidth || 2}px`,
+                          borderColor: anno.color || "#544AFD",
                         }}
                       />
                     );
@@ -2400,14 +2436,10 @@ export default function PdfEditorClient() {
                         className={`pdf-placed-signature ${selectedTextId === anno.id ? "is-selected" : ""}`}
                         onMouseDown={(e) => handleAnnoMouseDown(e, anno)}
                         style={{
-                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           width: anno.width,
                           height: anno.height,
-                          cursor: "move",
-                          outline: selectedTextId === anno.id ? "1.5px solid var(--brand, #544AFD)" : undefined,
-                          zIndex: 15,
                         }}
                       />
                     );
@@ -2442,7 +2474,6 @@ export default function PdfEditorClient() {
                         }}
                         className="pdf-inline-text-input"
                         style={{
-                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           fontSize: `${anno.fontSize || 16}px`,
@@ -2450,11 +2481,6 @@ export default function PdfEditorClient() {
                           color: anno.color || "#19191e",
                           fontWeight: anno.isBold ? 700 : 400,
                           fontStyle: anno.isItalic ? "italic" : "normal",
-                          background: "#ffffff",
-                          border: "1.5px solid var(--brand, #544AFD)",
-                          padding: "0 4px",
-                          borderRadius: "3px",
-                          zIndex: 25,
                         }}
                         onClick={(e) => e.stopPropagation()}
                       />
@@ -2469,7 +2495,6 @@ export default function PdfEditorClient() {
                           setActiveEditingId(anno.id);
                         }}
                         style={{
-                          position: "absolute",
                           left: anno.x,
                           top: anno.y,
                           fontSize: `${anno.fontSize || 16}px`,
@@ -2477,14 +2502,6 @@ export default function PdfEditorClient() {
                           color: anno.color || "#19191e",
                           fontWeight: anno.isBold ? 700 : 400,
                           fontStyle: anno.isItalic ? "italic" : "normal",
-                          cursor: "move",
-                          padding: "2px 4px",
-                          outline: isAnnoSelected ? "1.5px solid var(--brand, #544AFD)" : undefined,
-                          background: isAnnoSelected ? "rgba(84, 74, 253, 0.04)" : "transparent",
-                          borderRadius: "2px",
-                          userSelect: "none",
-                          whiteSpace: "pre",
-                          zIndex: 20,
                         }}
                       >
                         {anno.text || "Text"}
@@ -2500,15 +2517,10 @@ export default function PdfEditorClient() {
                     return (
                       <svg
                         key={anno.id}
-                        className="pdf-drawn-stroke-svg"
+                        className={`pdf-drawn-stroke-svg ${isHighlight ? "is-highlight" : ""}`}
                         style={{
-                          position: "absolute",
-                          left: 0,
-                          top: 0,
                           width: pageViewport.width,
                           height: pageViewport.height,
-                          pointerEvents: "none",
-                          zIndex: isHighlight ? 8 : 12,
                         }}
                       >
                         <polyline

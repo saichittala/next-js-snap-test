@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/arc/badge/badge";
-import { FileEdit, FileText, Camera, ImageIcon, FilePlus2, FileMinus2, ArrowRight } from "lucide-react";
+import { FileEdit, FileText, Camera, ImageIcon, FilePlus2, FileMinus2 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Free Online PDF Tools & Vector Editor | SnapImg",
@@ -70,7 +70,7 @@ export default function PdfToolsHubPage() {
         </div>
         <h1>Free Online PDF Tools & Precision Editor</h1>
         <p className="tool-header-desc centered">
-          Edit text in-place, assemble images into PDFs, extract pages as images, and merge or split documents with zero cloud uploads.
+          Edit PDF text, convert images to PDF, extract pages as JPG or PNG, and merge or split documents online.
         </p>
       </header>
 
@@ -96,9 +96,6 @@ export default function PdfToolsHubPage() {
                   {tool.desc}
                 </p>
               </div>
-              <span className="hub-card-launch">
-                Launch Tool <ArrowRight size={14} />
-              </span>
             </Link>
           ))}
         </div>

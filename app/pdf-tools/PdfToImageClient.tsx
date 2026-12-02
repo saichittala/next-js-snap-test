@@ -1,11 +1,20 @@
 "use client";
 
-import React, { useState, useRef, ChangeEvent } from "react";
-import { Upload, Download, AlertCircle, RefreshCw, Layers, FileArchive } from "lucide-react";
+import React, { useState, useRef, useEffect, ChangeEvent } from "react";
+import {
+  UploadCloud,
+  Download,
+  AlertCircle,
+  Trash2,
+  FileArchive,
+  CheckCircle2,
+} from "lucide-react";
 import JSZip from "jszip";
+import { saveAs } from "file-saver";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
-import { DropdownMenu } from "@/components/arc/dropdown-menu/dropdown-menu";
+import { Progress } from "@/components/arc/progress/progress";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
 import { executeWorkflowHandoff } from "@/lib/imageWorkflowBridge";
 
@@ -22,26 +31,36 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState<number>(0);
   const [format, setFormat] = useState<"jpg" | "png">(defaultFormat);
-  const [scale, setScale] = useState<number>(2); // 2x default for sharp quality
+  const [scale, setScale] = useState<number>(2);
   const quality = 0.92;
   const [isRendering, setIsRendering] = useState<boolean>(false);
+  const [renderProgress, setRenderProgress] = useState<number>(0);
   const [progressText, setProgressText] = useState<string>("");
   const [pagePreviews, setPagePreviews] = useState<PagePreview[]>([]);
   const [renderedBlobs, setRenderedBlobs] = useState<Array<{ blob: Blob; name: string }>>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isZipping, setIsZipping] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const renderJobIdRef = useRef<number>(0);
 
-  const handleFile = async (f: File) => {
+  useEffect(() => {
+    return () => {
+      renderJobIdRef.current += 1;
+    };
+  }, []);
+
+  const renderPdf = async (
+    targetFile: File,
+    targetFormat: "jpg" | "png",
+    targetScale: number
+  ) => {
+    const jobId = ++renderJobIdRef.current;
     setErrorMsg(null);
     setPagePreviews([]);
-    if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) {
-      setErrorMsg("Please upload a valid PDF document.");
-      return;
-    }
-
-    setFile(f);
+    setRenderedBlobs([]);
     setIsRendering(true);
+    setRenderProgress(5);
     setProgressText("Initializing PDF parser...");
 
     try {
@@ -50,7 +69,9 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
       }
 
-      const buffer = await f.arrayBuffer();
+      const buffer = await targetFile.arrayBuffer();
+      if (jobId !== renderJobIdRef.current) return;
+
       const loadingTask = pdfjs.getDocument({
         data: new Uint8Array(buffer),
         standardFontDataUrl: "https://unpkg.com/pdfjs-dist@6.5.438/standard_fonts/",
@@ -59,18 +80,20 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
       });
 
       const pdf = await loadingTask.promise;
-      setPageCount(pdf.numPages);
+      if (jobId !== renderJobIdRef.current) return;
 
-      // Render previews for each page
+      setPageCount(pdf.numPages);
       const previews: PagePreview[] = [];
       const blobs: Array<{ blob: Blob; name: string }> = [];
-      const mime = format === "jpg" ? "image/jpeg" : "image/png";
-      const baseName = f.name.replace(/\.pdf$/i, "");
+      const mime = targetFormat === "jpg" ? "image/jpeg" : "image/png";
+      const baseName = targetFile.name.replace(/\.pdf$/i, "");
 
       for (let i = 1; i <= pdf.numPages; i++) {
+        if (jobId !== renderJobIdRef.current) return;
         setProgressText(`Rendering page ${i} of ${pdf.numPages}...`);
+
         const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale });
+        const viewport = page.getViewport({ scale: targetScale });
 
         const canvas = document.createElement("canvas");
         canvas.width = viewport.width;
@@ -78,42 +101,76 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
         const ctx = canvas.getContext("2d");
 
         if (ctx) {
-          if (format === "jpg") {
+          if (targetFormat === "jpg") {
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
           }
 
           // @ts-expect-error pdfjs canvas typing
           await page.render({ canvasContext: ctx, viewport }).promise;
-          const dataUrl = canvas.toDataURL(mime, format === "jpg" ? quality : undefined);
+          if (jobId !== renderJobIdRef.current) return;
+
+          const dataUrl = canvas.toDataURL(mime, targetFormat === "jpg" ? quality : undefined);
           previews.push({ pageNumber: i, dataUrl });
 
           const blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, mime, format === "jpg" ? quality : undefined)
+            canvas.toBlob(resolve, mime, targetFormat === "jpg" ? quality : undefined)
           );
           if (blob) {
             blobs.push({
               blob,
-              name: `${baseName}_page_${i}.${format}`,
+              name: `${baseName}_page_${i}.${targetFormat}`,
             });
           }
         }
+
+        setRenderProgress(Math.round((i / pdf.numPages) * 100));
       }
 
+      if (jobId !== renderJobIdRef.current) return;
       setPagePreviews(previews);
       setRenderedBlobs(blobs);
       setProgressText("");
     } catch (err) {
+      if (jobId !== renderJobIdRef.current) return;
       console.error(err);
-      setErrorMsg("Unable to process PDF. It may be encrypted or contain unsupported vector elements.");
+      setErrorMsg(
+        "Unable to process PDF. It may be encrypted or contain unsupported vector elements."
+      );
     } finally {
-      setIsRendering(false);
+      if (jobId === renderJobIdRef.current) {
+        setIsRendering(false);
+      }
+    }
+  };
+
+  const handleFile = async (f: File) => {
+    if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) {
+      setErrorMsg("Please upload a valid PDF document.");
+      return;
+    }
+    setFile(f);
+    await renderPdf(f, format, scale);
+  };
+
+  const handleFormatChange = (nextFormat: "jpg" | "png") => {
+    setFormat(nextFormat);
+    if (file) {
+      renderPdf(file, nextFormat, scale);
+    }
+  };
+
+  const handleScaleChange = (nextScale: number) => {
+    setScale(nextScale);
+    if (file) {
+      renderPdf(file, format, nextScale);
     }
   };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       handleFile(e.target.files[0]);
+      e.target.value = "";
     }
   };
 
@@ -127,6 +184,11 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
 
   const downloadSinglePage = (preview: PagePreview) => {
     const baseName = file ? file.name.replace(/\.pdf$/i, "") : "document";
+    const blob = renderedBlobs[preview.pageNumber - 1]?.blob;
+    if (blob) {
+      saveAs(blob, `${baseName}_page_${preview.pageNumber}.${format}`);
+      return;
+    }
     const link = document.createElement("a");
     link.href = preview.dataUrl;
     link.download = `${baseName}_page_${preview.pageNumber}.${format}`;
@@ -135,44 +197,48 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
 
   const downloadAllAsZip = async () => {
     if (pagePreviews.length === 0 || !file) return;
-    setIsRendering(true);
-    setProgressText("Compressing images into ZIP...");
+    if (pagePreviews.length === 1) {
+      downloadSinglePage(pagePreviews[0]);
+      return;
+    }
 
+    setIsZipping(true);
     try {
       const zip = new JSZip();
       const baseName = file.name.replace(/\.pdf$/i, "");
 
       pagePreviews.forEach((item) => {
         const base64Data = item.dataUrl.split(",")[1];
-        zip.file(`${baseName}_page_${item.pageNumber}.${format}`, base64Data, { base64: true });
+        zip.file(`${baseName}_page_${item.pageNumber}.${format}`, base64Data, {
+          base64: true,
+        });
       });
 
       const zipBlob = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(zipBlob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${baseName}_${format.toUpperCase()}_pages.zip`;
-      link.click();
-      URL.revokeObjectURL(url);
+      saveAs(zipBlob, `${baseName}_${format.toUpperCase()}_pages.zip`);
     } catch (err) {
       console.error(err);
       setErrorMsg("Failed to generate ZIP archive.");
     } finally {
-      setIsRendering(false);
-      setProgressText("");
+      setIsZipping(false);
     }
   };
 
   const handleReset = () => {
+    renderJobIdRef.current += 1;
     setFile(null);
     setPageCount(0);
     setPagePreviews([]);
+    setRenderedBlobs([]);
+    setRenderProgress(0);
+    setProgressText("");
+    setIsRendering(false);
     setErrorMsg(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   return (
-    <div className="tool-client-card">
+    <div className="tool-workspace">
       <input
         ref={fileInputRef}
         type="file"
@@ -182,8 +248,8 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
       />
 
       {errorMsg && (
-        <div className="notice-box notice-danger">
-          <AlertCircle size={18} />
+        <div className="notice-box notice-danger" role="alert">
+          <AlertCircle size={18} className="notice-icon" />
           <span>{errorMsg}</span>
         </div>
       )}
@@ -198,170 +264,86 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
         >
-          <div className="upload-icon-bubble">
-            <Upload size={32} />
+          <div className="dropzone-icon-box">
+            <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h2 className="upload-title">Drop your PDF here to convert to {format.toUpperCase()}</h2>
-          <p className="upload-subtitle">
-            Extract every page into crystal-clear {format.toUpperCase()} images. 100% private in-browser rendering.
+          <h3 className="dropzone-heading">
+            Drop a PDF to convert to {format.toUpperCase()}
+          </h3>
+          <p className="dropzone-hint">
+            Supports PDF documents up to 150MB • Export at 72, 150, or 300 DPI
           </p>
-          <Button variant="primary" size="md">
+          <Button variant="primary" size="md" type="button">
             Select PDF File
           </Button>
         </div>
       ) : (
-        <div>
-          {/* Top Control Bar */}
-          <div className="pdf-control-bar">
-            <div>
-              <div className="font-bold text-foreground">{file.name}</div>
-              <div className="text-secondary text-sm flex-align-gap-sm">
-                <Badge tone="info" size="sm" pill>{pageCount} Pages</Badge>
-                <span>Rendered at {scale}x Resolution</span>
-              </div>
-            </div>
-
-            <div className="flex-align-gap-sm flex-wrap-gap">
-              <div className="flex-align-center gap-2">
-                <span className="text-secondary text-sm font-semibold">Format:</span>
-                <DropdownMenu
-                  label={format === "jpg" ? "JPG (Compact)" : "PNG (Lossless)"}
-                  align="start"
-                  items={[
-                    {
-                      label: "JPG (Compact)",
-                      selected: format === "jpg",
-                      onSelect: () => {
-                        setFormat("jpg");
-                        if (file) handleFile(file);
-                      },
-                    },
-                    {
-                      label: "PNG (Lossless)",
-                      selected: format === "png",
-                      onSelect: () => {
-                        setFormat("png");
-                        if (file) handleFile(file);
-                      },
-                    },
-                  ]}
-                />
-              </div>
-
-              <div className="flex-align-center gap-2">
-                <span className="text-secondary text-sm font-semibold">Quality:</span>
-                <DropdownMenu
-                  label={
-                    scale === 1
-                      ? "1x (72 DPI)"
-                      : scale === 2
-                      ? "2x (150 DPI)"
-                      : "3x (300 DPI)"
-                  }
-                  align="start"
-                  items={[
-                    {
-                      label: "1x (Standard 72 DPI)",
-                      selected: scale === 1,
-                      onSelect: () => {
-                        setScale(1);
-                        if (file) handleFile(file);
-                      },
-                    },
-                    {
-                      label: "2x (Retina 150 DPI)",
-                      selected: scale === 2,
-                      onSelect: () => {
-                        setScale(2);
-                        if (file) handleFile(file);
-                      },
-                    },
-                    {
-                      label: "3x (Ultra HD 300 DPI)",
-                      selected: scale === 3,
-                      onSelect: () => {
-                        setScale(3);
-                        if (file) handleFile(file);
-                      },
-                    },
-                  ]}
-                />
-              </div>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleReset}
-              >
-                <RefreshCw size={15} /> New PDF
-              </Button>
-            </div>
-          </div>
-
-          {isRendering ? (
-            <div className="pdf-render-status-card">
-              <div className="ai-icon-anim-box anim-icon-center">
-                <Layers size={24} className="text-brand" />
-              </div>
-              <h3 className="font-bold text-foreground">{progressText}</h3>
-              <p className="text-secondary text-sm">
-                Processing directly in browser RAM with HTML5 Canvas.
-              </p>
-            </div>
-          ) : (
-            <div>
-              <div className="flex-row-between">
-                <div className="flex-align-gap-sm">
-                  <span className="font-semibold text-foreground text-sm">
-                    Converted Pages
-                  </span>
-                  <Badge tone="neutral" size="sm" pill>
-                    {pagePreviews.length} pages
+        <div className="tool-layout-grid">
+          {/* Left Panel: Extracted Pages */}
+          <div className="tool-main-panel">
+            <div className="preview-panel">
+              <div className="preview-panel-header">
+                <div className="flex-align-gap-sm flex-wrap-gap">
+                  <h3>
+                    {isRendering
+                      ? "Rendering Pages…"
+                      : `Extracted Pages (${pagePreviews.length})`}
+                  </h3>
+                  <Badge tone="info" size="sm" pill>
+                    {pageCount > 0 ? `${pageCount} pages` : "Loading"}
                   </Badge>
                 </div>
-                {pagePreviews.length > 1 && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className="flex-align-center"
-                    onClick={downloadAllAsZip}
-                  >
-                    <Download size={16} /> Download All Pages as ZIP
-                  </Button>
-                )}
+                <Button variant="ghost" size="sm" type="button" onClick={handleReset}>
+                  <Trash2 size={14} className="notice-icon" /> Reset
+                </Button>
               </div>
 
-              {/* Grid of Pages */}
-              <div className="pdf-page-grid">
-                {pagePreviews.map((preview) => (
-                  <div key={preview.pageNumber} className="pdf-page-card">
-                    <div className="pdf-page-preview">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={preview.dataUrl}
-                        alt={`Page ${preview.pageNumber}`}
-                      />
-                      <span className="pdf-page-badge">
-                        Page {preview.pageNumber}
-                      </span>
-                    </div>
+              {isRendering ? (
+                <div className="tool-preview-stage">
+                  <div className="flex-col-gap">
+                    <p className="font-semibold text-foreground">{progressText}</p>
+                    <p className="text-secondary text-sm">
+                      Preparing page previews…
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="pdf-page-grid">
+                  {pagePreviews.map((preview) => (
+                    <div key={preview.pageNumber} className="pdf-page-card">
+                      <div className="pdf-page-preview">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={preview.dataUrl}
+                          alt={`Page ${preview.pageNumber}`}
+                        />
+                        <span className="pdf-page-badge">
+                          Page {preview.pageNumber}
+                        </span>
+                      </div>
 
-                    <div className="pdf-page-meta">
-                      <Badge tone="info" size="sm" pill>
-                        {format.toUpperCase()}
-                      </Badge>
-                      <div className="flex-align-gap-xs">
+                      <div className="pdf-page-meta">
                         <Button
                           variant="secondary"
                           size="sm"
+                          type="button"
                           onClick={() => downloadSinglePage(preview)}
                         >
-                          <Download size={14} /> Download
+                          <Download size={14} /> Save {format.toUpperCase()}
                         </Button>
                         <Button
-                          variant="secondary"
+                          variant="ghost"
                           size="sm"
+                          type="button"
                           onClick={async () => {
                             const targetBlob = renderedBlobs[preview.pageNumber - 1];
                             if (targetBlob) {
@@ -374,28 +356,122 @@ export default function PdfToImageClient({ defaultFormat }: PdfToImageClientProp
                             }
                           }}
                           title="Compress this extracted page"
+                          aria-label={`Compress page ${preview.pageNumber}`}
                         >
-                          <FileArchive size={14} /> Compress
+                          <FileArchive size={14} />
                         </Button>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-
-              {renderedBlobs.length > 0 && (
-                <div className="mt-6">
-                  <NextActionsPanel
-                    files={renderedBlobs}
-                    sourceTool="pdftoimg"
-                    sourceToolLabel="PDF to Image Converter"
-                    primaryActionKey="compress"
-                    secondaryActionKeys={["webp", "resize", "removebg", "pdf"]}
-                  />
+                  ))}
                 </div>
               )}
             </div>
-          )}
+          </div>
+
+          {/* Right Sidebar: Settings & Actions */}
+          <div className="tool-sidebar-panel">
+            {isRendering && (
+              <div className="sidebar-card">
+                <h3 className="sidebar-card-title">Rendering Progress</h3>
+                <Progress
+                  value={renderProgress}
+                  label={progressText || "Rendering PDF..."}
+                  showValue
+                />
+              </div>
+            )}
+
+            <div className="sidebar-card">
+              <div className="flex-row-between">
+                <h3 className="sidebar-card-title">Export Settings</h3>
+                <Badge tone="neutral" size="sm" pill>
+                  {scale}× ({scale === 1 ? "72" : scale === 2 ? "150" : "300"} DPI)
+                </Badge>
+              </div>
+
+              <div className="flex-col-gap">
+                <label className="form-label">Output Image Format</label>
+                <SegmentedControl
+                  value={format}
+                  onValueChange={(val) => handleFormatChange(val as "jpg" | "png")}
+                  fullWidth
+                  options={[
+                    { value: "jpg", label: "JPG (Compact)" },
+                    { value: "png", label: "PNG (Lossless)" },
+                  ]}
+                />
+              </div>
+
+              <div className="flex-col-gap">
+                <label className="form-label">Resolution Density</label>
+                <SegmentedControl
+                  value={String(scale)}
+                  onValueChange={(val) => handleScaleChange(Number(val))}
+                  fullWidth
+                  options={[
+                    { value: "1", label: "72 DPI" },
+                    { value: "2", label: "150 DPI" },
+                    { value: "3", label: "300 DPI" },
+                  ]}
+                />
+              </div>
+
+              <div className="metadata-strip-box">
+                <div className="metadata-row">
+                  <span className="metadata-label">Source File</span>
+                  <span className="metadata-value truncate-text">{file.name}</span>
+                </div>
+                <div className="metadata-row">
+                  <span className="metadata-label">Total Pages</span>
+                  <span className="metadata-value">{pageCount}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="sidebar-card">
+              <h3 className="sidebar-card-title">Download</h3>
+              <div className="sidebar-actions-group">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  type="button"
+                  loading={isZipping}
+                  disabled={isRendering || pagePreviews.length === 0 || isZipping}
+                  onClick={downloadAllAsZip}
+                >
+                  {pagePreviews.length > 1 ? (
+                    <>
+                      <Download size={16} />
+                      Download All as ZIP ({pagePreviews.length})
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 size={16} />
+                      Download {format.toUpperCase()} Page
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  Open Another PDF
+                </Button>
+              </div>
+            </div>
+
+            {renderedBlobs.length > 0 && !isRendering && (
+              <NextActionsPanel
+                files={renderedBlobs}
+                sourceTool="pdftoimg"
+                sourceToolLabel="PDF to Image Converter"
+                primaryActionKey="compress"
+                secondaryActionKeys={["webp", "resize", "removebg", "pdf"]}
+              />
+            )}
+          </div>
         </div>
       )}
     </div>

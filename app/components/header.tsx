@@ -135,7 +135,7 @@ export default function Header({ variant = "mega" }: HeaderProps) {
       ],
       feature: {
         title: "Complete Image Suite",
-        description: "Explore all in-browser image optimization utilities",
+        description: "Compress, convert, resize, and vectorize images",
         href: "/image-tools",
       },
     },
@@ -175,8 +175,8 @@ export default function Header({ variant = "mega" }: HeaderProps) {
         },
       ],
       feature: {
-        title: "Zero-Knowledge PDF Hub",
-        description: "100% client-side document processing with zero uploads",
+        title: "All PDF Tools",
+        description: "Edit, merge, split, and convert PDF documents",
         href: "/pdf-tools",
       },
     },

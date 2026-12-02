@@ -2,103 +2,189 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { saveAs } from "file-saver";
-import { 
-  Upload, 
-  Download, 
-  Trash2, 
-  Copy, 
-  Check, 
-  RefreshCw, 
-  Sparkles, 
-  Sliders, 
-  Layers, 
-  Eye,
-  ChevronDown,
-  ChevronUp,
-  Settings2,
-  Wand2
+import {
+  UploadCloud,
+  Download,
+  Trash2,
+  Copy,
+  Check,
+  RefreshCw,
+  AlertCircle,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
+import { Slider } from "@/components/arc/slider/slider";
+import { Accordion } from "@/components/arc/accordion/accordion";
+import { Progress } from "@/components/arc/progress/progress";
 import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
 import { vectorizeImage, VectorizeOptions } from "@/lib/vectorizer-engine";
-import styles from "./ImageToSvg.module.css";
+
+type VectorPreset = "logo" | "illustration" | "silhouette";
+type TraceStyle = "color" | "monochrome";
+
+const PRESET_CONFIGS: Record<
+  VectorPreset,
+  {
+    mode: TraceStyle;
+    colors: number;
+    cornerThreshold: number;
+    curveFitting: number;
+    noiseFilter: number;
+  }
+> = {
+  logo: {
+    mode: "color",
+    colors: 8,
+    cornerThreshold: 9,
+    curveFitting: 0.6,
+    noiseFilter: 4,
+  },
+  illustration: {
+    mode: "color",
+    colors: 24,
+    cornerThreshold: 4,
+    curveFitting: 1.0,
+    noiseFilter: 2,
+  },
+  silhouette: {
+    mode: "monochrome",
+    colors: 2,
+    cornerThreshold: 8,
+    curveFitting: 0.8,
+    noiseFilter: 2,
+  },
+};
 
 export default function ImageToSvgClient() {
   const [file, setFile] = useState<File | null>(null);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [svgOutput, setSvgOutput] = useState<string | null>(null);
+  const [svgPreviewUrl, setSvgPreviewUrl] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [progress, setProgress] = useState<number>(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<"vector" | "original">("vector");
 
-  // Presets & Active mode
-  const [preset, setPreset] = useState<"logo" | "illustration" | "silhouette">("logo");
-  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+  const [preset, setPreset] = useState<VectorPreset>("logo");
+  const [mode, setMode] = useState<TraceStyle>("color");
+  const [colors, setColors] = useState<number>(8);
+  const [cornerThreshold, setCornerThreshold] = useState<number>(9);
+  const [curveFitting, setCurveFitting] = useState<number>(0.6);
+  const [noiseFilter, setNoiseFilter] = useState<number>(4);
 
-  // Vectorizer settings
-  const [mode, setMode] = useState<"color" | "monochrome">("color");
-  const [colors, setColors] = useState<number>(16);
-  const [cornerThreshold, setCornerThreshold] = useState<number>(8); // Sharp 8/10 for logos
-  const [curveFitting, setCurveFitting] = useState<number>(0.8);     // High precision curves
-  const [noiseFilter, setNoiseFilter] = useState<number>(2);
-
-  // Metadata
-  const [dimensions, setDimensions] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
-  const [svgStats, setSvgStats] = useState<{ sizeKb: number; pathCount: number }>({ sizeKb: 0, pathCount: 0 });
+  const [dimensions, setDimensions] = useState<{ width: number; height: number }>({
+    width: 0,
+    height: 0,
+  });
+  const [tracedDimensions, setTracedDimensions] = useState<{
+    width: number;
+    height: number;
+    wasDownscaled: boolean;
+  }>({ width: 0, height: 0, wasDownscaled: false });
+  const [svgStats, setSvgStats] = useState<{ sizeKb: number; pathCount: number }>({
+    sizeKb: 0,
+    pathCount: 0,
+  });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const activeImgRef = useRef<HTMLImageElement | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const imageSrcRef = useRef<string | null>(null);
+  const svgPreviewUrlRef = useRef<string | null>(null);
 
-  // Clean up object URLs
+  imageSrcRef.current = imageSrc;
+  svgPreviewUrlRef.current = svgPreviewUrl;
+
+  const cancelActiveTrace = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
-      if (imageSrc) URL.revokeObjectURL(imageSrc);
+      cancelActiveTrace();
+      if (imageSrcRef.current) URL.revokeObjectURL(imageSrcRef.current);
+      if (svgPreviewUrlRef.current) URL.revokeObjectURL(svgPreviewUrlRef.current);
     };
-  }, [imageSrc]);
+  }, [cancelActiveTrace]);
 
-  // Apply predefined preset
-  const handleSelectPreset = (p: "logo" | "illustration" | "silhouette") => {
-    setPreset(p);
-    let nextMode: "color" | "monochrome" = "color";
-    let nextColors = 16;
-    let nextCorner = 8;
-    let nextCurve = 0.8;
-    let nextNoise = 2;
+  const runVectorization = useCallback(
+    async (img: HTMLImageElement, options: Partial<VectorizeOptions>) => {
+      cancelActiveTrace();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
 
-    if (p === "logo") {
-      nextMode = "color";
-      nextColors = 8;
-      nextCorner = 9; // Ultra-sharp orthogonal corners
-      nextCurve = 0.6; // High fidelity sub-pixel Bézier curves
-      nextNoise = 4;
-    } else if (p === "illustration") {
-      nextMode = "color";
-      nextColors = 24;
-      nextCorner = 4; // Smooth organic corners
-      nextCurve = 1.0;
-      nextNoise = 2;
-    } else if (p === "silhouette") {
-      nextMode = "monochrome";
-      nextColors = 2;
-      nextCorner = 8;
-      nextCurve = 0.8;
-      nextNoise = 2;
-    }
+      setIsProcessing(true);
+      setProgress(12);
+      setErrorMessage(null);
 
-    setMode(nextMode);
-    setColors(nextColors);
-    setCornerThreshold(nextCorner);
-    setCurveFitting(nextCurve);
-    setNoiseFilter(nextNoise);
+      const ticker = setInterval(() => {
+        setProgress((prev) => (prev < 88 ? prev + 6 : prev));
+      }, 220);
+
+      try {
+        const result = await vectorizeImage(img, options, controller.signal);
+        if (controller.signal.aborted) return;
+
+        const nextSvgUrl = URL.createObjectURL(
+          new Blob([result.svg], { type: "image/svg+xml;charset=utf-8" })
+        );
+
+        if (svgPreviewUrlRef.current) {
+          URL.revokeObjectURL(svgPreviewUrlRef.current);
+        }
+
+        setProgress(100);
+        setSvgOutput(result.svg);
+        setSvgPreviewUrl(nextSvgUrl);
+        setSvgStats({
+          sizeKb: result.sizeKb,
+          pathCount: result.pathCount,
+        });
+        setTracedDimensions({
+          width: result.tracedWidth,
+          height: result.tracedHeight,
+          wasDownscaled: result.wasDownscaled,
+        });
+      } catch (err: unknown) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        console.error("Vectorization error:", err);
+        setErrorMessage(
+          err instanceof Error
+            ? err.message
+            : "Could not vectorize this image. Try another image or adjust Curve Simplification."
+        );
+      } finally {
+        clearInterval(ticker);
+        if (abortControllerRef.current === controller) {
+          abortControllerRef.current = null;
+          setIsProcessing(false);
+        }
+      }
+    },
+    [cancelActiveTrace]
+  );
+
+  const handleSelectPreset = (nextPreset: VectorPreset) => {
+    const cfg = PRESET_CONFIGS[nextPreset];
+    setPreset(nextPreset);
+    setMode(cfg.mode);
+    setColors(cfg.colors);
+    setCornerThreshold(cfg.cornerThreshold);
+    setCurveFitting(cfg.curveFitting);
+    setNoiseFilter(cfg.noiseFilter);
 
     if (activeImgRef.current) {
       runVectorization(activeImgRef.current, {
-        mode: nextMode,
-        colors: nextColors,
-        cornerThreshold: nextCorner,
-        curveFitting: nextCurve,
-        noiseFilter: nextNoise,
+        ...cfg,
         strokeWidth: 0,
         blurRadius: 0,
         viewBox: true,
@@ -106,18 +192,48 @@ export default function ImageToSvgClient() {
     }
   };
 
-  // Handle image upload
+  const handleStyleChange = (nextStyle: TraceStyle) => {
+    setMode(nextStyle);
+    if (activeImgRef.current) {
+      runVectorization(activeImgRef.current, {
+        mode: nextStyle,
+        colors: nextStyle === "monochrome" ? 2 : colors,
+        cornerThreshold,
+        curveFitting,
+        noiseFilter,
+        strokeWidth: 0,
+        blurRadius: 0,
+        viewBox: true,
+      });
+    }
+  };
+
   const handleFileSelect = (selectedFile: File) => {
-    if (!selectedFile.type.startsWith("image/")) return;
-    if (imageSrc) URL.revokeObjectURL(imageSrc);
+    const isRasterImage =
+      selectedFile.type.startsWith("image/") &&
+      selectedFile.type !== "image/svg+xml" &&
+      !selectedFile.name.toLowerCase().endsWith(".svg");
+
+    if (!isRasterImage) {
+      setErrorMessage(
+        "Please upload a raster image (PNG, JPG, WebP, GIF, or BMP). SVG files are already vector graphics."
+      );
+      return;
+    }
+
+    cancelActiveTrace();
+    setErrorMessage(null);
+    if (imageSrcRef.current) URL.revokeObjectURL(imageSrcRef.current);
+    if (svgPreviewUrlRef.current) URL.revokeObjectURL(svgPreviewUrlRef.current);
 
     const url = URL.createObjectURL(selectedFile);
     setFile(selectedFile);
     setImageSrc(url);
     setSvgOutput(null);
+    setSvgPreviewUrl(null);
+    setViewMode("vector");
 
     const img = new Image();
-    img.crossOrigin = "anonymous";
     img.onload = () => {
       activeImgRef.current = img;
       setDimensions({ width: img.naturalWidth, height: img.naturalHeight });
@@ -132,37 +248,18 @@ export default function ImageToSvgClient() {
         viewBox: true,
       });
     };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      setImageSrc(null);
+      setFile(null);
+      activeImgRef.current = null;
+      setErrorMessage(
+        "Could not decode this image file. It may be corrupted or use an unsupported codec."
+      );
+    };
     img.src = url;
   };
 
-  // Run vectorization engine
-  const runVectorization = useCallback(
-    async (
-      img: HTMLImageElement,
-      options: Partial<VectorizeOptions>
-    ) => {
-      setIsProcessing(true);
-      try {
-        const svg = await vectorizeImage(img, options);
-        setSvgOutput(svg);
-
-        // Calculate size and path count
-        const bytes = new Blob([svg], { type: "image/svg+xml" }).size;
-        const matches = svg.match(/<path/g);
-        setSvgStats({
-          sizeKb: Math.round((bytes / 1024) * 10) / 10,
-          pathCount: matches ? matches.length : 0,
-        });
-      } catch (err) {
-        console.error("Vectorization error:", err);
-      } finally {
-        setIsProcessing(false);
-      }
-    },
-    []
-  );
-
-  // Trigger re-vectorization when settings change
   const handleApplySettings = () => {
     if (!activeImgRef.current) return;
     runVectorization(activeImgRef.current, {
@@ -180,387 +277,376 @@ export default function ImageToSvgClient() {
   const handleDownload = () => {
     if (!svgOutput) return;
     const blob = new Blob([svgOutput], { type: "image/svg+xml;charset=utf-8" });
-    const originalName = file ? file.name.substring(0, file.name.lastIndexOf(".")) : "vector";
-    saveAs(blob, `${originalName}-vectorized.svg`);
+    const baseName = file ? file.name.replace(/\.[^/.]+$/, "") : "vector";
+    saveAs(blob, `${baseName}-vectorized.svg`);
   };
 
   const handleCopySvg = async () => {
     if (!svgOutput) return;
-    await navigator.clipboard.writeText(svgOutput);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(svgOutput);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setErrorMessage("Clipboard access was denied. Use Download Vector SVG instead.");
+    }
   };
 
   const handleReset = () => {
+    cancelActiveTrace();
+    if (imageSrcRef.current) URL.revokeObjectURL(imageSrcRef.current);
+    if (svgPreviewUrlRef.current) URL.revokeObjectURL(svgPreviewUrlRef.current);
     setFile(null);
     setImageSrc(null);
     setSvgOutput(null);
+    setSvgPreviewUrl(null);
+    setIsProcessing(false);
+    setErrorMessage(null);
+    setDimensions({ width: 0, height: 0 });
+    setTracedDimensions({ width: 0, height: 0, wasDownscaled: false });
     activeImgRef.current = null;
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  return (
-    <div className={styles.container}>
-      {/* Header */}
-      <div className={styles.header}>
-        <h1 className={styles.title}>Image to SVG Converter</h1>
-        <p className={styles.subtitle}>
-          Vectorize raster PNG, JPG, and WebP images into clean, scalable SVG paths with ultra-smooth Bézier curves and sharp corner preservation.
-        </p>
-        <div className={styles.badgesRow}>
-          <Badge tone="info">100% In-Browser Privacy</Badge>
-          <Badge outline>Sub-Pixel Curve Fitting</Badge>
-          <Badge outline>Color & Silhouette Layers</Badge>
-        </div>
-      </div>
+  const svgHandoffFiles =
+    svgOutput && file
+      ? [
+          {
+            blob: new Blob([svgOutput], { type: "image/svg+xml;charset=utf-8" }),
+            name: `${file.name.replace(/\.[^/.]+$/, "")}-vectorized.svg`,
+          },
+        ]
+      : [];
 
-      {/* Main workspace */}
+  return (
+    <div className="tool-workspace">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"
+        hidden
+        onChange={(e) => {
+          if (e.target.files?.[0]) handleFileSelect(e.target.files[0]);
+          e.target.value = "";
+        }}
+      />
+
+      {errorMessage && (
+        <div className="notice-box notice-danger" role="alert">
+          <AlertCircle size={18} className="notice-icon" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
       {!file ? (
         <div
-          className={styles.uploadZone}
+          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
           onClick={() => fileInputRef.current?.click()}
-          onDragOver={(e) => e.preventDefault()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
           onDrop={(e) => {
             e.preventDefault();
+            setIsDragging(false);
             if (e.dataTransfer.files?.[0]) handleFileSelect(e.dataTransfer.files[0]);
           }}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
         >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files?.[0]) handleFileSelect(e.target.files[0]);
-            }}
-          />
-          <div className={styles.uploadIconWrap}>
-            <Upload size={28} />
+          <div className="dropzone-icon-box">
+            <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <div>
-            <div className={styles.uploadTextPrimary}>Drop an image here or click to browse</div>
-            <div className={styles.uploadTextSecondary}>Supports PNG, JPG, WebP (Logos, icons, illustrations, photos)</div>
-          </div>
-          <Button variant="primary">
+          <h3 className="dropzone-heading">Drop an image to vectorize</h3>
+          <p className="dropzone-hint">
+            Supports PNG, JPG, and WebP
+          </p>
+          <Button variant="primary" size="md" type="button">
             Choose Image
           </Button>
         </div>
       ) : (
-        <div className={styles.editorGrid}>
-          {/* Preview Viewport */}
-          <div className={styles.previewPanel}>
-            <div className={styles.previewHeader}>
-              <div className={styles.previewTitleGroup}>
-                <span className={styles.previewTitle}>
-                  {viewMode === "vector" ? "Vector SVG Preview" : "Original Raster"}
-                </span>
-                {svgOutput && (
-                  <Badge tone="neutral">
-                    {svgStats.pathCount} Paths • {svgStats.sizeKb} KB
-                  </Badge>
-                )}
-              </div>
-              <div className={styles.previewActions}>
-                <Button
-                  variant={viewMode === "vector" ? "primary" : "secondary"}
-                  size="sm"
-                  onClick={() => setViewMode("vector")}
-                >
-                  <Sparkles size={14} className="mr-1.5" />
-                  Vector
-                </Button>
-                <Button
-                  variant={viewMode === "original" ? "primary" : "secondary"}
-                  size="sm"
-                  onClick={() => setViewMode("original")}
-                >
-                  <Eye size={14} className="mr-1.5" />
-                  Original
-                </Button>
-                <Button variant="ghost" size="sm" onClick={handleReset} title="Remove image">
-                  <Trash2 size={16} />
-                </Button>
-              </div>
-            </div>
-
-            <div className={styles.viewportContainer}>
-              {isProcessing && (
-                <div className="absolute inset-0 bg-white/70 dark:bg-black/70 flex flex-col items-center justify-center z-10 gap-2 backdrop-blur-sm">
-                  <RefreshCw className="animate-spin text-primary" size={28} />
-                  <span className="text-sm font-medium text-foreground">Fitting curves & tracing paths...</span>
-                </div>
-              )}
-
-              {viewMode === "vector" && svgOutput ? (
-                <div
-                  className={styles.previewSvgWrap}
-                  dangerouslySetInnerHTML={{ __html: svgOutput }}
-                />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={imageSrc || ""}
-                  alt="Original"
-                  className={styles.previewImage}
-                />
-              )}
-            </div>
-
-            {/* Quick stats footer */}
-            <div className={styles.metaInfoCard}>
-              <div className={styles.metaInfoRow}>
-                <span>Input Dimensions:</span>
-                <span className={styles.metaInfoValue}>{dimensions.width} × {dimensions.height} px</span>
-              </div>
-              <div className={styles.metaInfoRow}>
-                <span>Original File:</span>
-                <span className={styles.metaInfoValue}>{file.name}</span>
-              </div>
-              {svgOutput && (
-                <div className={styles.metaInfoRow}>
-                  <span>Vector Quality:</span>
-                  <span className={styles.metaInfoValue}>Lossless Scalable Vector</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Settings & Adjustment Sidebar */}
-          <div className={styles.settingsPanel}>
-            <div className={styles.settingsHeader}>
-              <div className="flex items-center gap-2">
-                <Sliders size={17} />
-                <span className={styles.settingsTitle}>Vector Settings</span>
-              </div>
-              <Badge outline>
-                {mode === "color" ? `${colors} Colors` : "Silhouette"}
-              </Badge>
-            </div>
-
-            {/* Quick Presets */}
-            <div className={styles.controlGroup}>
-              <div className={styles.controlLabelRow}>
-                <label className={styles.controlLabel}>Smart Presets</label>
-                <Wand2 size={13} className="text-muted-foreground" />
-              </div>
-              <div className={styles.presetGrid}>
-                <button
-                  type="button"
-                  className={`${styles.presetBtn} ${preset === "logo" ? styles.active : ""}`}
-                  onClick={() => handleSelectPreset("logo")}
-                >
-                  <span>Logo & Icon</span>
-                  <span className="text-[10px] text-muted-foreground">Sharp corners</span>
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.presetBtn} ${preset === "illustration" ? styles.active : ""}`}
-                  onClick={() => handleSelectPreset("illustration")}
-                >
-                  <span>Illustration</span>
-                  <span className="text-[10px] text-muted-foreground">Smooth curves</span>
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.presetBtn} ${preset === "silhouette" ? styles.active : ""}`}
-                  onClick={() => handleSelectPreset("silhouette")}
-                >
-                  <span>Silhouette</span>
-                  <span className="text-[10px] text-muted-foreground">Laser / B&W</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Primary Mode Toggle */}
-            <div className={styles.controlGroup}>
-              <label className={styles.controlLabel}>Trace Style</label>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  variant={mode === "color" ? "primary" : "secondary"}
-                  size="sm"
-                  onClick={() => {
-                    setMode("color");
-                    if (activeImgRef.current) {
-                      runVectorization(activeImgRef.current, {
-                        mode: "color",
-                        colors,
-                        cornerThreshold,
-                        curveFitting,
-                        noiseFilter,
-                        strokeWidth: 0,
-                        blurRadius: 0,
-                        viewBox: true,
-                      });
-                    }
-                  }}
-                >
-                  <Layers size={14} className="mr-1.5" />
-                  Color Palette
-                </Button>
-                <Button
-                  variant={mode === "monochrome" ? "primary" : "secondary"}
-                  size="sm"
-                  onClick={() => {
-                    setMode("monochrome");
-                    if (activeImgRef.current) {
-                      runVectorization(activeImgRef.current, {
-                        mode: "monochrome",
-                        colors: 2,
-                        cornerThreshold,
-                        curveFitting,
-                        noiseFilter,
-                        strokeWidth: 0,
-                        blurRadius: 0,
-                        viewBox: true,
-                      });
-                    }
-                  }}
-                >
-                  Silhouette
-                </Button>
-              </div>
-            </div>
-
-            {/* Collapsible Advanced Settings Panel */}
-            <div className={styles.collapseBox}>
-              <button
-                type="button"
-                className={styles.collapseTrigger}
-                onClick={() => setShowAdvanced(!showAdvanced)}
-                aria-expanded={showAdvanced}
-              >
-                <div className="flex items-center gap-1.5">
-                  <Settings2 size={14} />
-                  <span>Advanced Curve & Edge Settings</span>
-                </div>
-                {showAdvanced ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              </button>
-
-              {showAdvanced && (
-                <div className={styles.collapseContent}>
-                  {/* Color count (if color mode) */}
-                  {mode === "color" && (
-                    <div className={styles.controlGroup}>
-                      <div className={styles.controlLabelRow}>
-                        <label className={styles.controlLabel}>Color Layers</label>
-                        <span className={styles.controlValue}>{colors} colors</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="2"
-                        max="48"
-                        step="2"
-                        value={colors}
-                        onChange={(e) => setColors(parseInt(e.target.value, 10))}
-                        className="w-full accent-primary cursor-pointer"
-                      />
-                      <span className={styles.controlHelp}>Higher values preserve shading; lower values produce flat posterized vector art.</span>
-                    </div>
+        <div className="tool-layout-grid">
+          {/* Left Preview Stage */}
+          <div className="tool-main-panel">
+            <div className="preview-panel">
+              <div className="preview-panel-header">
+                <div className="flex-align-gap-sm flex-wrap-gap">
+                  <h3>
+                    {viewMode === "vector" ? "Vector SVG Preview" : "Original Raster"}
+                  </h3>
+                  {svgOutput && (
+                    <Badge tone="info" size="sm" pill>
+                      {svgStats.pathCount} Paths • {svgStats.sizeKb} KB
+                    </Badge>
                   )}
-
-                  {/* Corner Smoothness / Threshold */}
-                  <div className={styles.controlGroup}>
-                    <div className={styles.controlLabelRow}>
-                      <label className={styles.controlLabel}>Corner Sharpness</label>
-                      <span className={styles.controlValue}>{cornerThreshold}/10</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="10"
-                      step="1"
-                      value={cornerThreshold}
-                      onChange={(e) => setCornerThreshold(parseInt(e.target.value, 10))}
-                      className="w-full accent-primary cursor-pointer"
-                    />
-                    <span className={styles.controlHelp}>10 keeps sharp orthogonal corners; 0 smooths all corners into organic curves.</span>
-                  </div>
-
-                  {/* Curve Simplification / Fitting */}
-                  <div className={styles.controlGroup}>
-                    <div className={styles.controlLabelRow}>
-                      <label className={styles.controlLabel}>Curve Simplification</label>
-                      <span className={styles.controlValue}>{curveFitting.toFixed(1)}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0.2"
-                      max="3.0"
-                      step="0.2"
-                      value={curveFitting}
-                      onChange={(e) => setCurveFitting(parseFloat(e.target.value))}
-                      className="w-full accent-primary cursor-pointer"
-                    />
-                    <span className={styles.controlHelp}>Smaller values retain micro-curves; higher values produce smoother simplified paths.</span>
-                  </div>
-
-                  {/* Noise Despeckle Filter */}
-                  <div className={styles.controlGroup}>
-                    <div className={styles.controlLabelRow}>
-                      <label className={styles.controlLabel}>Noise Despeckle</label>
-                      <span className={styles.controlValue}>{noiseFilter} px</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="25"
-                      step="1"
-                      value={noiseFilter}
-                      onChange={(e) => setNoiseFilter(parseInt(e.target.value, 10))}
-                      className="w-full accent-primary cursor-pointer"
-                    />
-                    <span className={styles.controlHelp}>Ignores tiny pixel artifacts below this threshold.</span>
-                  </div>
-
-                  {/* Re-trace Action */}
+                </div>
+                <div className="flex-align-gap-sm">
+                  <SegmentedControl
+                    value={viewMode}
+                    onValueChange={(val) => setViewMode(val as "vector" | "original")}
+                    options={[
+                      { value: "vector", label: "Vector" },
+                      { value: "original", label: "Original" },
+                    ]}
+                  />
                   <Button
-                    variant="secondary"
-                    onClick={handleApplySettings}
-                    disabled={isProcessing}
-                    className="w-full"
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    onClick={handleReset}
+                    aria-label="Remove image and reset"
                   >
-                    <RefreshCw size={15} className={`mr-2 ${isProcessing ? "animate-spin" : ""}`} />
-                    Apply Custom Settings
+                    <Trash2 size={14} className="notice-icon" /> Reset
                   </Button>
                 </div>
-              )}
-            </div>
+              </div>
 
-            {/* Export Actions */}
-            <div className={styles.actionStack}>
-              <Button
-                variant="primary"
-                onClick={handleDownload}
-                disabled={!svgOutput || isProcessing}
-                className="w-full"
-              >
-                <Download size={16} className="mr-2" />
-                Download Vector SVG
-              </Button>
+              <div className="checkerboard-bg tool-preview-stage relative-box">
+                {isProcessing && (
+                  <div className="processing-overlay">
+                    <div className="ai-icon-anim-box">
+                      <Sparkles className="ai-icon-sparkle" size={24} />
+                    </div>
+                    <h4 className="ai-processing-header">Tracing vector curves…</h4>
+                    <span className="ai-processing-subtext">
+                      Converting raster image into scalable SVG paths
+                    </span>
+                    <div className="progress-bar-container">
+                      <Progress value={progress} max={100} label="Tracing progress" showValue />
+                    </div>
+                  </div>
+                )}
 
-              <Button
-                variant="secondary"
-                onClick={handleCopySvg}
-                disabled={!svgOutput || isProcessing}
-                className="w-full"
-              >
-                {copied ? <Check size={16} className="mr-2 text-green-500" /> : <Copy size={16} className="mr-2" />}
-                {copied ? "SVG Code Copied!" : "Copy Raw SVG Code"}
-              </Button>
+                {viewMode === "vector" && svgPreviewUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={svgPreviewUrl}
+                    alt="Vectorized SVG preview"
+                    className="tool-preview-img"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={imageSrc || ""}
+                    alt="Original uploaded image"
+                    className="tool-preview-img"
+                  />
+                )}
+              </div>
+
+              <div className="metadata-strip-box">
+                <div className="metadata-row">
+                  <span className="metadata-label">Original File</span>
+                  <span className="metadata-value truncate-text">{file.name}</span>
+                </div>
+                <div className="metadata-row">
+                  <span className="metadata-label">Input Dimensions</span>
+                  <span className="metadata-value">
+                    {dimensions.width} × {dimensions.height} px
+                  </span>
+                </div>
+                {tracedDimensions.wasDownscaled && (
+                  <div className="metadata-row">
+                    <span className="metadata-label">Tracing Canvas</span>
+                    <Badge tone="neutral" size="sm" pill>
+                      Smart-scaled to {tracedDimensions.width} × {tracedDimensions.height} px
+                    </Badge>
+                  </div>
+                )}
+                {svgOutput && (
+                  <div className="metadata-row">
+                    <span className="metadata-label">Output Format</span>
+                    <Badge tone="success" size="sm" pill>
+                      Scalable SVG 1.1
+                    </Badge>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* Next Actions recommendation */}
-      {svgOutput && file && (
-        <NextActionsPanel
-          files={[file]}
-          sourceTool="imagetosvg"
-          sourceToolLabel="Image to SVG Converter"
-          primaryActionKey="compress"
-          secondaryActionKeys={["webp", "png", "base64"]}
-        />
+          {/* Right Sidebar Controls */}
+          <div className="tool-sidebar-panel">
+            <div className="sidebar-card">
+              <div className="flex-row-between">
+                <h3 className="sidebar-card-title">Vector Settings</h3>
+                <Badge tone="neutral" size="sm" pill>
+                  {mode === "color" ? `${colors} Colors` : "Silhouette"}
+                </Badge>
+              </div>
+
+              <div className="flex-col-gap">
+                <label className="form-label">Smart Preset</label>
+                <SegmentedControl
+                  value={preset}
+                  onValueChange={(val) => handleSelectPreset(val as VectorPreset)}
+                  fullWidth
+                  options={[
+                    { value: "logo", label: "Logo" },
+                    { value: "illustration", label: "Art" },
+                    { value: "silhouette", label: "B&W" },
+                  ]}
+                />
+              </div>
+
+              <div className="flex-col-gap">
+                <label className="form-label">Trace Style</label>
+                <SegmentedControl
+                  value={mode}
+                  onValueChange={(val) => handleStyleChange(val as TraceStyle)}
+                  fullWidth
+                  options={[
+                    { value: "color", label: "Color Palette" },
+                    { value: "monochrome", label: "Silhouette" },
+                  ]}
+                />
+              </div>
+
+              <Accordion
+                size="md"
+                defaultOpen={-1}
+                items={[
+                  {
+                    title: "Advanced Curve & Edge Settings",
+                    content: (
+                      <div className="flex-col-gap-md">
+                        {mode === "color" && (
+                          <div className="flex-col-gap">
+                            <Slider
+                              label="Color Layers"
+                              value={colors}
+                              onValueChange={(val) =>
+                                setColors(typeof val === "number" ? val : val[0])
+                              }
+                              min={2}
+                              max={48}
+                              step={2}
+                              showValue
+                              format={(v) => `${v} colors`}
+                            />
+                            <p className="text-secondary text-sm">
+                              More colors preserve shading; fewer colors produce flat vector art.
+                            </p>
+                          </div>
+                        )}
+
+                        <div className="flex-col-gap">
+                          <Slider
+                            label="Corner Sharpness"
+                            value={cornerThreshold}
+                            onValueChange={(val) =>
+                              setCornerThreshold(typeof val === "number" ? val : val[0])
+                            }
+                            min={0}
+                            max={10}
+                            step={1}
+                            showValue
+                            format={(v) => `${v}/10`}
+                          />
+                          <p className="text-secondary text-sm">
+                            Higher keeps sharp corners; 0 smooths curves organically.
+                          </p>
+                        </div>
+
+                        <div className="flex-col-gap">
+                          <Slider
+                            label="Curve Simplification"
+                            value={curveFitting}
+                            onValueChange={(val) =>
+                              setCurveFitting(typeof val === "number" ? val : val[0])
+                            }
+                            min={0.2}
+                            max={3.0}
+                            step={0.2}
+                            showValue
+                            format={(v) => v.toFixed(1)}
+                          />
+                        </div>
+
+                        <div className="flex-col-gap">
+                          <Slider
+                            label="Noise Despeckle"
+                            value={noiseFilter}
+                            onValueChange={(val) =>
+                              setNoiseFilter(typeof val === "number" ? val : val[0])
+                            }
+                            min={0}
+                            max={25}
+                            step={1}
+                            showValue
+                            format={(v) => `${v} px`}
+                          />
+                        </div>
+
+                        <Button
+                          variant="secondary"
+                          size="md"
+                          type="button"
+                          onClick={handleApplySettings}
+                          loading={isProcessing}
+                          disabled={isProcessing}
+                          className="w-full"
+                        >
+                          <RefreshCw size={15} />
+                          Apply Custom Settings
+                        </Button>
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+
+            <div className="sidebar-card">
+              <h3 className="sidebar-card-title">Export SVG</h3>
+              <div className="sidebar-actions-group">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  type="button"
+                  onClick={handleDownload}
+                  disabled={!svgOutput || isProcessing}
+                >
+                  <Download size={16} />
+                  Download Vector SVG
+                </Button>
+
+                <Button
+                  variant="secondary"
+                  size="md"
+                  type="button"
+                  onClick={handleCopySvg}
+                  disabled={!svgOutput || isProcessing}
+                >
+                  {copied ? (
+                    <Check size={16} className="text-success" />
+                  ) : (
+                    <Copy size={16} />
+                  )}
+                  {copied ? "SVG Code Copied!" : "Copy Raw SVG Code"}
+                </Button>
+              </div>
+            </div>
+
+            {svgHandoffFiles.length > 0 && (
+              <NextActionsPanel
+                files={svgHandoffFiles}
+                sourceTool="imagetosvg"
+                sourceToolLabel="Image to SVG Converter"
+                primaryActionKey="compress"
+                secondaryActionKeys={["webp", "png", "base64"]}
+              />
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback, ChangeEvent } from "react";
-import { Upload, Copy, Check, FileText, Image as ImageIcon, Download, Trash2 } from "lucide-react";
+import { UploadCloud, Copy, Check, FileText, Image as ImageIcon, Download, Trash2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
 import { consumeWorkflowImages } from "@/lib/imageWorkflowBridge";
@@ -14,6 +14,7 @@ export default function ImageToBase64Client() {
   const [mimeType, setMimeType] = useState<string>("");
   const [copiedType, setCopiedType] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [workflowImport, setWorkflowImport] = useState<{
     sourceToolLabel: string;
     count: number;
@@ -21,10 +22,11 @@ export default function ImageToBase64Client() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processFile = useCallback((file: File) => {
-    if (!file.type.startsWith("image/") && !file.name.endsWith(".svg")) {
-      alert("Please upload a valid image file (PNG, JPG, WebP, SVG, GIF, etc.)");
+    if (!file.type.startsWith("image/") && !file.name.toLowerCase().endsWith(".svg")) {
+      setErrorMsg("Please upload a valid image file (PNG, JPG, WebP, SVG, GIF, etc.).");
       return;
     }
+    setErrorMsg(null);
     setFileName(file.name);
     setFileSize(file.size);
     setMimeType(file.type || "image/png");
@@ -103,7 +105,7 @@ export default function ImageToBase64Client() {
   };
 
   return (
-    <div className="tool-client-card">
+    <div className="tool-workspace">
       {workflowImport && (
         <WorkflowBanner
           sourceToolLabel={workflowImport.sourceToolLabel}
@@ -111,6 +113,13 @@ export default function ImageToBase64Client() {
           currentToolActionLabel="Loaded for Base64 encoding"
           onDismiss={() => setWorkflowImport(null)}
         />
+      )}
+
+      {errorMsg && (
+        <div className="notice-box notice-danger" role="alert">
+          <AlertCircle size={18} className="notice-icon" />
+          <span>{errorMsg}</span>
+        </div>
       )}
 
       <input
@@ -123,7 +132,7 @@ export default function ImageToBase64Client() {
 
       {!dataUri ? (
         <div
-          className={`upload-zone ${isDragging ? "dragging" : ""}`}
+          className={`dropzone-container ${isDragging ? "is-dragover" : ""}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -131,13 +140,21 @@ export default function ImageToBase64Client() {
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
         >
-          <div className="upload-icon-bubble">
-            <Upload size={32} />
+          <div className="dropzone-icon-box">
+            <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h2 className="upload-title">Drop your image here to encode into Base64</h2>
-          <p className="upload-subtitle">Supports PNG, JPG, WebP, SVG, GIF, BMP, and ICO (Up to 50MB)</p>
-          <Button variant="primary" size="md">
+          <h3 className="dropzone-heading">Drop your image here to encode into Base64</h3>
+          <p className="dropzone-hint">Supports PNG, JPG, WebP, SVG, GIF, BMP, and ICO (Up to 50MB)</p>
+          <Button variant="primary" size="md" type="button">
             Select Image
           </Button>
         </div>

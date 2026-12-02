@@ -9,7 +9,6 @@ import {
   Zap,
   FileText,
   FileEdit,
-  ArrowRight,
   Code2,
   Minimize2,
   Crop,
@@ -197,7 +196,7 @@ export default function AllToolsPage() {
         </div>
         <h1>All SnapImg Free Online Tools</h1>
         <p className="tool-header-desc centered">
-          Workstation-grade media tools built for creators, developers, and professionals. 100% private, free, and processed inside your browser.
+          AI photo enhancement, image conversion, PDF editing, and developer utilities in one place.
         </p>
       </header>
 
@@ -222,9 +221,6 @@ export default function AllToolsPage() {
                 <h3 className="hub-card-title">{tool.title}</h3>
                 <p className="hub-card-desc">{tool.desc}</p>
               </div>
-              <span className="hub-card-launch">
-                Launch Tool <ArrowRight size={14} />
-              </span>
             </Link>
           ))}
         </div>
@@ -237,7 +233,7 @@ export default function AllToolsPage() {
             Image Tools & Converters
           </h2>
           <Link href="/image-tools" className="text-link hub-section-link">
-            View Image Category →
+            View Image Category
           </Link>
         </div>
         <div className="grid-hub-cards">
@@ -253,9 +249,6 @@ export default function AllToolsPage() {
                 <h3 className="hub-card-title">{tool.title}</h3>
                 <p className="hub-card-desc">{tool.desc}</p>
               </div>
-              <span className="hub-card-launch">
-                Open Tool <ArrowRight size={13} />
-              </span>
             </Link>
           ))}
         </div>
@@ -268,7 +261,7 @@ export default function AllToolsPage() {
             PDF Tools & Editors
           </h2>
           <Link href="/pdf-tools" className="text-link hub-section-link">
-            View PDF Category →
+            View PDF Category
           </Link>
         </div>
         <div className="grid-hub-cards">
@@ -284,9 +277,6 @@ export default function AllToolsPage() {
                 <h3 className="hub-card-title">{tool.title}</h3>
                 <p className="hub-card-desc">{tool.desc}</p>
               </div>
-              <span className="hub-card-launch">
-                Open Tool <ArrowRight size={13} />
-              </span>
             </Link>
           ))}
         </div>
@@ -299,7 +289,7 @@ export default function AllToolsPage() {
             Developer Utilities
           </h2>
           <Link href="/developer-tools" className="text-link hub-section-link">
-            View Developer Category →
+            View Developer Category
           </Link>
         </div>
         <div className="grid-hub-cards">
@@ -314,9 +304,6 @@ export default function AllToolsPage() {
                 <h3 className="hub-card-title">{tool.title}</h3>
                 <p className="hub-card-desc">{tool.desc}</p>
               </div>
-              <span className="hub-card-launch">
-                Open Tool <ArrowRight size={13} />
-              </span>
             </Link>
           ))}
         </div>

@@ -289,9 +289,9 @@ export default function ConvertPngClient({ embedded = false }: ConvertPngClientP
           <div className="dropzone-icon-box">
             <UploadCloud width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h3 className="dropzone-heading">Drag & drop images to convert to PNG</h3>
+          <h3 className="dropzone-heading">Drop images to convert to PNG</h3>
           <p className="dropzone-hint">
-            Preserves 24-bit RGB and alpha channels with 100% private in-browser rendering
+            Supports JPG, WebP, GIF, and PNG
           </p>
         </div>
       ) : (

@@ -228,12 +228,15 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                 }
                 after={
                   <div
-                    className={bgColor === "transparent" ? "checkerboard-bg" : ""}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      backgroundColor: bgColor !== "transparent" ? bgColor : undefined,
-                    }}
+                    className={`bg-preview-fill ${
+                      bgColor === "transparent"
+                        ? "checkerboard-bg"
+                        : bgColor === "#ffffff"
+                        ? "bg-swatch-white"
+                        : bgColor === "#19191e"
+                        ? "bg-swatch-dark"
+                        : "bg-swatch-brand"
+                    }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={resultUrl} alt="Cutout" />
@@ -244,14 +247,7 @@ export default function RemoveBgClient({ embedded = false }: RemoveBgClientProps
                 aspectRatio={dimensions ? `${dimensions.w} / ${dimensions.h}` : "4 / 3"}
               />
             ) : (
-              <div
-                className="slider-comparison-container"
-                style={{
-                  aspectRatio: dimensions ? `${dimensions.w} / ${dimensions.h}` : "4 / 3",
-                  maxHeight: "600px",
-                  width: "100%",
-                }}
-              >
+              <div className="slider-comparison-container">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={originalUrl} alt="Original" className="slider-image" />
                 {isProcessing && (

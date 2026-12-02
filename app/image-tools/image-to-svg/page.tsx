@@ -74,6 +74,13 @@ export default function ImageToSvgPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
+      <div className="tool-hero-header">
+        <h1 className="tool-hero-title">Free Image to SVG Converter</h1>
+        <p className="tool-hero-desc">
+          Convert PNG, JPG, and WebP images into clean, scalable SVG vector graphics with smooth Bézier curves and sharp corner preservation.
+        </p>
+      </div>
+
       <ImageToSvgClient />
 
       <ToolSeoContent

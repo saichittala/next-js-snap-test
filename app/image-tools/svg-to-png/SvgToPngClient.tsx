@@ -5,6 +5,7 @@ import { saveAs } from "file-saver";
 import { Layers, Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { NextActionsPanel } from "@/components/image-tools/NextActionsPanel";
 
 export default function SvgToPngClient() {
@@ -120,7 +121,7 @@ export default function SvgToPngClient() {
       : [];
 
   return (
-    <div className="tool-client-card">
+    <div className="tool-workspace">
       {!svgContent ? (
         <div
           className="dropzone-container"
@@ -134,15 +135,21 @@ export default function SvgToPngClient() {
           }}
           role="button"
           tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
         >
           <div className="dropzone-icon-box">
-            <Layers width={36} height={36} strokeWidth={1.75} />
+            <Layers width={32} height={32} strokeWidth={1.75} />
           </div>
-          <h3 className="dropzone-heading">Select an SVG vector file</h3>
+          <h3 className="dropzone-heading">Select an SVG file</h3>
           <p className="dropzone-hint">
-            Supports XML .svg files (up to 50MB) • Renders lossless crisp PNG with alpha transparency
+            Supports .svg files (up to 50MB) • Transparent PNG export up to 8×
           </p>
-          <Button variant="primary" size="md">
+          <Button variant="primary" size="md" type="button">
             Browse SVG Files
           </Button>
           <input
@@ -156,37 +163,40 @@ export default function SvgToPngClient() {
       ) : (
         <div className="tool-layout-grid">
           <div className="tool-main-panel">
-            <div className="flex-row-between">
-              <div className="flex-align-gap-sm">
-                <Badge tone="neutral" size="sm" pill>
-                  Vector Size: {width} × {height}px
-                </Badge>
-                <span className="text-secondary">→</span>
-                <Badge tone="info" size="sm" pill>
-                  Rendered: {width * scale} × {height * scale}px ({scale}×)
-                </Badge>
+            <div className="preview-panel">
+              <div className="preview-panel-header">
+                <div className="flex-align-gap-sm flex-wrap-gap">
+                  <Badge tone="neutral" size="sm" pill>
+                    Vector: {width} × {height}px
+                  </Badge>
+                  <span className="text-secondary">→</span>
+                  <Badge tone="info" size="sm" pill>
+                    Output: {width * scale} × {height * scale}px ({scale}×)
+                  </Badge>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  onClick={() => {
+                    setFile(null);
+                    setSvgContent(null);
+                    setPngUrl(null);
+                    setPngBlob(null);
+                  }}
+                >
+                  <Trash2 size={14} className="notice-icon" /> Reset
+                </Button>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setFile(null);
-                  setSvgContent(null);
-                  setPngUrl(null);
-                  setPngBlob(null);
-                }}
-              >
-                <Trash2 size={14} className="notice-icon" /> Reset
-              </Button>
-            </div>
 
-            <div className="checkerboard-bg tool-preview-stage">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={pngUrl || `data:image/svg+xml;utf8,${encodeURIComponent(svgContent)}`}
-                alt="SVG Preview"
-                className="tool-preview-img"
-              />
+              <div className="checkerboard-bg tool-preview-stage">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={pngUrl || `data:image/svg+xml;utf8,${encodeURIComponent(svgContent)}`}
+                  alt="SVG Preview"
+                  className="tool-preview-img"
+                />
+              </div>
             </div>
           </div>
 
@@ -197,30 +207,28 @@ export default function SvgToPngClient() {
                 Choose resolution multiplier to rasterize scalable vector lines at ultra-crisp Retina and 4K densities.
               </p>
 
-              <div className="preset-grid-4">
-                {[1, 2, 4, 8].map((s) => (
-                  <Button
-                    key={s}
-                    type="button"
-                    variant={scale === s ? "primary" : "secondary"}
-                    size="sm"
-                    onClick={() => setScale(s)}
-                    className={`preset-btn ${scale === s ? "active" : ""}`}
-                  >
-                    {s}×
-                  </Button>
-                ))}
-              </div>
+              <SegmentedControl
+                value={String(scale)}
+                onValueChange={(val) => setScale(Number(val))}
+                fullWidth
+                options={[
+                  { value: "1", label: "1×" },
+                  { value: "2", label: "2×" },
+                  { value: "4", label: "4×" },
+                  { value: "8", label: "8×" },
+                ]}
+              />
 
-              <div className="flex-col-gap">
+              <div className="sidebar-actions-group">
                 {pngUrl ? (
                   <>
-                    <Button variant="primary" size="lg" onClick={handleDownload}>
+                    <Button variant="primary" size="lg" type="button" onClick={handleDownload}>
                       <Download size={16} className="notice-icon" /> Download PNG ({width * scale}×{height * scale})
                     </Button>
                     <Button
                       variant="secondary"
                       size="md"
+                      type="button"
                       onClick={rasterizeSvg}
                       loading={isProcessing}
                       disabled={isProcessing}
@@ -232,6 +240,7 @@ export default function SvgToPngClient() {
                   <Button
                     variant="primary"
                     size="lg"
+                    type="button"
                     onClick={rasterizeSvg}
                     loading={isProcessing}
                     disabled={isProcessing}

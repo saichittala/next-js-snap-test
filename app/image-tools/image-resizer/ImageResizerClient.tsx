@@ -5,6 +5,7 @@ import { saveAs } from "file-saver";
 import { Crop, Download, Trash2, Lock, Unlock } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import {
   consumeWorkflowImages,
   formatFileSize,
@@ -156,7 +157,7 @@ export default function ImageResizerClient() {
       : [];
 
   return (
-    <div className="tool-client-card">
+    <div className="tool-workspace">
       {workflowImport && (
         <WorkflowBanner
           sourceToolLabel={workflowImport.sourceToolLabel}
@@ -179,15 +180,21 @@ export default function ImageResizerClient() {
           }}
           role="button"
           tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
         >
           <div className="dropzone-icon-box">
-            <Crop width={36} height={36} strokeWidth={1.75} />
+            <Crop width={32} height={32} strokeWidth={1.75} />
           </div>
           <h3 className="dropzone-heading">Select an image to resize</h3>
           <p className="dropzone-hint">
-            Supports JPG, PNG, WebP, SVG, and GIF (up to 100MB) • 100% Client-Side Private
+            Supports JPG, PNG, WebP, SVG, and GIF (up to 100MB)
           </p>
-          <Button variant="primary" size="md">
+          <Button variant="primary" size="md" type="button">
             Browse Files
           </Button>
           <input
@@ -202,37 +209,40 @@ export default function ImageResizerClient() {
         <div className="tool-layout-grid">
           {/* Main Preview */}
           <div className="tool-main-panel">
-            <div className="flex-row-between">
-              <div className="flex-align-gap-sm">
-                <Badge tone="neutral" size="sm" pill>
-                  Original: {origW} × {origH}px {file ? `(${formatFileSize(file.size)})` : ""}
-                </Badge>
-                <span className="text-secondary">→</span>
-                <Badge tone="info" size="sm" pill>
-                  Target: {targetW} × {targetH}px
-                </Badge>
+            <div className="preview-panel">
+              <div className="preview-panel-header">
+                <div className="flex-align-gap-sm flex-wrap-gap">
+                  <Badge tone="neutral" size="sm" pill>
+                    Original: {origW} × {origH}px {file ? `(${formatFileSize(file.size)})` : ""}
+                  </Badge>
+                  <span className="text-secondary">→</span>
+                  <Badge tone="info" size="sm" pill>
+                    Target: {targetW} × {targetH}px
+                  </Badge>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  onClick={() => {
+                    setFile(null);
+                    setPreviewUrl(null);
+                    setResizedUrl(null);
+                    setResizedBlob(null);
+                  }}
+                >
+                  <Trash2 size={14} className="notice-icon" /> Reset
+                </Button>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setFile(null);
-                  setPreviewUrl(null);
-                  setResizedUrl(null);
-                  setResizedBlob(null);
-                }}
-              >
-                <Trash2 size={14} className="notice-icon" /> Reset
-              </Button>
-            </div>
 
-            <div className="tool-preview-stage">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={resizedUrl || previewUrl}
-                alt="Preview"
-                className="tool-preview-img"
-              />
+              <div className="tool-preview-stage">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resizedUrl || previewUrl}
+                  alt="Preview"
+                  className="tool-preview-img"
+                />
+              </div>
             </div>
           </div>
 
@@ -283,7 +293,7 @@ export default function ImageResizerClient() {
               </div>
 
               {/* Percentage Presets */}
-              <div className="tool-seo-section">
+              <div className="flex-col-gap">
                 <span className="form-label">
                   Quick Percentage Scaling
                 </span>
@@ -295,7 +305,6 @@ export default function ImageResizerClient() {
                       variant="secondary"
                       size="sm"
                       onClick={() => setScalePreset(pct)}
-                      className="preset-btn"
                     >
                       {pct}%
                     </Button>
@@ -304,36 +313,33 @@ export default function ImageResizerClient() {
               </div>
 
               {/* Export Format */}
-              <div className="tool-seo-section">
+              <div className="flex-col-gap">
                 <span className="form-label">
                   Output Format
                 </span>
-                <div className="preset-grid-3">
-                  {(["png", "jpeg", "webp"] as const).map((fmt) => (
-                    <Button
-                      key={fmt}
-                      type="button"
-                      variant={format === fmt ? "primary" : "secondary"}
-                      size="sm"
-                      onClick={() => setFormat(fmt)}
-                      className={`preset-btn ${format === fmt ? "active" : ""}`}
-                    >
-                      {fmt === "jpeg" ? "JPG" : fmt.toUpperCase()}
-                    </Button>
-                  ))}
-                </div>
+                <SegmentedControl
+                  value={format}
+                  onValueChange={(val) => setFormat(val as "png" | "jpeg" | "webp")}
+                  fullWidth
+                  options={[
+                    { value: "png", label: "PNG" },
+                    { value: "jpeg", label: "JPG" },
+                    { value: "webp", label: "WEBP" },
+                  ]}
+                />
               </div>
 
               {/* Action Buttons */}
-              <div className="flex-col-gap">
+              <div className="sidebar-actions-group">
                 {resizedUrl ? (
                   <>
-                    <Button variant="primary" size="lg" onClick={handleDownload}>
+                    <Button variant="primary" size="lg" type="button" onClick={handleDownload}>
                       <Download size={16} className="notice-icon" /> Download Resized Image
                     </Button>
                     <Button
                       variant="secondary"
                       size="md"
+                      type="button"
                       onClick={processResize}
                       loading={isProcessing}
                       disabled={isProcessing}
@@ -345,6 +351,7 @@ export default function ImageResizerClient() {
                   <Button
                     variant="primary"
                     size="lg"
+                    type="button"
                     onClick={processResize}
                     loading={isProcessing}
                     disabled={isProcessing}
