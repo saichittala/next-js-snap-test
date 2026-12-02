@@ -4772,12 +4772,13 @@ input[type="range"] {
 }
 
 .faq-section-narrow {
-  max-width: var(--readable-width);
+  max-width: min(var(--readable-width), calc(100% - 32px));
   margin: 0 auto var(--space-16);
 }
 
 .faq-accordion {
   width: 100%;
+  max-width: 100%;
 }
 
 .faq-accordion h3>button {
@@ -4799,6 +4800,27 @@ input[type="range"] {
   font-size: 14px;
   line-height: 1.9;
   color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .faq-section-narrow {
+    margin-bottom: var(--space-8);
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .faq-accordion h3>button {
+    font-size: 15px;
+    line-height: 1.45;
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  .faq-accordion .faq-answer-text,
+  .doc-section .faq-answer-text,
+  .faq-answer-text {
+    line-height: 1.65;
+  }
 }
 
 .pdf-editor-error-banner {
