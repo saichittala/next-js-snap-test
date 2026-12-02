@@ -700,7 +700,7 @@ export function detectFontProperties(
     family = "Times New Roman";
     source = "system";
     displayName = `Times New Roman${styleSuffix || " (Classic Serif)"}`;
-    cssFamily = `'Times New Roman', Times, ${embeddedPrefix}Georgia, serif`;
+    cssFamily = `${embeddedPrefix}'Times New Roman', Times, Georgia, serif`;
   } else if (
     !isSynthetic &&
     (lower.includes("courier") ||
@@ -711,27 +711,27 @@ export function detectFontProperties(
     family = "Courier New";
     source = "system";
     displayName = `Courier New${styleSuffix || " (Monospace)"}`;
-    cssFamily = `'Courier New', Courier, ${embeddedPrefix}monospace`;
+    cssFamily = `${embeddedPrefix}'Courier New', Courier, monospace`;
   } else if (!isSynthetic && lower.includes("georgia")) {
     family = "Georgia";
     source = "system";
     displayName = `Georgia${styleSuffix || " (Editorial Serif)"}`;
-    cssFamily = `Georgia, ${embeddedPrefix}'Times New Roman', serif`;
+    cssFamily = `${embeddedPrefix}Georgia, 'Times New Roman', serif`;
   } else if (!isSynthetic && (lower.includes("cambria") || lower.includes("caladea"))) {
     family = "Cambria";
     source = "system";
     displayName = `Cambria${styleSuffix || " (Office Serif)"}`;
-    cssFamily = `Cambria, ${embeddedPrefix}Georgia, serif`;
+    cssFamily = `${embeddedPrefix}Cambria, Georgia, serif`;
   } else if (!isSynthetic && (lower.includes("calibri") || lower.includes("carlito"))) {
     family = "Calibri";
     source = "system";
     displayName = `Calibri${styleSuffix || " (Office Sans)"}`;
-    cssFamily = `Calibri, Candara, ${embeddedPrefix}'Segoe UI', Arial, sans-serif`;
+    cssFamily = `${embeddedPrefix}Calibri, Candara, 'Segoe UI', Arial, sans-serif`;
   } else if (!isSynthetic && (lower.includes("arial") || lower.includes("liberationsans"))) {
     family = "Arial";
     source = "system";
     displayName = `Arial${styleSuffix || " (Standard Sans)"}`;
-    cssFamily = `Arial, ${embeddedPrefix}Helvetica, sans-serif`;
+    cssFamily = `${embeddedPrefix}Arial, Helvetica, sans-serif`;
   } else if (
     !isSynthetic &&
     (lower.includes("helvetica") || lower.includes("nimbussan"))
@@ -739,7 +739,7 @@ export function detectFontProperties(
     family = "Helvetica";
     source = "system";
     displayName = `Helvetica${styleSuffix || " (Clean Sans)"}`;
-    cssFamily = `'Helvetica Neue', Helvetica, ${embeddedPrefix}Arial, sans-serif`;
+    cssFamily = `${embeddedPrefix}'Helvetica Neue', Helvetica, Arial, sans-serif`;
   } else if (!isSynthetic) {
     // 2. Check against Google Fonts catalog (prefer longer / more specific names first)
     const lowerNorm = lower.replace(/[\s\-_]/g, "");
@@ -754,7 +754,7 @@ export function detectFontProperties(
       family = matchedGoogleFont;
       source = "google";
       displayName = `${matchedGoogleFont}${styleSuffix || " (Google Font)"}`;
-      cssFamily = `'${matchedGoogleFont}', ${embeddedPrefix}-apple-system, BlinkMacSystemFont, sans-serif`;
+      cssFamily = `${embeddedPrefix}'${matchedGoogleFont}', -apple-system, BlinkMacSystemFont, sans-serif`;
       loadGoogleFont(matchedGoogleFont);
     } else {
       // 3. Check against System fonts catalog
@@ -769,7 +769,7 @@ export function detectFontProperties(
         family = matchedSystemFont;
         source = "system";
         displayName = `${matchedSystemFont}${styleSuffix || " (System Font)"}`;
-        cssFamily = `'${matchedSystemFont}', ${embeddedPrefix}-apple-system, Arial, sans-serif`;
+        cssFamily = `${embeddedPrefix}'${matchedSystemFont}', -apple-system, Arial, sans-serif`;
       } else if (
         lower === "serif" ||
         lower.startsWith("serif") ||

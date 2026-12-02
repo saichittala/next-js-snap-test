@@ -2926,6 +2926,7 @@ footer.site-footer,
 }
 
 @media (max-width: 768px) {
+
   h1,
   .tool-hero-title,
   .tool-header-title {
@@ -3310,6 +3311,7 @@ footer.site-footer,
 
 .studio-tab-list {
   display: flex;
+  gap: 2px;
   flex-direction: column;
 }
 
@@ -3598,6 +3600,7 @@ input[type="range"] {
 }
 
 @media (max-width: 640px) {
+
   h1,
   .tool-hero-title,
   .tool-header-title {
@@ -4086,6 +4089,7 @@ input[type="range"] {
   user-select: none;
   line-height: inherit;
   letter-spacing: normal;
+  font-synthesis: none;
 }
 
 .pdf-inline-text-input {
@@ -4102,6 +4106,7 @@ input[type="range"] {
   box-sizing: border-box;
   line-height: inherit;
   letter-spacing: normal;
+  font-synthesis: none;
   box-shadow: var(--brand-glow);
   z-index: 30;
 }
