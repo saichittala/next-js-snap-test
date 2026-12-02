@@ -113,6 +113,22 @@
   --width: 1120px;
   --readable-width: 760px;
   --header-height: 72px;
+  --container-gutter: 32px;
+
+  --leading-tight: 1.22;
+  --leading-snug: 1.25;
+  --leading-normal: 1.45;
+  --leading-relaxed: 1.65;
+
+  --dropzone-min-height-tablet: 280px;
+  --dropzone-min-height-mobile: 240px;
+  --pdf-sidebar-width-tablet: 170px;
+  --pdf-thumb-width-mobile: 68px;
+  --pdf-filename-max-tablet: 180px;
+  --pdf-filename-max-mobile: 130px;
+  --pdf-filename-max-xs: 105px;
+  --toast-max-width: 26rem;
+  --z-toast: 1000;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -2474,6 +2490,8 @@ footer.site-footer,
 .tool-table-container {
   overflow-x: auto;
   border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
   box-shadow: var(--app-shadow);
 }
 
@@ -2486,6 +2504,10 @@ footer.site-footer,
 
 .tool-specs-table tr {
   border-bottom: 1px solid var(--border);
+}
+
+.tool-specs-table tbody tr:last-child {
+  border-bottom: none;
 }
 
 .tool-specs-table td {
@@ -2931,12 +2953,12 @@ footer.site-footer,
   .tool-hero-title,
   .tool-header-title {
     font-size: var(--font-size-3xl);
-    line-height: 1.25;
+    line-height: var(--leading-snug);
   }
 
   .hero-title {
     font-size: var(--font-size-4xl);
-    line-height: 1.22;
+    line-height: var(--leading-tight);
   }
 
   .options-grid {
@@ -3593,7 +3615,7 @@ input[type="range"] {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    min-height: 280px;
+    min-height: var(--dropzone-min-height-tablet);
     padding: var(--space-8) var(--space-4);
     border-radius: var(--radius-24);
   }
@@ -3605,7 +3627,7 @@ input[type="range"] {
   .tool-hero-title,
   .tool-header-title {
     font-size: var(--font-size-2xl);
-    line-height: 1.25;
+    line-height: var(--leading-snug);
   }
 
   .hero-section {
@@ -3614,14 +3636,14 @@ input[type="range"] {
 
   .hero-title {
     font-size: var(--font-size-3xl);
-    line-height: 1.22;
+    line-height: var(--leading-tight);
     margin-bottom: var(--space-3);
   }
 
   .dropzone-container,
   .tool-embedded-wrapper .dropzone-container,
   .tool-root-container.embedded-mode .dropzone-container {
-    min-height: 240px;
+    min-height: var(--dropzone-min-height-mobile);
     padding: var(--space-6) var(--space-4);
   }
 }
@@ -4342,12 +4364,12 @@ input[type="range"] {
   position: fixed;
   bottom: var(--space-6);
   right: var(--space-6);
-  z-index: 1000;
+  z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: var(--space-3);
-  max-width: 26rem;
+  max-width: var(--toast-max-width);
   pointer-events: none;
 }
 
@@ -4636,7 +4658,7 @@ input[type="range"] {
   }
 
   .pdf-file-name {
-    max-width: 180px;
+    max-width: var(--pdf-filename-max-tablet);
   }
 
   .pdf-header-center {
@@ -4654,7 +4676,7 @@ input[type="range"] {
   }
 
   .pdf-thumbnail-sidebar {
-    width: 170px;
+    width: var(--pdf-sidebar-width-tablet);
   }
 
   .pdf-tool-palette-arc,
@@ -4675,7 +4697,7 @@ input[type="range"] {
   }
 
   .pdf-file-name {
-    max-width: 130px;
+    max-width: var(--pdf-filename-max-mobile);
   }
 
   .pdf-header-right {
@@ -4708,7 +4730,7 @@ input[type="range"] {
   }
 
   .pdf-thumbnail-card {
-    flex: 0 0 68px;
+    flex: 0 0 var(--pdf-thumb-width-mobile);
     padding: var(--space-2);
     gap: var(--space-1);
     border-radius: var(--radius-sm);
@@ -4782,7 +4804,7 @@ input[type="range"] {
   }
 
   .pdf-file-name {
-    max-width: 105px;
+    max-width: var(--pdf-filename-max-xs);
   }
 
   .pdf-header-center {
@@ -4791,7 +4813,7 @@ input[type="range"] {
 }
 
 .faq-section-narrow {
-  max-width: min(var(--readable-width), calc(100% - 32px));
+  max-width: min(var(--readable-width), calc(100% - var(--container-gutter)));
   margin: 0 auto var(--space-16);
 }
 
@@ -4803,7 +4825,7 @@ input[type="range"] {
 .faq-accordion h3>button {
   font-size: 16px;
   min-height: 52px;
-  padding: var(--space-3) 0;
+  padding: var(--space-5) 0;
 }
 
 .faq-accordion [role="region"] {
@@ -4830,7 +4852,7 @@ input[type="range"] {
 
   .faq-accordion h3>button {
     font-size: var(--font-size-md);
-    line-height: 1.45;
+    line-height: var(--leading-normal);
     gap: var(--space-3);
     padding: var(--space-3) 0;
   }
@@ -4838,7 +4860,7 @@ input[type="range"] {
   .faq-accordion .faq-answer-text,
   .doc-section .faq-answer-text,
   .faq-answer-text {
-    line-height: 1.65;
+    line-height: var(--leading-relaxed);
   }
 }
 
