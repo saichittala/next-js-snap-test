@@ -1,0 +1,56 @@
+1:"/_next/static/chunks/1o7303pbgdnci.js"
+2:"/_next/static/chunks/00w3o6y9_2b94.js"
+3:"/_next/static/chunks/3dxhcxb93yo6d.js"
+4:"/_next/static/chunks/1v9q_-32em5g-.js"
+5:"/_next/static/chunks/1iiek8sw26afv.js"
+6:"/_next/static/chunks/182-yxz5ylpgm.js"
+7:"/_next/static/chunks/15c_cr00ngrbx.js"
+8:"/_next/static/chunks/1jki4zd0z5xxn.js"
+9:"LoadingBoundaryProvider"
+a:I[39756,["$1","$2","$3","$4","$5","$6","$7","$8"],"$9"]
+b:"/_next/static/chunks/1cp1l__bl2e1v.js"
+c:I[92911,["$1","$2","$3","$4","$5","$6","$7","$8","$b"],"PageSkeleton"]
+d:"$Sreact.fragment"
+e:I[79520,["$1","$2","$3","$4","$5","$6","$7","$8"],""]
+f:I[54658,["$1","$2","$3","$4","$5","$6","$7","$8"],"default"]
+10:I[39756,["$1","$2","$3","$4","$5","$6","$7","$8"],"default"]
+11:I[37457,["$1","$2","$3","$4","$5","$6","$7","$8"],"default"]
+12:I[22016,["$1","$2","$3","$4","$5","$6","$7","$8"],""]
+13:I[2581,["$1","$2","$3","$4","$5","$6","$7","$8"],"Button"]
+1a:"/_next/static/chunks/2gk_w8r84xuf3.js"
+1b:I[49674,["$1","$2","$3","$4","$5","$6","$7","$8","$1a"],"Badge"]
+20:"ViewportBoundary"
+21:I[97367,["$1","$2","$3","$4","$5","$6","$7","$8"],"$20"]
+22:"MetadataBoundary"
+23:I[97367,["$1","$2","$3","$4","$5","$6","$7","$8"],"$22"]
+24:"$Sreact.suspense"
+:HL["/_next/static/chunks/0djhhiezmn5_e.css","style"]
+:HL["/_next/static/chunks/000odadevi05q.css","style"]
+:HL["/_next/static/chunks/0qd3fnxry-f9i.css","style"]
+:HL["/_next/static/chunks/0n32g78m3-033.css","style"]
+15:X
+18:X
+18:C
+19:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$d","c",{"children":[["$","article",null,{"className":"doc-page-container","children":[["$","header",null,{"className":"doc-header","children":[["$","div",null,{"className":"doc-badge-wrap","children":["$","$L1b",null,{"tone":"neutral","size":"sm","pill":true,"children":"Terms of Service"}]}],["$","h1",null,{"children":"Terms of Use"}],["$","p",null,{"className":"tool-header-desc","children":["Last revised: ",2026]}]]}],["$","section",null,{"className":"doc-section","children":[["$","h2",null,{"children":"1. Acceptance of Terms"}],["$","p",null,{"children":"By accessing and utilizing SnapIMG (\"the Service\"), you agree to comply with and be bound by these Terms of Use and all applicable laws and regulations. If you do not agree with any of these terms, you should discontinue use of the site."}]]}],["$","section",null,{"className":"doc-section","children":[["$","h2",null,{"children":"2. Permitted Use & License"}],["$","p",null,{"children":"SnapIMG grants you a personal, non-exclusive, non-transferable, revocable license to use our web-based image compression and conversion tools for personal or commercial purposes."}],["$","p",null,{"children":"You agree not to exploit the Service for unlawful purposes, reverse-engineer proprietary algorithms, or introduce malicious payloads into the software."}]]}],["$","section",null,{"className":"doc-section","children":[["$","h2",null,{"children":"3. Disclaimer of Warranties"}],["$","p",null,{"children":"The materials and tools on SnapIMG are provided on an \"as is\" and \"as available\" basis without warranties of any kind, whether express or implied, including merchantability, fitness for a particular purpose, or non-infringement."}]]}],["$","section",null,{"className":"doc-section","children":[["$","h2",null,{"children":"4. Limitation of Liability"}],["$","p",null,{"children":"Under no circumstances shall SnapIMG or its operators be liable for any indirect, incidental, or consequential damages resulting from the use or inability to use the tools provided on this website."}]]}],"$L1c"]}],["$L1d"],"$L1e"]}],"p":"$@1f","v":null,"s":"$15"}}]]
+16:[["children",{"s":"terms","h":96,"d":{"r":["$","$d","c",{"children":[null,["$","$L10",null,{"parallelRouterKey":"children","template":["$","$L11",null,{}]}]]}],"p":"$@17","v":"$18","s":"$15"},"c":"$Q19"}]]
+0:{"t":{"t":{"s":"","h":84,"d":{"r":["$","$La",null,{"loading":[["$","$Lc","l",{}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0djhhiezmn5_e.css","precedence":"next"}]],[["$","script","script-0",{"src":"/_next/static/chunks/1cp1l__bl2e1v.js","async":true}]]],"children":["$","$d","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/000odadevi05q.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/0qd3fnxry-f9i.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/chunks/0n32g78m3-033.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1o7303pbgdnci.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/00w3o6y9_2b94.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/3dxhcxb93yo6d.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/1v9q_-32em5g-.js","async":true}],["$","script","script-4",{"src":"/_next/static/chunks/1iiek8sw26afv.js","async":true}],["$","script","script-5",{"src":"/_next/static/chunks/182-yxz5ylpgm.js","async":true}],["$","script","script-6",{"src":"/_next/static/chunks/15c_cr00ngrbx.js","async":true}],["$","script","script-7",{"src":"/_next/static/chunks/1jki4zd0z5xxn.js","async":true}]],["$","html",null,{"lang":"en","data-theme":"light","className":"o15HXW_variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","$Le",null,{"async":true,"src":"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8420729734991072","crossOrigin":"anonymous","strategy":"afterInteractive"}]}],["$","body",null,{"className":"o15HXW_className o15HXW_variable global-container","children":["$","$Lf",null,{"children":["$","$L10",null,{"parallelRouterKey":"children","template":["$","$L11",null,{}],"notFound":[["$","div",null,{"className":"error-page-wrapper","children":["$","div",null,{"className":"error-card","children":[["$","div",null,{"className":"error-code","children":"404"}],["$","h2",null,{"children":"Page Not Found"}],["$","p",null,{"className":"error-message","children":"The link you followed may be broken or the page may have been moved."}],["$","$L12",null,{"href":"/","children":["$","$L13",null,{"variant":"primary","size":"lg","type":"button","children":"Go Back Home"}]}]]}]}],[]]}]}]}]]}]]}]}],"p":"$@14","v":null,"s":"$15"},"c":"$Q16"},"h":{"r":["$","$d","h",{"children":[null,["$","$L21",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L23",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$24",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Terms of Use | SnapIMG"}],["$","meta","1",{"name":"description","content":"Terms and conditions of using SnapIMG online tools."}],["$","link","2",{"rel":"canonical","href":"https://snapimg.site/terms"}],["$","meta","3",{"property":"og:title","content":"SnapIMG - Free Online Image Compression & Conversion"}],["$","meta","4",{"property":"og:description","content":"Compress images and convert JPG, PNG, WebP files easily. No downloads, no quality loss!"}],["$","meta","5",{"property":"og:url","content":"https://snapimg.site"}],["$","meta","6",{"property":"og:site_name","content":"SnapIMG"}],["$","meta","7",{"property":"og:locale","content":"en_US"}],["$","meta","8",{"property":"og:image","content":"https://snapimg.site/img/fav.png"}],["$","meta","9",{"property":"og:image:width","content":"512"}],["$","meta","10",{"property":"og:image:height","content":"512"}],["$","meta","11",{"property":"og:image:alt","content":"SnapIMG - Free Online Image Compression & Conversion"}],["$","meta","12",{"property":"og:locale:alternate","content":"es_ES"}],["$","meta","13",{"property":"og:locale:alternate","content":"fr_FR"}],["$","meta","14",{"property":"og:locale:alternate","content":"de_DE"}],["$","meta","15",{"property":"og:locale:alternate","content":"pt_BR"}],["$","meta","16",{"property":"og:locale:alternate","content":"hi_IN"}],["$","meta","17",{"property":"og:locale:alternate","content":"zh_CN"}],["$","meta","18",{"property":"og:locale:alternate","content":"ja_JP"}],["$","meta","19",{"property":"og:locale:alternate","content":"ko_KR"}],["$","meta","20",{"property":"og:locale:alternate","content":"ar_SA"}],["$","meta","21",{"property":"og:locale:alternate","content":"it_IT"}],["$","meta","22",{"property":"og:locale:alternate","content":"ru_RU"}],["$","meta","23",{"property":"og:type","content":"website"}],["$","meta","24",{"name":"twitter:card","content":"summary_large_image"}],"$L25","$L26","$L27","$L28","$L29"]}]}],null]}],"$L2a"]}],"p":"$@2b","v":null,"s":"$15"}},"a":"$@2c","u":"$@2d","b":"dnAjrTuxCb2pVM6bQhdij"}
+2e:I[97367,["$1","$2","$3","$4","$5","$6","$7","$8"],"OutletBoundary"]
+30:I[27201,["$1","$2","$3","$4","$5","$6","$7","$8"],"IconMark"]
+1c:["$","section",null,{"className":"doc-section","children":[["$","h2",null,{"children":"5. Amendments to Terms"}],["$","p",null,{"children":"SnapIMG reserves the right to modify these Terms of Use at any time. Continued use of the website following any revisions signifies your acceptance of the revised terms."}]]}]
+1d:["$","script","script-0",{"src":"/_next/static/chunks/2gk_w8r84xuf3.js","async":true}]
+1e:["$","$L2e",null,{"children":["$","$24",null,{"name":"Next.MetadataOutlet","children":"$@2f"}]}]
+25:["$","meta","25",{"name":"twitter:title","content":"SnapIMG - Free Online Image Compression & Conversion"}]
+26:["$","meta","26",{"name":"twitter:description","content":"Compress images and convert JPG, PNG, WebP files easily. No downloads, no quality loss!"}]
+27:["$","meta","27",{"name":"twitter:image","content":"https://snapimg.site/img/fav.png"}]
+28:["$","link","28",{"rel":"icon","href":"/img/fav.png"}]
+29:["$","$L30","29",{}]
+2a:["$","meta",null,{"name":"next-size-adjust","content":""}]
+15:300
+2f:null
+2d:true
+15:C
+2c:0
+17:"$undefined"
+14:"$undefined"
+2b:"$undefined"
+1f:"$undefined"
