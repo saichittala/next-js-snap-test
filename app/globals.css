@@ -2942,7 +2942,10 @@ footer.site-footer,
     grid-template-columns: 1fr;
   }
 
-  .info-cards-container {
+  .info-cards-container,
+  .tool-seo-grid,
+  .tool-steps-grid,
+  .grid-2-col {
     grid-template-columns: 1fr;
   }
 
@@ -3520,31 +3523,51 @@ input[type="range"] {
 /* Responsive Studio Breakdown */
 @media (max-width: 960px) {
   .studio-workspace-container {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 20px;
   }
 
   .studio-sidebar {
-    border-radius: var(--radius-24);
-    padding: 16px 14px;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: var(--radius-20, 20px);
+    padding: 8px;
+    overflow: hidden;
   }
 
   .studio-tab-list {
     flex-direction: row;
     overflow-x: auto;
-    padding-bottom: 6px;
-    gap: 8px;
+    padding-bottom: 0;
+    gap: 6px;
+    scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .studio-tab-list::-webkit-scrollbar {
+    display: none;
   }
 
   .studio-tab-item {
     flex-shrink: 0;
     width: auto;
-    min-width: 160px;
+    min-width: 0;
+    padding: 8px 12px;
   }
 
   .studio-tab-tagline {
     display: none;
+  }
+
+  .studio-main-stage,
+  .studio-stage-content,
+  .tool-embedded-wrapper,
+  .tool-root-container {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
   }
 
   .studio-main-stage {
@@ -3556,9 +3579,33 @@ input[type="range"] {
   }
 
   .dropzone-container,
-  .tool-embedded-wrapper .dropzone-container {
-    min-height: 380px;
+  .tool-embedded-wrapper .dropzone-container,
+  .tool-root-container.embedded-mode .dropzone-container {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 280px;
+    padding: 32px 16px;
     border-radius: var(--radius-24);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-section {
+    padding: 28px 12px 16px;
+  }
+
+  .hero-title {
+    font-size: clamp(24px, 6.5vw, 34px);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .dropzone-container,
+  .tool-embedded-wrapper .dropzone-container,
+  .tool-root-container.embedded-mode .dropzone-container {
+    min-height: 240px;
+    padding: 24px 14px;
   }
 }
 
@@ -4285,7 +4332,7 @@ input[type="range"] {
   pointer-events: none;
 }
 
-.pdf-toast-stack > * {
+.pdf-toast-stack>* {
   pointer-events: auto;
 }
 
@@ -4711,7 +4758,7 @@ input[type="range"] {
 }
 
 @media (max-width: 480px) {
-  .pdf-file-title-wrap > :not(.pdf-file-name) {
+  .pdf-file-title-wrap> :not(.pdf-file-name) {
     display: none;
   }
 
