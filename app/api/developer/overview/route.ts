@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ensureSchema, getSql } from "@/lib/db";
+import { getSanityServerClient } from "@/lib/sanity/client";
 import { getSessionUser } from "@/lib/api/session";
 
 export const runtime = "nodejs";
@@ -10,24 +10,27 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  await ensureSchema();
-  const sql = getSql();
+  const client = getSanityServerClient();
 
-  const projects = await sql`
-    SELECT
-      id,
+  const project = await client.fetch<{
+    id: string;
+    name: string;
+    slug: string;
+    rateLimitPerMin: number;
+    monthlyQuota: number;
+    createdAt: string;
+  } | null>(
+    `*[_type == "apiProject" && userId == $userId] | order(createdAt asc)[0]{
+      "id": _id,
       name,
       slug,
-      rate_limit_per_min AS "rateLimitPerMin",
-      monthly_quota AS "monthlyQuota",
-      created_at AS "createdAt"
-    FROM api_projects
-    WHERE user_id = ${user.id}
-    ORDER BY created_at ASC
-    LIMIT 1
-  `;
+      rateLimitPerMin,
+      monthlyQuota,
+      createdAt
+    }`,
+    { userId: user.id }
+  );
 
-  const project = projects[0] || null;
   if (!project) {
     return NextResponse.json({
       project: null,
@@ -45,88 +48,111 @@ export async function GET() {
     });
   }
 
-  const projectId = String(project.id);
-
-  const [summaryRows, keyCountRows, timeRows, endpointRows, recentRows] = await Promise.all([
-    sql`
-      SELECT
-        COUNT(*)::int AS total_requests,
-        COUNT(*) FILTER (WHERE success = true)::int AS successful_requests,
-        COUNT(*) FILTER (WHERE success = false)::int AS failed_requests,
-        COALESCE(ROUND(AVG(duration_ms)), 0)::int AS avg_duration_ms,
-        COALESCE(SUM(GREATEST(0, input_bytes - output_bytes)) FILTER (WHERE success = true), 0)::bigint AS total_bytes_saved
-      FROM api_usage
-      WHERE project_id = ${projectId}
-    `,
-    sql`
-      SELECT COUNT(*)::int AS active_keys
-      FROM api_keys
-      WHERE project_id = ${projectId} AND status = 'active'
-    `,
-    sql`
-      SELECT
-        TO_CHAR(DATE_TRUNC('day', created_at), 'YYYY-MM-DD') AS day,
-        COUNT(*)::int AS total,
-        COUNT(*) FILTER (WHERE success = true)::int AS success,
-        COUNT(*) FILTER (WHERE success = false)::int AS failed
-      FROM api_usage
-      WHERE project_id = ${projectId}
-        AND created_at >= NOW() - INTERVAL '14 days'
-      GROUP BY DATE_TRUNC('day', created_at)
-      ORDER BY DATE_TRUNC('day', created_at) ASC
-    `,
-    sql`
-      SELECT
+  const [activeKeysCount, usageRows] = await Promise.all([
+    client.fetch<number>(
+      `count(*[_type == "apiKey" && projectId == $projectId && status == "active"])`,
+      { projectId: project.id }
+    ),
+    client.fetch<
+      {
+        id: string;
+        endpoint: string;
+        method: string;
+        statusCode: number;
+        success: boolean;
+        durationMs: number;
+        inputBytes: number;
+        outputBytes: number;
+        inputFormat: string | null;
+        outputFormat: string | null;
+        errorMessage: string | null;
+        createdAt: string;
+        keyName: string;
+      }[]
+    >(
+      `*[_type == "apiUsage" && projectId == $projectId] | order(createdAt desc)[0...500]{
+        "id": _id,
         endpoint,
-        COUNT(*)::int AS count,
-        COUNT(*) FILTER (WHERE success = true)::int AS "successCount",
-        COALESCE(ROUND(AVG(duration_ms)), 0)::int AS "avgDurationMs"
-      FROM api_usage
-      WHERE project_id = ${projectId}
-      GROUP BY endpoint
-      ORDER BY count DESC
-      LIMIT 10
-    `,
-    sql`
-      SELECT
-        u.id::text AS id,
-        u.endpoint,
-        u.method,
-        u.status_code AS "statusCode",
-        u.success,
-        u.duration_ms AS "durationMs",
-        u.input_bytes::bigint AS "inputBytes",
-        u.output_bytes::bigint AS "outputBytes",
-        u.input_format AS "inputFormat",
-        u.output_format AS "outputFormat",
-        u.error_message AS "errorMessage",
-        u.created_at AS "createdAt",
-        COALESCE(k.name, 'Deleted Key') AS "keyName"
-      FROM api_usage u
-      LEFT JOIN api_keys k ON k.id = u.api_key_id
-      WHERE u.project_id = ${projectId}
-      ORDER BY u.created_at DESC
-      LIMIT 50
-    `,
+        method,
+        statusCode,
+        success,
+        durationMs,
+        inputBytes,
+        outputBytes,
+        inputFormat,
+        outputFormat,
+        errorMessage,
+        createdAt,
+        "keyName": coalesce(*[_type == "apiKey" && _id == ^.apiKeyId][0].name, "Deleted Key")
+      }`,
+      { projectId: project.id }
+    ),
   ]);
 
-  const s = summaryRows[0] || {};
+  let successfulRequests = 0;
+  let failedRequests = 0;
+  let totalDuration = 0;
+  let totalBytesSaved = 0;
+
+  const cutoffMs = Date.now() - 14 * 24 * 60 * 60 * 1000;
+  const dayMap = new Map<string, { day: string; total: number; success: number; failed: number }>();
+  const epMap = new Map<string, { endpoint: string; count: number; successCount: number; durationSum: number }>();
+
+  for (const row of usageRows) {
+    if (row.success) {
+      successfulRequests++;
+      totalBytesSaved += Math.max(0, (row.inputBytes || 0) - (row.outputBytes || 0));
+    } else {
+      failedRequests++;
+    }
+    totalDuration += row.durationMs || 0;
+
+    const ts = new Date(row.createdAt).getTime();
+    if (ts >= cutoffMs) {
+      const day = row.createdAt.slice(0, 10);
+      const entry = dayMap.get(day) || { day, total: 0, success: 0, failed: 0 };
+      entry.total++;
+      if (row.success) entry.success++;
+      else entry.failed++;
+      dayMap.set(day, entry);
+    }
+
+    const epEntry = epMap.get(row.endpoint) || {
+      endpoint: row.endpoint,
+      count: 0,
+      successCount: 0,
+      durationSum: 0,
+    };
+    epEntry.count++;
+    if (row.success) epEntry.successCount++;
+    epEntry.durationSum += row.durationMs || 0;
+    epMap.set(row.endpoint, epEntry);
+  }
+
+  const totalRequests = usageRows.length;
+  const requestsOverTime = Array.from(dayMap.values()).sort((a, b) => a.day.localeCompare(b.day));
+  const topEndpoints = Array.from(epMap.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10)
+    .map((e) => ({
+      endpoint: e.endpoint,
+      count: e.count,
+      successCount: e.successCount,
+      avgDurationMs: e.count ? Math.round(e.durationSum / e.count) : 0,
+    }));
+
   return NextResponse.json({
     project,
     summary: {
-      totalRequests: Number(s.total_requests || 0),
-      successfulRequests: Number(s.successful_requests || 0),
-      failedRequests: Number(s.failed_requests || 0),
-      activeKeysCount: Number(keyCountRows[0]?.active_keys || 0),
-      avgDurationMs: Number(s.avg_duration_ms || 0),
-      totalBytesSaved: Number(s.total_bytes_saved || 0),
+      totalRequests,
+      successfulRequests,
+      failedRequests,
+      activeKeysCount: Number(activeKeysCount || 0),
+      avgDurationMs: totalRequests ? Math.round(totalDuration / totalRequests) : 0,
+      totalBytesSaved,
     },
-    requestsOverTime: timeRows,
-    topEndpoints: endpointRows,
-    recentUsage: recentRows.map((r) => ({
-      ...r,
-      inputBytes: Number(r.inputBytes || 0),
-      outputBytes: Number(r.outputBytes || 0),
-    })),
+    requestsOverTime,
+    topEndpoints,
+    recentUsage: usageRows.slice(0, 50),
   });
 }

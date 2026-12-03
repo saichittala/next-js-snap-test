@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ensureSchema, getSql } from "@/lib/db";
+import { getSanityServerClient } from "@/lib/sanity/client";
 import { getSessionUser } from "@/lib/api/session";
 
 export const runtime = "nodejs";
@@ -33,27 +33,49 @@ export async function PATCH(req: NextRequest) {
       ? Math.max(10, Math.min(300, Math.round(body.rateLimitPerMin)))
       : undefined;
 
-  await ensureSchema();
-  const sql = getSql();
+  const client = getSanityServerClient();
+  const existing = await client.fetch<{
+    _id: string;
+    name: string;
+    slug: string;
+    rateLimitPerMin: number;
+    monthlyQuota: number;
+    createdAt: string;
+  } | null>(
+    `*[_type == "apiProject" && _id == $projectId && userId == $userId][0]{
+      _id, name, slug, rateLimitPerMin, monthlyQuota, createdAt
+    }`,
+    { projectId: body.projectId, userId: user.id }
+  );
 
-  const updated = await sql`
-    UPDATE api_projects
-    SET
-      name = COALESCE(${name ?? null}, name),
-      rate_limit_per_min = COALESCE(${rateLimit ?? null}, rate_limit_per_min)
-    WHERE id = ${body.projectId} AND user_id = ${user.id}
-    RETURNING
-      id,
-      name,
-      slug,
-      rate_limit_per_min AS "rateLimitPerMin",
-      monthly_quota AS "monthlyQuota",
-      created_at AS "createdAt"
-  `;
-
-  if (updated.length === 0) {
+  if (!existing) {
     return NextResponse.json({ error: "Project not found." }, { status: 404 });
   }
 
-  return NextResponse.json({ project: updated[0] });
+  const patchData: Record<string, unknown> = {};
+  if (name !== undefined) patchData.name = name;
+  if (rateLimit !== undefined) patchData.rateLimitPerMin = rateLimit;
+
+  const updated = await client
+    .patch(body.projectId)
+    .set(patchData)
+    .commit<{
+      _id: string;
+      name: string;
+      slug: string;
+      rateLimitPerMin: number;
+      monthlyQuota: number;
+      createdAt: string;
+    }>();
+
+  return NextResponse.json({
+    project: {
+      id: updated._id,
+      name: updated.name,
+      slug: updated.slug,
+      rateLimitPerMin: updated.rateLimitPerMin,
+      monthlyQuota: updated.monthlyQuota,
+      createdAt: updated.createdAt,
+    },
+  });
 }

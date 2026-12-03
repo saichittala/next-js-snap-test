@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { ensureSchema, getSql } from "@/lib/db";
+import { getSanityServerClient } from "@/lib/sanity/client";
 import { generateRawApiKey } from "@/lib/api/keys";
 import { getSessionUser } from "@/lib/api/session";
 
@@ -12,34 +12,39 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  await ensureSchema();
-  const sql = getSql();
+  const client = getSanityServerClient();
+  const keys = await client.fetch<
+    {
+      id: string;
+      projectId: string;
+      projectName: string;
+      name: string;
+      keyPrefix: string;
+      keySuffix: string;
+      status: "active" | "revoked";
+      requestCount: number;
+      lastUsedAt: string | null;
+      revokedAt: string | null;
+      createdAt: string;
+    }[]
+  >(
+    `*[_type == "apiKey" && userId == $userId] | order(createdAt desc) {
+      "id": _id,
+      projectId,
+      "projectName": coalesce(*[_type == "apiProject" && _id == ^.projectId][0].name, "Default Project"),
+      name,
+      keyPrefix,
+      keySuffix,
+      status,
+      "requestCount": coalesce(requestCount, 0),
+      lastUsedAt,
+      revokedAt,
+      createdAt
+    }`,
+    { userId: user.id }
+  );
 
-  const keys = await sql`
-    SELECT
-      k.id,
-      k.project_id AS "projectId",
-      p.name AS "projectName",
-      k.name,
-      k.key_prefix AS "keyPrefix",
-      k.key_suffix AS "keySuffix",
-      k.status,
-      k.request_count AS "requestCount",
-      k.last_used_at AS "lastUsedAt",
-      k.revoked_at AS "revokedAt",
-      k.created_at AS "createdAt"
-    FROM api_keys k
-    INNER JOIN api_projects p ON p.id = k.project_id
-    WHERE k.user_id = ${user.id}
-    ORDER BY k.created_at DESC
-  `;
-
-  return NextResponse.json({
-    keys: keys.map((k) => ({
-      ...k,
-      requestCount: Number(k.requestCount || 0),
-    })),
-  });
+  return NextResponse.json({ keys });
 }
 
 export async function POST(req: NextRequest) {
@@ -57,39 +62,58 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  await ensureSchema();
-  const sql = getSql();
-
+  const client = getSanityServerClient();
   let projectId = body.projectId?.trim();
+
   if (projectId) {
-    const owned = await sql`
-      SELECT id FROM api_projects WHERE id = ${projectId} AND user_id = ${user.id} LIMIT 1
-    `;
-    if (owned.length === 0) {
+    const owned = await client.fetch<{ _id: string } | null>(
+      `*[_type == "apiProject" && _id == $projectId && userId == $userId][0]{ _id }`,
+      { projectId, userId: user.id }
+    );
+    if (!owned) {
       return NextResponse.json({ error: "Project not found." }, { status: 404 });
     }
   } else {
-    const projects = await sql`
-      SELECT id FROM api_projects WHERE user_id = ${user.id} ORDER BY created_at ASC LIMIT 1
-    `;
-    if (projects.length === 0) {
-      projectId = crypto.randomUUID();
-      await sql`
-        INSERT INTO api_projects (id, user_id, name, slug, rate_limit_per_min, monthly_quota)
-        VALUES (${projectId}, ${user.id}, 'Default Project', 'default', 60, 10000)
-      `;
+    const existingProj = await client.fetch<{ _id: string } | null>(
+      `*[_type == "apiProject" && userId == $userId] | order(createdAt asc)[0]{ _id }`,
+      { userId: user.id }
+    );
+    if (existingProj) {
+      projectId = existingProj._id;
     } else {
-      projectId = String(projects[0].id);
+      projectId = `proj-${crypto.randomUUID()}`;
+      await client.create({
+        _id: projectId,
+        _type: "apiProject",
+        userId: user.id,
+        name: "Default Project",
+        slug: "default",
+        rateLimitPerMin: 60,
+        monthlyQuota: 10000,
+        createdAt: new Date().toISOString(),
+      });
     }
   }
 
-  const keyId = crypto.randomUUID();
+  const keyId = `key-${crypto.randomUUID()}`;
   const { rawKey, keyPrefix, keySuffix, keyHash } = generateRawApiKey();
+  const createdAt = new Date().toISOString();
 
-  await sql`
-    INSERT INTO api_keys (id, project_id, user_id, name, key_prefix, key_suffix, key_hash, status)
-    VALUES (${keyId}, ${projectId}, ${user.id}, ${name}, ${keyPrefix}, ${keySuffix}, ${keyHash}, 'active')
-  `;
+  await client.create({
+    _id: keyId,
+    _type: "apiKey",
+    projectId,
+    userId: user.id,
+    name,
+    keyPrefix,
+    keySuffix,
+    keyHash,
+    status: "active",
+    requestCount: 0,
+    lastUsedAt: null,
+    revokedAt: null,
+    createdAt,
+  });
 
   return NextResponse.json(
     {
@@ -103,7 +127,7 @@ export async function POST(req: NextRequest) {
         requestCount: 0,
         lastUsedAt: null,
         revokedAt: null,
-        createdAt: new Date().toISOString(),
+        createdAt,
         rawKey, // Returned ONCE upon creation, never stored or returned again
       },
     },
@@ -122,21 +146,19 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  await ensureSchema();
-  const sql = getSql();
-
-  const updated = await sql`
-    UPDATE api_keys
-    SET status = 'revoked', revoked_at = NOW()
-    WHERE id = ${body.id} AND user_id = ${user.id}
-    RETURNING id, status, revoked_at AS "revokedAt"
-  `;
-
-  if (updated.length === 0) {
+  const client = getSanityServerClient();
+  const existing = await client.fetch<{ _id: string } | null>(
+    `*[_type == "apiKey" && _id == $id && userId == $userId][0]{ _id }`,
+    { id: body.id, userId: user.id }
+  );
+  if (!existing) {
     return NextResponse.json({ error: "API key not found." }, { status: 404 });
   }
 
-  return NextResponse.json({ key: updated[0] });
+  const revokedAt = new Date().toISOString();
+  await client.patch(body.id).set({ status: "revoked", revokedAt }).commit();
+
+  return NextResponse.json({ key: { id: body.id, status: "revoked", revokedAt } });
 }
 
 export async function DELETE(req: NextRequest) {
@@ -150,18 +172,15 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "Missing key id." }, { status: 400 });
   }
 
-  await ensureSchema();
-  const sql = getSql();
-
-  const deleted = await sql`
-    DELETE FROM api_keys
-    WHERE id = ${keyId} AND user_id = ${user.id}
-    RETURNING id
-  `;
-
-  if (deleted.length === 0) {
+  const client = getSanityServerClient();
+  const existing = await client.fetch<{ _id: string } | null>(
+    `*[_type == "apiKey" && _id == $id && userId == $userId][0]{ _id }`,
+    { id: keyId, userId: user.id }
+  );
+  if (!existing) {
     return NextResponse.json({ error: "API key not found." }, { status: 404 });
   }
 
+  await client.delete(keyId);
   return NextResponse.json({ deleted: true, id: keyId });
 }

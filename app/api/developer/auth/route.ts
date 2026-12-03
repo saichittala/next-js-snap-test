@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { ensureSchema, getSql } from "@/lib/db";
+import { getSanityServerClient } from "@/lib/sanity/client";
 import {
   buildSessionCookieHeader,
   getSessionUser,
@@ -49,32 +49,47 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await ensureSchema();
-    const sql = getSql();
+    const client = getSanityServerClient();
 
     if (body.action === "register") {
-      const existing = await sql`SELECT id FROM api_users WHERE email = ${email} LIMIT 1`;
-      if (existing.length > 0) {
+      const existing = await client.fetch<{ _id: string } | null>(
+        `*[_type == "apiUser" && email == $email][0]{ _id }`,
+        { email }
+      );
+      if (existing) {
         return NextResponse.json(
           { error: "An account with this email already exists. Please sign in." },
           { status: 409 }
         );
       }
 
-      const userId = crypto.randomUUID();
-      const projectId = crypto.randomUUID();
+      const userId = `user-${crypto.randomUUID()}`;
+      const projectId = `proj-${crypto.randomUUID()}`;
       const displayName = (body.name || email.split("@")[0]).trim().slice(0, 60);
       const passwordHash = hashPassword(password);
+      const nowIso = new Date().toISOString();
 
-      await sql`
-        INSERT INTO api_users (id, email, name, password_hash)
-        VALUES (${userId}, ${email}, ${displayName}, ${passwordHash})
-      `;
-
-      await sql`
-        INSERT INTO api_projects (id, user_id, name, slug, rate_limit_per_min, monthly_quota)
-        VALUES (${projectId}, ${userId}, 'Default Project', 'default', 60, 10000)
-      `;
+      await client
+        .transaction()
+        .create({
+          _id: userId,
+          _type: "apiUser",
+          email,
+          name: displayName,
+          passwordHash,
+          createdAt: nowIso,
+        })
+        .create({
+          _id: projectId,
+          _type: "apiProject",
+          userId,
+          name: "Default Project",
+          slug: "default",
+          rateLimitPerMin: 60,
+          monthlyQuota: 10000,
+          createdAt: nowIso,
+        })
+        .commit();
 
       const sessionUser = { id: userId, email, name: displayName };
       const token = signSessionToken(sessionUser);
@@ -84,21 +99,24 @@ export async function POST(req: NextRequest) {
     }
 
     // Login
-    const rows = await sql`
-      SELECT id, email, name, password_hash
-      FROM api_users
-      WHERE email = ${email}
-      LIMIT 1
-    `;
+    const row = await client.fetch<{
+      _id: string;
+      email: string;
+      name: string;
+      passwordHash: string;
+    } | null>(
+      `*[_type == "apiUser" && email == $email][0]{ _id, email, name, passwordHash }`,
+      { email }
+    );
 
-    if (rows.length === 0 || !verifyPassword(password, String(rows[0].password_hash))) {
+    if (!row || !verifyPassword(password, row.passwordHash)) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
     const sessionUser = {
-      id: String(rows[0].id),
-      email: String(rows[0].email),
-      name: String(rows[0].name),
+      id: row._id,
+      email: row.email,
+      name: row.name,
     };
     const token = signSessionToken(sessionUser);
     const res = NextResponse.json({ user: sessionUser });
@@ -109,8 +127,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          err instanceof Error && err.message.includes("DATABASE_URL")
-            ? "Database is not configured. Set DATABASE_URL in environment variables."
+          err instanceof Error && err.message.includes("SANITY_API_TOKEN")
+            ? "Sanity API token is not configured. Set SANITY_API_TOKEN in environment variables."
             : "Authentication request failed.",
       },
       { status: 500 }

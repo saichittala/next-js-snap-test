@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import { ensureSchema, getSql } from "@/lib/db";
+import { getSanityServerClient } from "@/lib/sanity/client";
 
 export const SESSION_COOKIE_NAME = "snapimg_dev_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -14,9 +14,7 @@ export interface SessionUser {
 function getSessionSecret(): string {
   const configured = process.env.SESSION_SECRET?.trim();
   if (configured && configured.length >= 16) return configured;
-  // Deterministic fallback derived from DATABASE_URL or dev constant so local dev works without extra config;
-  // in production, SESSION_SECRET should always be explicitly set.
-  const seed = process.env.DATABASE_URL?.trim() || "snapimg-local-dev-session-secret";
+  const seed = process.env.SANITY_API_TOKEN?.trim() || "snapimg-local-dev-session-secret";
   return crypto.createHash("sha256").update(seed).digest("hex");
 }
 
@@ -95,16 +93,16 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (!decoded) return null;
 
   try {
-    await ensureSchema();
-    const sql = getSql();
-    const rows = await sql`
-      SELECT id, email, name FROM api_users WHERE id = ${decoded.id} LIMIT 1
-    `;
-    if (rows.length === 0) return null;
+    const client = getSanityServerClient();
+    const row = await client.fetch<{ _id: string; email: string; name: string } | null>(
+      `*[_type == "apiUser" && _id == $id][0]{ _id, email, name }`,
+      { id: decoded.id }
+    );
+    if (!row) return null;
     return {
-      id: String(rows[0].id),
-      email: String(rows[0].email),
-      name: String(rows[0].name),
+      id: row._id,
+      email: row.email,
+      name: row.name,
     };
   } catch {
     return null;
