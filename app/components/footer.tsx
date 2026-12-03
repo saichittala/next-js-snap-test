@@ -86,6 +86,7 @@ export default function Footer() {
               <BookOpen size={16} className="text-success" /> {t("footer.resources", "Resources & Guides")}
             </h4>
             <ul className="footer-links-list">
+              <li><Link href="/developer" className="footer-link footer-highlight-link">Developer API &amp; Keys</Link></li>
               <li><Link href="/blogs" className="footer-link footer-highlight-link">{t("footer.blog", "Engineering & SEO Blog (52+)")}</Link></li>
               <li><Link href="/guides" className="footer-link">{t("nav.guides", "Guides")}</Link></li>
               <li><Link href="/guides/image-format-guide" className="footer-link">JPG vs PNG vs WebP Guide</Link></li>

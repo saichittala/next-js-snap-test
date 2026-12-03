@@ -20,22 +20,22 @@ export function WorkflowBanner({
   return (
     <div className="workflow-import-banner" role="status" aria-live="polite">
       <div className="workflow-import-content">
-        <div className="workflow-import-icon-wrap">
+        {/* <div className="workflow-import-icon-wrap">
           <Zap className="workflow-import-icon" size={18} />
-        </div>
+        </div> */}
         <div className="workflow-import-text">
           <div className="workflow-import-title">
-            <span className="workflow-import-pill">Connected Workflow</span>
+            <span className="workflow-import-pill">Workflow Connected</span>
             <strong>
-              {itemCount} {itemCount === 1 ? "image" : "images"} automatically imported from{" "}
+              {itemCount} {itemCount === 1 ? "img" : "imgs"} automatically imported from{" "}
               {sourceToolLabel}
             </strong>
           </div>
-          <p className="workflow-import-desc">
+          {/* <p className="workflow-import-desc">
             {currentToolActionLabel
               ? `${currentToolActionLabel} has been loaded and initialized with zero re-uploading.`
               : "Ready to process in your workflow without downloading or re-uploading."}
-          </p>
+          </p> */}
         </div>
       </div>
       <div className="workflow-import-actions">

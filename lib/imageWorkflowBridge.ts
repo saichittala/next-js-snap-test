@@ -47,8 +47,6 @@ export const WORKFLOW_TOOLS_CONFIG: Record<WorkflowToolKey, WorkflowActionConfig
     key: "webp",
     label: "Convert to WebP",
     shortLabel: "WebP",
-    badge: "Next-Gen Format",
-    badgeTone: "info",
     description: "Export to modern Google WebP for ultra-fast website loading.",
     iconName: "Zap",
     route: "/convertwebp",
@@ -378,9 +376,9 @@ export async function consumeWorkflowImages(
       window.__SNAPIMG_WORKFLOW_CACHE__ = null;
       try {
         sessionStorage.removeItem(SESSION_FLAG);
-      } catch {}
+      } catch { }
       // Async clean of IndexedDB in background
-      clearWorkflowStorage().catch(() => {});
+      clearWorkflowStorage().catch(() => { });
       return {
         files: memoryCache.files,
         sourceTool: memoryCache.sourceTool,
@@ -427,7 +425,7 @@ export async function consumeWorkflowImages(
     store.delete("active");
     try {
       sessionStorage.removeItem(SESSION_FLAG);
-    } catch {}
+    } catch { }
 
     return {
       files,
@@ -465,5 +463,5 @@ export async function clearWorkflowStorage(): Promise<void> {
     const db = await openDatabase();
     const tx = db.transaction(STORE_NAME, "readwrite");
     tx.objectStore(STORE_NAME).clear();
-  } catch {}
+  } catch { }
 }

@@ -66,7 +66,7 @@ export default function Header({ variant = "mega" }: HeaderProps) {
     ) {
       return "pdf-tools";
     }
-    if (pathname.startsWith("/developer-tools")) {
+    if (pathname.startsWith("/developer-tools") || pathname.startsWith("/developer")) {
       return "developer-tools";
     }
     if (pathname === "/all-tools") {
@@ -273,6 +273,12 @@ export default function Header({ variant = "mega" }: HeaderProps) {
       value: "developer-tools",
       label: t("nav.devTools", "Dev Tools"),
       links: [
+        {
+          label: "Developer API & Keys",
+          description: "REST API, API keys, usage analytics & docs",
+          icon: <Braces size={18} className="tool-icon-svg" />,
+          href: "/developer",
+        },
         {
           label: t("tool.qrGenerator", "QR Code Generator"),
           description: "Create PNG & SVG QR codes for URLs & Wi-Fi",
